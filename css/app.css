@@ -1180,6 +1180,11 @@ body {
 
   /* Sur téléphone, le pied est resserré : la planche reste prioritaire. */
   .appfoot { padding: 6px 12px; font-size: 10.5px; line-height: 1.35; gap: 0 12px; }
+
+  /* Pendant une recherche, le pied disparaît : avec le clavier affiché, ces
+     quatre lignes mangeaient une rangée entière de pictogrammes. La mention
+     reste visible sur les onglets « Planche » et « Réglages ». */
+  body[data-view="search"] .appfoot { display: none; }
 }
 
 /* ───────── Écrans tactiles ───────── */
