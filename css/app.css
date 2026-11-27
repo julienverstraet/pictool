@@ -655,6 +655,11 @@ body {
   border: calc(.4 * var(--mm)) solid #000;
 }
 
+/* Les jours d'un calendrier ne se réordonnent pas : sans ces boutons, la barre
+   d'outils tient sur une seule ligne dans une case, au lieu de deux. */
+.sheet-month .tool-grab,
+.sheet-month .tool-move { display: none; }
+
 /* Numéro du jour : texte simple en haut à droite, sans pastille. */
 .sheet-month .cell-number {
   top: calc(1.4 * var(--mm));
@@ -849,13 +854,18 @@ body {
 .sheet[data-borders="true"] .cell {
   border: calc(.9 * var(--mm)) solid #000;
 }
+/* Le repère de sélection est tracé à l'intérieur de la carte. Tracé à
+   l'extérieur, il dépassait de 1,4 mm et venait mordre sur la carte voisine :
+   dans le calendrier, dont les cases ne sont espacées que de 1,2 mm, deux
+   cases semblaient sélectionnées. */
 .cell.is-selected {
   outline: calc(.8 * var(--mm)) solid var(--accent);
-  outline-offset: calc(.6 * var(--mm));
+  outline-offset: calc(-.8 * var(--mm));
 }
 .cell.is-dropzone {
   background: var(--accent-soft);
   outline: calc(.8 * var(--mm)) dashed var(--accent);
+  outline-offset: calc(-.8 * var(--mm));
 }
 
 /* disposition interne selon la position du texte */
@@ -1174,13 +1184,55 @@ body {
 
 /* ───────── Écrans tactiles ───────── */
 
+/* Barre d'actions de la carte sélectionnée : masquée hors écran tactile,
+   où la barre d'outils posée sur la carte suffit. */
+.touchbar { display: none; }
+
 @media (pointer: coarse) {
-  /* Pas de survol au doigt : les outils apparaissent sur l'étape touchée. */
-  .cell-tools { opacity: 0; pointer-events: none; }
-  .cell.is-selected .cell-tools { opacity: 1; pointer-events: auto; }
-  .tool { width: 30px; height: 30px; }
-  /* Le glisser-déposer HTML ne marche pas au doigt : flèches à la place. */
-  .tool-grab { display: none; }
-  .tool-move { display: flex; }
+  /* Les boutons quittent la carte. Sur un téléphone, une planche A4 tient
+     dans 375 px : la barre d'outils mesurait 94 × 98 px sur une carte de
+     98 × 77 px, elle masquait donc tout le pictogramme. */
+  .cell-tools { display: none !important; }
+
+  .touchbar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .touchbar-label {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .touchbar-actions {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  /* 40 px de côté au minimum : c'est la taille d'une cible tactile sûre. */
+  .tb {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .tb[disabled] { opacity: .38; }
+  .tb-danger { color: var(--danger); border-color: #f0d2d2; }
+
   .picto-tile { cursor: pointer; }
 }

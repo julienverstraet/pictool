@@ -10,7 +10,7 @@
 
   var sheet, wrap, grid, titleEl, subtitleEl, photoEl, endTextEl, licenceEl;
   var formatLabel, stepsLabel;
-  var hooks = { requestPhoto: function () {}, toast: function () {} };
+  var hooks = { requestPhoto: function () {}, toast: function () {}, onSelect: function () {} };
   var selected = 0;
   var cells = [];
   var lastShape = '';
@@ -336,6 +336,7 @@
     for (var k = 0; k < cells.length; k++) {
       cells[k].classList.toggle('is-selected', k === selected);
     }
+    hooks.onSelect(selected);
   }
 
   function selectNextEmpty() {
@@ -510,6 +511,7 @@
   function init(options) {
     hooks.requestPhoto = options.requestPhoto || hooks.requestPhoto;
     hooks.toast = options.toast || hooks.toast;
+    hooks.onSelect = options.onSelect || hooks.onSelect;
 
     sheet = document.getElementById('sheet');
     wrap = document.getElementById('sheet-wrap');

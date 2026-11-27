@@ -299,6 +299,50 @@
     }
   }
 
+  /* ────── Barre d'actions de la carte (écran tactile) ──────
+     Sur un téléphone, les boutons ne tiennent pas dans la carte : ils sont
+     regroupés ici et agissent sur la carte sélectionnée. */
+
+  function bindTouchbar() {
+    $('tb-prev').addEventListener('click', function () {
+      var i = Editor.getSelected();
+      Store.moveStep(i, i - 1);
+      Editor.select(Math.max(0, i - 1));
+    });
+    $('tb-next').addEventListener('click', function () {
+      var i = Editor.getSelected();
+      Store.moveStep(i, i + 1);
+      Editor.select(i + 1);
+    });
+    $('tb-photo').addEventListener('click', function () {
+      requestPhoto(Editor.getSelected());
+    });
+    $('tb-clear').addEventListener('click', function () {
+      Store.clearStep(Editor.getSelected());
+    });
+    $('tb-remove').addEventListener('click', function () {
+      Store.removeStep(Editor.getSelected());
+    });
+  }
+
+  function syncTouchbar(doc) {
+    if (!doc) return;
+    var i = Editor.getSelected();
+    var n = doc.steps.length;
+
+    var mot = 'Carte';
+    if (doc.kind === 'sequence') mot = 'Étape';
+    else if (doc.kind === 'month') mot = 'Jour';
+    el.touchbarLabel.textContent = mot + ' ' + (i + 1);
+
+    /* Les jours d'un calendrier ne se réordonnent pas, et en mode
+       « même pictogramme » il n'y a qu'une seule carte à remplir. */
+    var fige = doc.kind === 'month' || (doc.kind === 'cards' && doc.repeat);
+    $('tb-prev').disabled = fige || i <= 0;
+    $('tb-next').disabled = fige || i >= n - 1;
+    $('tb-remove').disabled = doc.kind !== 'sequence' || n <= 1;
+  }
+
   /* ─────────────── photos ─────────────── */
 
   function bindPhotos() {
@@ -412,6 +456,7 @@
     el.month = $('opt-month');
     el.year = $('opt-year');
     el.cardsDay = $('opt-cards-day-index');
+    el.touchbarLabel = $('touchbar-label');
     el.docTitle = $('doc-title');
     el.docSubtitle = $('doc-subtitle');
     el.zoom = $('zoom');
@@ -420,16 +465,22 @@
     el.filePhoto = $('file-photo');
     el.fileOpen = $('file-open');
 
-    Editor.init({ requestPhoto: requestPhoto, toast: toast });
+    Editor.init({
+      requestPhoto: requestPhoto,
+      toast: toast,
+      onSelect: function () { syncTouchbar(Store.get()); }
+    });
     Store.onError(function (msg) { toast(msg, 'error'); });
     Store.on(function (doc) {
       Editor.render(doc);
       syncControls(doc);
+      syncTouchbar(doc);
     });
 
     bindViewTabs();
     bindSearch();
     bindOptions();
+    bindTouchbar();
     bindPhotos();
     bindFiles();
     bindPdf();

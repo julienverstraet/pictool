@@ -174,9 +174,22 @@ Un support enregistré contient aussi les photos : le fichier est autonome.
 
 ## Sur téléphone et tablette
 
-L'application fonctionne dans Safari (iPhone, iPad) et Chrome (Android), une
-fois mise en ligne (voir plus bas). Sur petit écran, trois onglets remplacent
-les panneaux : **Pictogrammes**, **Planche**, **Réglages**.
+C'est le mode d'usage le plus probable, et l'interface s'y adapte. L'application
+fonctionne dans Safari (iPhone, iPad) et Chrome (Android), une fois mise en
+ligne (voir plus bas). Sur petit écran, trois onglets remplacent les panneaux :
+**Pictogrammes**, **Planche**, **Réglages**.
+
+**Les boutons de la carte sortent de la carte.** Sur ordinateur, les outils
+(photo, vider, supprimer, déplacer) apparaissent au survol dans un coin de la
+carte. Sur téléphone c'est impossible : une planche A4 tient dans 375 px, la
+barre d'outils serait plus grande que la carte et masquerait le pictogramme.
+Elle est donc remplacée par une **barre d'actions au-dessus de la planche**,
+qui indique la carte sélectionnée (« Étape 2 », « Jour 6 ») et porte les mêmes
+boutons, à taille de doigt.
+
+Le repère de sélection est tracé **à l'intérieur** du cadre, pour ne jamais
+mordre sur la carte voisine — dans le calendrier, les cases ne sont espacées
+que de 1,2 mm.
 
 Le bouton photo ouvre directement l'appareil photo ou la galerie : on peut
 photographier une étape sur place et l'intégrer au support dans la foulée.

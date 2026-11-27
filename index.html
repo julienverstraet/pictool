@@ -78,6 +78,20 @@
       </div>
     </div>
 
+    <!-- Actions de la carte sélectionnée. Visible sur écran tactile seulement :
+         sur un téléphone, une carte est trop petite pour porter des boutons,
+         ils recouvriraient entièrement le pictogramme. -->
+    <div class="touchbar">
+      <span id="touchbar-label" class="touchbar-label">Carte 1</span>
+      <div class="touchbar-actions">
+        <button id="tb-prev" class="tb" type="button" aria-label="Reculer la carte">◀</button>
+        <button id="tb-next" class="tb" type="button" aria-label="Avancer la carte">▶</button>
+        <button id="tb-photo" class="tb" type="button">Photo</button>
+        <button id="tb-clear" class="tb" type="button">Vider</button>
+        <button id="tb-remove" class="tb tb-danger" type="button">Supprimer</button>
+      </div>
+    </div>
+
     <div class="stage-scroll">
       <div id="sheet-wrap" class="sheet-wrap">
         <article id="sheet" class="sheet" data-format="A4" data-paper="landscape">
