@@ -1,0 +1,8 @@
+# Fichiers de travail local, inutiles au site publié
+tools/
+.claude/
+CLAUDE.md
+
+# Supports enregistrés : ils peuvent contenir des photos et des prénoms
+*.pictool.json
+*.pdf

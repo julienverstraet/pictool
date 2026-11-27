@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pictool — supports visuels</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-view="stage">
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">Pictool<small>supports visuels</small></span>
+  </div>
+
+  <div class="doc-ident">
+    <input id="doc-title" class="doc-title" type="text" autocomplete="off"
+           placeholder="Titre du support (ex. : Se laver les mains)" aria-label="Titre du support">
+    <input id="doc-subtitle" class="doc-subtitle" type="text" autocomplete="off"
+           placeholder="Sous-titre ou consigne (facultatif)" aria-label="Sous-titre ou consigne">
+  </div>
+
+  <div class="topbar-actions">
+    <button id="btn-new" class="btn btn-ghost" type="button">Nouveau</button>
+    <button id="btn-open" class="btn btn-ghost" type="button">Ouvrir…</button>
+    <button id="btn-save" class="btn btn-ghost" type="button">Enregistrer</button>
+    <button id="btn-pdf" class="btn btn-primary" type="button">Exporter en PDF</button>
+  </div>
+</header>
+
+<!-- Navigation par onglets : visible uniquement sur petit écran (téléphone). -->
+<nav class="viewtabs" aria-label="Affichage">
+  <button class="viewtab" type="button" data-view="search">Pictogrammes</button>
+  <button class="viewtab" type="button" data-view="stage">Planche</button>
+  <button class="viewtab" type="button" data-view="options">Réglages</button>
+</nav>
+
+<main class="layout">
+
+  <!-- ───────────────── Colonne gauche : recherche ARASAAC ───────────────── -->
+  <aside class="panel panel-search" aria-label="Recherche de pictogrammes">
+    <h2 class="panel-title">Pictogrammes ARASAAC</h2>
+
+    <form id="search-form" class="search-form" role="search">
+      <input id="search-input" class="search-input" type="search" autocomplete="off"
+             placeholder="Chercher un mot…" aria-label="Chercher un pictogramme par mot">
+      <button class="btn btn-search" type="submit" aria-label="Rechercher">Chercher</button>
+    </form>
+
+    <p class="search-hint">
+      Sélectionnez une étape dans la grille, puis cliquez un pictogramme.
+      Vous pouvez aussi le glisser directement sur une étape.
+    </p>
+
+    <div class="search-filters">
+      <label class="check">
+        <input id="opt-nocolor" type="checkbox">
+        <span>Version noir &amp; blanc</span>
+      </label>
+    </div>
+
+    <div id="search-status" class="search-status" role="status" aria-live="polite"></div>
+    <div id="search-results" class="search-results"></div>
+  </aside>
+
+  <!-- ───────────────── Centre : la planche ───────────────── -->
+  <section class="stage" aria-label="Aperçu du support">
+    <div class="stage-bar">
+      <div class="stage-info">
+        <span id="stage-format-label" class="pill">A4 paysage</span>
+        <span id="stage-steps-label" class="pill pill-soft">6 étapes</span>
+      </div>
+      <div class="stage-zoom">
+        <label for="zoom">Zoom</label>
+        <input id="zoom" type="range" min="50" max="130" step="5" value="100">
+        <output id="zoom-out">100 %</output>
+      </div>
+    </div>
+
+    <div class="stage-scroll">
+      <div id="sheet-wrap" class="sheet-wrap">
+        <article id="sheet" class="sheet" data-format="A4" data-paper="landscape">
+          <header class="sheet-head">
+            <div class="sheet-headline">
+              <h1 id="sheet-title" class="sheet-title"></h1>
+              <img id="sheet-photo" class="sheet-photo" alt="" hidden>
+            </div>
+            <p id="sheet-subtitle" class="sheet-subtitle"></p>
+          </header>
+          <div id="sheet-grid" class="sheet-grid"></div>
+          <div id="sheet-end" class="sheet-end">
+            <span class="sheet-end-mark" aria-hidden="true"></span>
+            <span id="sheet-end-text" class="sheet-end-text"></span>
+          </div>
+          <footer class="sheet-foot">
+            <p id="sheet-licence" class="sheet-licence"></p>
+          </footer>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────── Colonne droite : réglages ───────────────── -->
+  <aside class="panel panel-options" aria-label="Réglages du support">
+    <h2 class="panel-title">Type de support</h2>
+    <div class="segmented segmented-wrap" role="radiogroup" aria-label="Type de support">
+      <button class="seg" type="button" data-opt="kind" data-value="sequence" role="radio">Séquentiel</button>
+      <button class="seg" type="button" data-opt="kind" data-value="cards" role="radio">Cartes</button>
+      <button class="seg" type="button" data-opt="kind" data-value="week" role="radio">Planning</button>
+      <button class="seg" type="button" data-opt="kind" data-value="month" role="radio">Calendrier</button>
+    </div>
+
+    <hr class="sep">
+
+    <!-- ─────────── Réglages du séquentiel ─────────── -->
+    <div data-kind-panel="sequence" class="kind-panel">
+    <h2 class="panel-title">Séquentiel</h2>
+
+    <div class="opt">
+      <span class="opt-label">Nombre d'étapes</span>
+      <div class="stepper">
+        <button id="steps-minus" class="btn btn-step" type="button" aria-label="Retirer une étape">−</button>
+        <input id="steps-count" class="stepper-input" type="number" min="1" max="16" value="6"
+               aria-label="Nombre d'étapes">
+        <button id="steps-plus" class="btn btn-step" type="button" aria-label="Ajouter une étape">+</button>
+      </div>
+    </div>
+
+    <div class="opt">
+      <span class="opt-label">Orientation de la séquence</span>
+      <div class="segmented" role="radiogroup" aria-label="Orientation de la séquence">
+        <button class="seg" type="button" data-opt="orientation" data-value="horizontal" role="radio">Horizontale</button>
+        <button class="seg" type="button" data-opt="orientation" data-value="vertical" role="radio">Verticale</button>
+      </div>
+    </div>
+
+    <div class="opt">
+      <span class="opt-label">Colonnes</span>
+      <select id="opt-cols" class="select" aria-label="Nombre de colonnes">
+        <option value="0">Automatique</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+      </select>
+    </div>
+
+    <div class="opt">
+      <span class="opt-label">Position du texte</span>
+      <div class="segmented segmented-wrap" role="radiogroup" aria-label="Position du texte">
+        <button class="seg" type="button" data-opt="labelPosition" data-value="below" role="radio">Dessous</button>
+        <button class="seg" type="button" data-opt="labelPosition" data-value="above" role="radio">Dessus</button>
+        <button class="seg" type="button" data-opt="labelPosition" data-value="left" role="radio">Texte à gauche</button>
+        <button class="seg" type="button" data-opt="labelPosition" data-value="right" role="radio">Texte à droite</button>
+        <button class="seg" type="button" data-opt="labelPosition" data-value="none" role="radio">Aucun</button>
+      </div>
+    </div>
+
+    <div class="opt opt-checks">
+      <label class="check">
+        <input id="opt-numbers" type="checkbox">
+        <span>Numéroter les étapes</span>
+      </label>
+      <label class="check">
+        <input id="opt-arrows" type="checkbox">
+        <span>Flèches entre les étapes</span>
+      </label>
+      <label class="check">
+        <input id="opt-titlebox" type="checkbox">
+        <span>Cadre autour du titre</span>
+      </label>
+      <label class="check">
+        <input id="opt-endbox" type="checkbox">
+        <span>Terminer par «&nbsp;C'est fini !&nbsp;»</span>
+      </label>
+    </div>
+    </div><!-- /séquentiel -->
+
+    <!-- ─────────── Réglages des cartes à découper ─────────── -->
+    <div data-kind-panel="cards" class="kind-panel">
+      <h2 class="panel-title">Cartes à découper</h2>
+
+      <div class="opt">
+        <span class="opt-label">Cartes par page</span>
+        <div class="segmented segmented-wrap" role="radiogroup" aria-label="Cartes par page">
+          <button class="seg" type="button" data-grid="2x2" role="radio">4 grandes</button>
+          <button class="seg" type="button" data-grid="2x3" role="radio">6</button>
+          <button class="seg" type="button" data-grid="3x3" role="radio">9</button>
+          <button class="seg" type="button" data-grid="3x4" role="radio">12</button>
+        </div>
+      </div>
+
+      <div class="opt">
+        <span class="opt-label">Contenu</span>
+        <div class="segmented" role="radiogroup" aria-label="Contenu des cartes">
+          <button class="seg" type="button" data-opt="repeat" data-value="true" role="radio">Le même picto</button>
+          <button class="seg" type="button" data-opt="repeat" data-value="false" role="radio">Toutes différentes</button>
+        </div>
+      </div>
+
+      <div class="opt">
+        <span class="opt-label">Bandeau sous le pictogramme</span>
+        <div class="segmented segmented-wrap" role="radiogroup" aria-label="Bandeau sous le pictogramme">
+          <button class="seg" type="button" data-opt="band" data-value="none" role="radio">Aucun</button>
+          <button class="seg" type="button" data-opt="band" data-value="red" role="radio">Rouge — activité</button>
+          <button class="seg" type="button" data-opt="band" data-value="grey" role="radio">Gris — quotidien</button>
+          <button class="seg" type="button" data-opt="band" data-value="green" role="radio">Vert — prénom</button>
+        </div>
+      </div>
+
+      <details class="more">
+        <summary>Pour un planning journalier</summary>
+
+        <div class="opt opt-checks">
+          <label class="check">
+            <input id="opt-cards-numbers" type="checkbox">
+            <span>Numéroter les cartes</span>
+          </label>
+          <label class="check">
+            <input id="opt-cards-time" type="checkbox">
+            <span>Heure sur chaque carte</span>
+          </label>
+          <label class="check">
+            <input id="opt-cards-day" type="checkbox">
+            <span>Pastille du jour</span>
+          </label>
+        </div>
+
+        <div class="opt">
+          <span class="opt-label">Jour de la pastille</span>
+          <select id="opt-cards-day-index" class="select" aria-label="Jour de la pastille"></select>
+        </div>
+      </details>
+
+      <p class="panel-note">
+        Les cartes s'impriment à leur taille réelle : il suffit de couper le long
+        des cadres noirs. « 4 grandes » donne des cartes de 9,5 cm.
+      </p>
+    </div><!-- /cartes -->
+
+    <!-- ─────────── Réglages du planning ─────────── -->
+    <div data-kind-panel="week" class="kind-panel">
+      <h2 class="panel-title">Planning de la semaine</h2>
+
+      <div class="opt">
+        <span class="opt-label">Jours affichés</span>
+        <div class="segmented" role="radiogroup" aria-label="Jours affichés">
+          <button class="seg" type="button" data-week="dayCount" data-value="5" role="radio">Lun–Ven</button>
+          <button class="seg" type="button" data-week="dayCount" data-value="6" role="radio">+ Sam</button>
+          <button class="seg" type="button" data-week="dayCount" data-value="7" role="radio">7 jours</button>
+        </div>
+      </div>
+
+      <div class="opt">
+        <span class="opt-label">Activités le matin</span>
+        <div class="segmented" role="radiogroup" aria-label="Activités le matin">
+          <button class="seg" type="button" data-week="rowsMorning" data-value="0" role="radio">0</button>
+          <button class="seg" type="button" data-week="rowsMorning" data-value="1" role="radio">1</button>
+          <button class="seg" type="button" data-week="rowsMorning" data-value="2" role="radio">2</button>
+          <button class="seg" type="button" data-week="rowsMorning" data-value="3" role="radio">3</button>
+        </div>
+      </div>
+
+      <div class="opt">
+        <span class="opt-label">Activités l'après-midi</span>
+        <div class="segmented" role="radiogroup" aria-label="Activités l'après-midi">
+          <button class="seg" type="button" data-week="rowsAfternoon" data-value="0" role="radio">0</button>
+          <button class="seg" type="button" data-week="rowsAfternoon" data-value="1" role="radio">1</button>
+          <button class="seg" type="button" data-week="rowsAfternoon" data-value="2" role="radio">2</button>
+          <button class="seg" type="button" data-week="rowsAfternoon" data-value="3" role="radio">3</button>
+        </div>
+      </div>
+
+      <div class="opt opt-checks">
+        <label class="check">
+          <input id="opt-meal" type="checkbox">
+          <span>Ligne «&nbsp;repas&nbsp;» au milieu</span>
+        </label>
+      </div>
+
+      <div class="opt">
+        <button id="btn-week-photo" class="btn" type="button">Photo du jeune…</button>
+        <button id="btn-week-photo-clear" class="btn btn-ghost" type="button">Retirer la photo</button>
+      </div>
+    </div><!-- /planning -->
+
+    <!-- ─────────── Réglages du calendrier ─────────── -->
+    <div data-kind-panel="month" class="kind-panel">
+      <h2 class="panel-title">Calendrier du mois</h2>
+
+      <div class="opt">
+        <span class="opt-label">Mois</span>
+        <select id="opt-month" class="select" aria-label="Mois"></select>
+      </div>
+
+      <div class="opt">
+        <span class="opt-label">Année</span>
+        <div class="stepper">
+          <button id="year-minus" class="btn btn-step" type="button" aria-label="Année précédente">−</button>
+          <input id="opt-year" class="stepper-input" type="number" min="2000" max="2100"
+                 aria-label="Année">
+          <button id="year-plus" class="btn btn-step" type="button" aria-label="Année suivante">+</button>
+        </div>
+      </div>
+
+      <div class="opt">
+        <button id="btn-month-photo" class="btn" type="button">Photo du jeune…</button>
+        <button id="btn-month-photo-clear" class="btn btn-ghost" type="button">Retirer la photo</button>
+      </div>
+
+      <p class="panel-note">
+        Cliquez une case du mois, puis un pictogramme. Les cases hors du mois
+        restent grisées.
+      </p>
+    </div><!-- /calendrier -->
+
+    <hr class="sep">
+
+    <div class="opt">
+      <span class="opt-label">Format du papier</span>
+      <div class="segmented" role="radiogroup" aria-label="Format du papier">
+        <button class="seg" type="button" data-opt="format" data-value="A4" role="radio">A4</button>
+        <button class="seg" type="button" data-opt="format" data-value="A3" role="radio">A3</button>
+      </div>
+    </div>
+
+    <div class="opt">
+      <span class="opt-label">Sens du papier</span>
+      <div class="segmented" role="radiogroup" aria-label="Sens du papier">
+        <button class="seg" type="button" data-opt="paper" data-value="portrait" role="radio">Portrait</button>
+        <button class="seg" type="button" data-opt="paper" data-value="landscape" role="radio">Paysage</button>
+      </div>
+    </div>
+
+    <div class="opt">
+      <span class="opt-label">Taille du texte</span>
+      <div class="segmented" role="radiogroup" aria-label="Taille du texte">
+        <button class="seg" type="button" data-opt="textSize" data-value="s" role="radio">S</button>
+        <button class="seg" type="button" data-opt="textSize" data-value="m" role="radio">M</button>
+        <button class="seg" type="button" data-opt="textSize" data-value="l" role="radio">L</button>
+        <button class="seg" type="button" data-opt="textSize" data-value="xl" role="radio">XL</button>
+      </div>
+    </div>
+
+    <div class="opt opt-checks">
+      <label class="check">
+        <input id="opt-uppercase" type="checkbox">
+        <span>Texte en majuscules</span>
+      </label>
+      <label class="check">
+        <input id="opt-borders" type="checkbox">
+        <span>Cadres autour des cartes</span>
+      </label>
+    </div>
+
+    <hr class="sep">
+
+    <p class="panel-note">
+      Les pictogrammes sont téléchargés depuis ARASAAC. Les photos que vous ajoutez
+      restent sur cet ordinateur : elles ne sont jamais envoyées sur Internet.
+    </p>
+  </aside>
+</main>
+
+<!-- Pied de l'interface : à l'écran seulement. Les supports imprimés ne
+     portent que la mention ARASAAC, qui est obligatoire. -->
+<footer class="appfoot">
+  <p class="appfoot-what">
+    <strong>Pictool</strong> — application libre d'accès, pour les professionnels
+    comme pour les familles, pour fabriquer les supports visuels du quotidien.
+  </p>
+  <p class="appfoot-who">
+    Conçu par Julien, éducateur spécialisé — développé avec l'assistance de
+    Claude (Anthropic).
+  </p>
+</footer>
+
+<!-- entrées de fichier masquées -->
+<input id="file-photo" type="file" accept="image/*" hidden>
+<input id="file-open" type="file" accept="application/json,.json" hidden>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/type-cards.js"></script>
+<script src="js/type-week.js"></script>
+<script src="js/type-month.js"></script>
+<script src="js/arasaac.js"></script>
+<script src="js/store.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/pdfexport.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

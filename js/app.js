@@ -1,0 +1,450 @@
+/* app.js — assemblage de l'interface. */
+(function (global) {
+  'use strict';
+
+  var el = {};
+  var lastResults = [];
+  var photoTarget = -1;
+  var toastTimer = null;
+
+  /* Cases à cocher : identifiant du contrôle → champ du document.
+     Deux contrôles peuvent viser le même champ (la numérotation est proposée
+     dans le panneau du séquentiel comme dans celui des cartes). */
+  var CHECKS = {
+    'opt-meal': 'showMeal',
+    'opt-numbers': 'showNumbers',
+    'opt-arrows': 'showArrows',
+    'opt-uppercase': 'uppercase',
+    'opt-borders': 'borders',
+    'opt-titlebox': 'titleBox',
+    'opt-endbox': 'endBox',
+    'opt-nocolor': 'nocolor',
+    'opt-cards-numbers': 'showNumbers',
+    'opt-cards-time': 'showTime',
+    'opt-cards-day': 'showDay'
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function toast(message, tone) {
+    el.toast.textContent = message;
+    if (tone) el.toast.dataset.tone = tone; else delete el.toast.dataset.tone;
+    el.toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.toast.classList.remove('is-visible');
+    }, tone === 'error' ? 6000 : 3600);
+  }
+
+  /* ─────────────── recherche ARASAAC ─────────────── */
+
+  function renderResults(results) {
+    var doc = Store.get();
+    el.searchResults.innerHTML = '';
+    var fragment = document.createDocumentFragment();
+
+    results.forEach(function (picto) {
+      var tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'picto-tile';
+      tile.draggable = true;
+      tile.title = picto.keyword || ('Pictogramme ' + picto.id);
+      tile.dataset.payload = JSON.stringify({ id: picto.id, keyword: picto.keyword });
+
+      var img = document.createElement('img');
+      img.src = Arasaac.thumbUrl(picto.id, doc.nocolor);
+      img.alt = picto.keyword || '';
+      img.loading = 'lazy';
+      img.draggable = false;
+
+      var caption = document.createElement('span');
+      caption.textContent = picto.keyword || ('#' + picto.id);
+
+      tile.appendChild(img);
+      tile.appendChild(caption);
+      fragment.appendChild(tile);
+    });
+
+    el.searchResults.appendChild(fragment);
+  }
+
+  async function runSearch(word) {
+    var query = (word || '').trim();
+    if (!query) return;
+    el.searchStatus.textContent = 'Recherche…';
+    delete el.searchStatus.dataset.tone;
+    el.searchResults.innerHTML = '';
+
+    try {
+      var results = await Arasaac.search(query);
+      lastResults = results;
+      if (!results.length) {
+        el.searchStatus.textContent = 'Aucun pictogramme pour « ' + query +' ». Essayez un synonyme ou le singulier.';
+        return;
+      }
+      el.searchStatus.textContent = results.length + ' pictogramme' + (results.length > 1 ? 's' : '');
+      renderResults(results);
+    } catch (err) {
+      lastResults = [];
+      el.searchStatus.dataset.tone = 'error';
+      el.searchStatus.textContent = err.message;
+    }
+  }
+
+  function bindSearch() {
+    el.searchForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      runSearch(el.searchInput.value);
+    });
+
+    el.searchResults.addEventListener('click', function (ev) {
+      var tile = ev.target.closest('.picto-tile');
+      if (!tile) return;
+      var picto = JSON.parse(tile.dataset.payload);
+      var index = Editor.getSelected();
+      Editor.applyPicto(index, picto);
+      Editor.selectNextEmpty();
+      /* Sur téléphone la planche n'est pas visible : on confirme le placement. */
+      if (document.body.dataset.view !== 'stage') {
+        toast('Pictogramme placé dans l\'étape ' + (index + 1) + '.');
+      }
+    });
+
+    el.searchResults.addEventListener('dragstart', function (ev) {
+      var tile = ev.target.closest('.picto-tile');
+      if (!tile) return;
+      ev.dataTransfer.setData(Editor.PICTO_MIME, tile.dataset.payload);
+      ev.dataTransfer.effectAllowed = 'copy';
+    });
+  }
+
+  /* Onglets de navigation (petit écran) : un panneau à la fois. */
+  function bindViewTabs() {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.viewtab'));
+
+    function setView(view) {
+      document.body.dataset.view = view;
+      tabs.forEach(function (tab) {
+        tab.setAttribute('aria-current', tab.dataset.view === view ? 'true' : 'false');
+      });
+      /* Masquée, la planche mesure zéro : on la recalcule en revenant dessus.
+         (Au démarrage, le document n'existe pas encore.) */
+      if (view === 'stage' && Store.get()) Editor.render(Store.get());
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () { setView(tab.dataset.view); });
+    });
+    setView(document.body.dataset.view || 'stage');
+  }
+
+  /* ─────────────── réglages ─────────────── */
+
+  function bindOptions() {
+    document.querySelectorAll('.seg[data-opt]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var opt = btn.dataset.opt;
+        var value = btn.dataset.value;
+        if (opt === 'kind') Store.setKind(value);
+        else if (opt === 'orientation') Store.setOrientation(value);
+        else if (opt === 'repeat') Store.patch({ repeat: value === 'true' });
+        else {
+          var patch = {};
+          patch[opt] = value;
+          Store.patch(patch);
+        }
+      });
+    });
+
+    /* Grille des cartes, notée « colonnes x lignes ». */
+    document.querySelectorAll('.seg[data-grid]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var parts = btn.dataset.grid.split('x');
+        Store.setCards({
+          cardCols: parseInt(parts[0], 10),
+          cardRows: parseInt(parts[1], 10)
+        });
+      });
+    });
+
+    /* Jour de la pastille des cartes. */
+    Layout.DAYS.forEach(function (day, i) {
+      var opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = Layout.dayLabel(i);
+      el.cardsDay.appendChild(opt);
+    });
+    el.cardsDay.addEventListener('change', function () {
+      Store.patch({ dayIndex: parseInt(el.cardsDay.value, 10) || 0 });
+    });
+
+    /* Réglages de grille du planning : ils redimensionnent la semaine. */
+    document.querySelectorAll('.seg[data-week]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var patch = {};
+        patch[btn.dataset.week] = parseInt(btn.dataset.value, 10);
+        Store.setWeek(patch);
+      });
+    });
+
+    /* La photo du jeune est commune au planning et au calendrier. */
+    ['btn-week-photo', 'btn-month-photo'].forEach(function (id) {
+      $(id).addEventListener('click', function () {
+        photoTarget = 'doc';
+        el.filePhoto.click();
+      });
+    });
+    ['btn-week-photo-clear', 'btn-month-photo-clear'].forEach(function (id) {
+      $(id).addEventListener('click', function () { Store.patch({ photo: null }); });
+    });
+
+    /* Calendrier : mois et année. */
+    Layout.MONTHS.forEach(function (nom, i) {
+      var opt = document.createElement('option');
+      opt.value = String(i + 1);
+      opt.textContent = nom;
+      el.month.appendChild(opt);
+    });
+    el.month.addEventListener('change', function () {
+      Store.setMonth(Store.get().year, parseInt(el.month.value, 10));
+    });
+    el.year.addEventListener('change', function () {
+      Store.setMonth(parseInt(el.year.value, 10), Store.get().month);
+    });
+    $('year-minus').addEventListener('click', function () {
+      Store.setMonth(Store.get().year - 1, Store.get().month);
+    });
+    $('year-plus').addEventListener('click', function () {
+      Store.setMonth(Store.get().year + 1, Store.get().month);
+    });
+
+    Object.keys(CHECKS).forEach(function (id) {
+      $(id).addEventListener('change', function (ev) {
+        var patch = {};
+        patch[CHECKS[id]] = ev.target.checked;
+        Store.patch(patch);
+        if (CHECKS[id] === 'nocolor' && lastResults.length) renderResults(lastResults);
+      });
+    });
+
+    el.stepsCount.addEventListener('change', function () {
+      Store.setCount(el.stepsCount.value);
+    });
+    $('steps-minus').addEventListener('click', function () {
+      Store.setCount(Store.get().steps.length - 1);
+    });
+    $('steps-plus').addEventListener('click', function () {
+      Store.setCount(Store.get().steps.length + 1);
+    });
+
+    el.cols.addEventListener('change', function () {
+      Store.patch({ cols: parseInt(el.cols.value, 10) || 0 });
+    });
+
+    el.docTitle.addEventListener('input', function () {
+      Store.patch({ title: el.docTitle.value });
+    });
+    el.docSubtitle.addEventListener('input', function () {
+      Store.patch({ subtitle: el.docSubtitle.value });
+    });
+
+    el.zoom.addEventListener('input', function () {
+      el.sheetWrap.style.setProperty('--zoom', el.zoom.value);
+      el.zoomOut.value = el.zoom.value + ' %';
+    });
+  }
+
+  /* Remet les contrôles en accord avec le document (sans gêner la saisie). */
+  function syncControls(doc) {
+    document.querySelectorAll('.seg[data-opt]').forEach(function (btn) {
+      var active = String(doc[btn.dataset.opt]) === btn.dataset.value;
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('.seg[data-week]').forEach(function (btn) {
+      var active = String(doc[btn.dataset.week]) === btn.dataset.value;
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('.seg[data-grid]').forEach(function (btn) {
+      var active = btn.dataset.grid === doc.cardCols + 'x' + doc.cardRows;
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+
+    /* Un seul panneau de réglages visible : celui du type en cours. */
+    document.querySelectorAll('[data-kind-panel]').forEach(function (panel) {
+      panel.hidden = panel.dataset.kindPanel !== doc.kind;
+    });
+    $('btn-week-photo-clear').disabled = !doc.photo;
+    $('btn-month-photo-clear').disabled = !doc.photo;
+
+    if (doc.kind === 'month') {
+      el.month.value = String(doc.month);
+      if (document.activeElement !== el.year) el.year.value = doc.year;
+    }
+    if (doc.kind === 'cards') el.cardsDay.value = String(doc.dayIndex);
+
+    Object.keys(CHECKS).forEach(function (id) {
+      $(id).checked = !!doc[CHECKS[id]];
+    });
+
+    if (document.activeElement !== el.stepsCount) {
+      el.stepsCount.value = doc.steps.length;
+    }
+    el.cols.value = String(doc.cols);
+
+    if (document.activeElement !== el.docTitle && el.docTitle.value !== doc.title) {
+      el.docTitle.value = doc.title;
+    }
+    if (document.activeElement !== el.docSubtitle && el.docSubtitle.value !== doc.subtitle) {
+      el.docSubtitle.value = doc.subtitle;
+    }
+  }
+
+  /* ─────────────── photos ─────────────── */
+
+  function bindPhotos() {
+    el.filePhoto.addEventListener('change', async function () {
+      var file = el.filePhoto.files && el.filePhoto.files[0];
+      el.filePhoto.value = '';
+      if (!file || photoTarget === -1) return;
+      try {
+        var dataUrl = await Store.readPhoto(file);
+        if (photoTarget === 'doc') {
+          Store.patch({ photo: dataUrl });
+          toast('Photo ajoutée en en-tête.');
+        } else {
+          Store.patchStep(photoTarget, { photo: dataUrl, pictoId: null, pictoKeyword: '' });
+          toast('Photo ajoutée à la carte ' + (photoTarget + 1) + '.');
+        }
+      } catch (err) {
+        toast('Photo illisible : ' + err.message, 'error');
+      }
+      photoTarget = -1;
+    });
+  }
+
+  function requestPhoto(index) {
+    photoTarget = index;
+    el.filePhoto.click();
+  }
+
+  /* ─────────────── fichiers ─────────────── */
+
+  function bindFiles() {
+    $('btn-save').addEventListener('click', function () {
+      var doc = Store.get();
+      var blob = new Blob([Store.toJSONString()], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = Layout.slugify(doc.title) + '.pictool.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast('Support enregistré. Vous pourrez le rouvrir avec « Ouvrir… ».');
+    });
+
+    $('btn-open').addEventListener('click', function () { el.fileOpen.click(); });
+
+    el.fileOpen.addEventListener('change', function () {
+      var file = el.fileOpen.files && el.fileOpen.files[0];
+      el.fileOpen.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          Store.loadFrom(JSON.parse(reader.result));
+          toast('Support ouvert.');
+        } catch (err) {
+          toast('Ce fichier n\'est pas un support Pictool valide.', 'error');
+        }
+      };
+      reader.onerror = function () { toast('Lecture du fichier impossible.', 'error'); };
+      reader.readAsText(file);
+    });
+
+    $('btn-new').addEventListener('click', function () {
+      if (!confirm('Créer un nouveau support ? Le support affiché sera remplacé.')) return;
+      Store.reset();
+      toast('Nouveau support.');
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && (ev.key || '').toLowerCase() === 's') {
+        ev.preventDefault();
+        $('btn-save').click();
+      }
+    });
+  }
+
+  /* ─────────────── export PDF ─────────────── */
+
+  function bindPdf() {
+    var btn = $('btn-pdf');
+    var original = btn.textContent;
+
+    btn.addEventListener('click', async function () {
+      btn.disabled = true;
+      btn.textContent = 'Préparation…';
+      try {
+        var result = await PdfExport.exportPdf(Store.get(), function (done, total) {
+          btn.textContent = 'Images ' + done + '/' + total;
+        });
+        if (result.warnings.length) toast(result.warnings.join(' '), 'error');
+        else toast('PDF créé : ' + result.name);
+      } catch (err) {
+        toast('Export impossible : ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = original;
+      }
+    });
+  }
+
+  /* ─────────────── démarrage ─────────────── */
+
+  function start() {
+    el.toast = $('toast');
+    el.searchForm = $('search-form');
+    el.searchInput = $('search-input');
+    el.searchStatus = $('search-status');
+    el.searchResults = $('search-results');
+    el.stepsCount = $('steps-count');
+    el.cols = $('opt-cols');
+    el.month = $('opt-month');
+    el.year = $('opt-year');
+    el.cardsDay = $('opt-cards-day-index');
+    el.docTitle = $('doc-title');
+    el.docSubtitle = $('doc-subtitle');
+    el.zoom = $('zoom');
+    el.zoomOut = $('zoom-out');
+    el.sheetWrap = $('sheet-wrap');
+    el.filePhoto = $('file-photo');
+    el.fileOpen = $('file-open');
+
+    Editor.init({ requestPhoto: requestPhoto, toast: toast });
+    Store.onError(function (msg) { toast(msg, 'error'); });
+    Store.on(function (doc) {
+      Editor.render(doc);
+      syncControls(doc);
+    });
+
+    bindViewTabs();
+    bindSearch();
+    bindOptions();
+    bindPhotos();
+    bindFiles();
+    bindPdf();
+
+    el.sheetWrap.style.setProperty('--zoom', el.zoom.value);
+    el.zoomOut.value = el.zoom.value + ' %';
+
+    Store.init();
+    Editor.select(0);
+    el.searchInput.focus();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})(window);

@@ -1,0 +1,361 @@
+/* layout.js — géométrie partagée entre l'aperçu écran et l'export PDF.
+   Tout est exprimé en millimètres : l'aperçu reproduit donc exactement la page
+   imprimée (voir la variable CSS --mm dans css/app.css). */
+(function (global) {
+  'use strict';
+
+  /* Mention d'attribution exigée par ARASAAC (CC BY-NC-SA).
+     Elle est imprimée sur chaque page et ne peut pas être retirée. */
+  var LICENCE = 'Les symboles pictographiques utilisés sont la propriété du Gouvernement d’Aragon '
+    + 'et ont été créés par Sergio Palao pour ARASAAC (https://arasaac.org) '
+    + 'qui les distribue sous licence Creative Commons (BY-NC-SA).';
+
+  var PAGE_MM = {
+    A4: { w: 210, h: 297 },
+    A3: { w: 297, h: 420 }
+  };
+
+  /* Corps de texte en points typographiques, par taille choisie. */
+  var TEXT_PT = {
+    s:  { label: 11, title: 17, subtitle: 11 },
+    m:  { label: 14, title: 21, subtitle: 13 },
+    l:  { label: 18, title: 26, subtitle: 15 },
+    xl: { label: 24, title: 32, subtitle: 18 }
+  };
+
+  var MARGIN_MM = 12;        // marge de page
+  var FOOTER_MM = 11;        // bandeau de licence
+  var MIN_CELL_W_MM = 42;    // largeur mini d'une étape en disposition automatique
+  var MAX_AUTO_COLS = 6;
+
+  var COMBINING = new RegExp('[\\u0300-\\u036f]', 'g');
+
+  function pageSize(format, paper) {
+    var p = PAGE_MM[format] || PAGE_MM.A4;
+    return paper === 'landscape' ? { w: p.h, h: p.w } : { w: p.w, h: p.h };
+  }
+
+  /* Écart entre deux étapes : plus large quand on doit y loger une flèche. */
+  function gaps(doc) {
+    return {
+      x: doc.showArrows && doc.orientation === 'horizontal' ? 12 : 5,
+      y: doc.showArrows && doc.orientation === 'vertical' ? 11 : 5
+    };
+  }
+
+  /* Nombre de colonnes de la grille.
+     - séquence verticale : une seule colonne par défaut ;
+     - séquence horizontale : on remplit la largeur sans descendre sous
+       MIN_CELL_W_MM, puis on équilibre les lignes (7 étapes → 4+3, pas 6+1). */
+  function resolveCols(doc, bodyW) {
+    var n = Math.max(1, doc.steps.length);
+    if (doc.cols > 0) return Math.min(doc.cols, n);
+    if (doc.orientation === 'vertical') return 1;
+
+    var gap = gaps(doc).x;
+    var fit = Math.floor((bodyW + gap) / (MIN_CELL_W_MM + gap));
+    var maxCols = Math.max(1, Math.min(n, MAX_AUTO_COLS, fit));
+    var rows = Math.ceil(n / maxCols);
+    return Math.ceil(n / rows);
+  }
+
+  /* Proportion hauteur / largeur souhaitée pour une étape.
+     Sans cette borne, une séquence sur une seule ligne étire les étapes
+     sur toute la hauteur de la page (colonnes hautes et vides). */
+  function cellAspect(doc) {
+    if (doc.labelPosition === 'left' || doc.labelPosition === 'right') return 0.5;
+    if (doc.labelPosition === 'none') return 1.4;
+    return 1.8;
+  }
+
+  function isSideLayout(doc) {
+    return doc.labelPosition === 'left' || doc.labelPosition === 'right';
+  }
+
+  /* Hauteur d'étape retenue : jamais plus que la place disponible,
+     jamais plus haute que la proportion souhaitée. */
+  function cellHeight(doc, cellW, availH, rows) {
+    var maxH = (availH - (rows - 1) * gaps(doc).y) / rows;
+    return Math.max(10, Math.min(maxH, cellW * cellAspect(doc)));
+  }
+
+  /* ───────── Jours de la semaine ─────────
+     Code couleur repris des plannings de l'IME. `ink` est une version
+     assombrie de `fill`, pour que le nom du jour reste lisible sur blanc. */
+
+  var DAYS = [
+    { nom: 'LUNDI',    fill: '#2a7fd4', ink: '#1a4f85' },
+    { nom: 'MARDI',    fill: '#d94040', ink: '#8f2020' },
+    { nom: 'MERCREDI', fill: '#f5c518', ink: '#8a6500' },
+    { nom: 'JEUDI',    fill: '#8b5cc7', ink: '#5a3487' },
+    { nom: 'VENDREDI', fill: '#3e9b4f', ink: '#256232' },
+    { nom: 'SAMEDI',   fill: '#e8862a', ink: '#94510f' },
+    { nom: 'DIMANCHE', fill: '#c2528a', ink: '#7d2f58' }
+  ];
+
+  function hexToRgb(hex) {
+    return [
+      parseInt(hex.slice(1, 3), 16),
+      parseInt(hex.slice(3, 5), 16),
+      parseInt(hex.slice(5, 7), 16)
+    ];
+  }
+
+  /* Nombre de cartes par jour, repas non compris. */
+  function weekSlots(doc) {
+    return Math.max(1, (doc.rowsMorning || 0) + (doc.rowsAfternoon || 0));
+  }
+
+  /* ───────── Calendrier mensuel ───────── */
+
+  var MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+                'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+
+  /* « LUNDI » → « Lundi », pour l'en-tête du calendrier. */
+  function dayLabel(index) {
+    var nom = DAYS[index].nom;
+    return nom.charAt(0) + nom.slice(1).toLowerCase();
+  }
+
+  /* « LUNDI » → « LU », pour la pastille du jour sur une carte. */
+  function dayShort(index) {
+    return (DAYS[index] || DAYS[0]).nom.slice(0, 2);
+  }
+
+  /* ───────── Cartes à découper ─────────
+     Bandeau bas, repris des cartes de planning journalier de l'IME :
+     rouge = activité, gris = vie quotidienne, vert = prénom du jeune
+     (planches de pictogrammes « jeunes »). */
+
+  var CARD_BANDS = {
+    none:  null,
+    red:   { fill: '#c92a2a', ink: '#ffffff' },
+    grey:  { fill: '#dcdcdc', ink: '#000000' },
+    green: { fill: '#1f7a3d', ink: '#ffffff' }
+  };
+
+  function daysInMonth(year, month) {
+    return new Date(year, month, 0).getDate();      // month : 1 à 12
+  }
+
+  /* Position du 1er du mois dans une semaine commençant le lundi (0 à 6). */
+  function firstWeekday(year, month) {
+    return (new Date(year, month - 1, 1).getDay() + 6) % 7;
+  }
+
+  function weeksInMonth(year, month) {
+    return Math.ceil((firstWeekday(year, month) + daysInMonth(year, month)) / 7);
+  }
+
+  function monthTitle(year, month) {
+    return MONTHS[month - 1] + ' ' + year;
+  }
+
+  /* ───────── Géométrie intérieure d'une étape ───────── */
+
+  var CELL_PAD = 3;          // marge intérieure
+  var INNER_GAP = 2;         // écart image / texte
+  var BADGE_SHIFT = 8;       // place réservée au numéro sur le côté
+  var MEDIA_RATIO = 0.46;    // part de largeur occupée par l'image, de côté
+  var MEDIA_PAD = 1.2;       // marge dans le cadre de l'image
+
+  /* `bandH` = hauteur réservée au texte (0 = pas de texte). */
+  function cellGeometry(doc, cellW, cellH, bandH) {
+    var box = { x: CELL_PAD, y: CELL_PAD, w: cellW - 2 * CELL_PAD, h: cellH - 2 * CELL_PAD };
+
+    if (doc.labelPosition === 'none' || bandH <= 0) {
+      return { img: { x: box.x, y: box.y, w: box.w, h: box.h }, lab: null, framed: false };
+    }
+
+    if (isSideLayout(doc)) {
+      var shift = doc.showNumbers ? BADGE_SHIFT : 0;
+      var mediaW = box.w * MEDIA_RATIO;
+
+      if (doc.labelPosition === 'left') {
+        return {
+          framed: true,
+          img: { x: box.x + box.w - mediaW, y: box.y, w: mediaW, h: box.h },
+          lab: { x: box.x + shift, y: box.y, w: box.w - mediaW - shift - INNER_GAP, h: box.h, align: 'left' }
+        };
+      }
+      return {
+        framed: true,
+        img: { x: box.x + shift, y: box.y, w: mediaW, h: box.h },
+        lab: { x: box.x + shift + mediaW + INNER_GAP, y: box.y,
+               w: box.w - shift - mediaW - INNER_GAP, h: box.h, align: 'left' }
+      };
+    }
+
+    if (doc.labelPosition === 'above') {
+      return {
+        framed: false,
+        lab: { x: box.x, y: box.y, w: box.w, h: bandH, align: 'center' },
+        img: { x: box.x, y: box.y + bandH + INNER_GAP, w: box.w, h: box.h - bandH - INNER_GAP }
+      };
+    }
+
+    return {
+      framed: false,
+      img: { x: box.x, y: box.y, w: box.w, h: box.h - bandH - INNER_GAP },
+      lab: { x: box.x, y: box.y + box.h - bandH, w: box.w, h: bandH, align: 'center' }
+    };
+  }
+
+  /* Hauteur de texte réservée, commune à toutes les étapes : on la calcule
+     d'après l'étape la plus bavarde, dans la limite de 3 lignes. */
+  function labelBand(doc, steps, cellW, cellH, maxPt) {
+    if (doc.labelPosition === 'none') return 0;
+    var inner = cellH - 2 * CELL_PAD;
+    if (isSideLayout(doc)) return inner;
+
+    var boxW = cellW - 2 * CELL_PAD;
+    var lineH = maxPt * 0.352778 * 1.2;
+    var needed = 0;
+    for (var i = 0; i < steps.length; i++) {
+      var text = steps[i].label || '';
+      if (!text) continue;
+      var n = wrapLines(text, boxW, maxPt, true).length;
+      if (n > needed) needed = n;
+    }
+    if (!needed) return 0;
+    return Math.min(Math.min(needed, 3) * lineH, inner * 0.5);
+  }
+
+  /* ───────── Mesure et ajustement du texte ─────────
+     Un seul moteur de césure sert à l'aperçu et au PDF : les deux obtiennent
+     donc exactement les mêmes lignes. La planche utilise Arial/Helvetica,
+     la police du PDF, pour que les mesures soient valables des deux côtés. */
+
+  var FONT_STACK = 'Arial, Helvetica, sans-serif';
+  var MEASURE_PX_PER_MM = 10;     // échelle de mesure, sans effet sur le rendu
+  var SAFETY = 0.97;              // marge contre les écarts de métriques
+  var measureCanvas = null;
+
+  function measureCtx(pt, bold) {
+    if (!measureCanvas) measureCanvas = document.createElement('canvas');
+    var ctx = measureCanvas.getContext('2d');
+    var px = pt * 0.352778 * MEASURE_PX_PER_MM;
+    ctx.font = (bold ? '700 ' : '400 ') + px + 'px ' + FONT_STACK;
+    return ctx;
+  }
+
+  /* Découpe en lignes tenant dans `maxWmm`. Un mot plus large que la boîte
+     est coupé au caractère plutôt que de déborder. */
+  function wrapLines(text, maxWmm, pt, bold) {
+    var ctx = measureCtx(pt, bold);
+    var limit = maxWmm * MEASURE_PX_PER_MM * SAFETY;
+    var lines = [];
+    var paragraphs = String(text == null ? '' : text).split(/\r?\n/);
+
+    for (var p = 0; p < paragraphs.length; p++) {
+      var words = paragraphs[p].split(/\s+/).filter(Boolean);
+      var current = '';
+
+      for (var i = 0; i < words.length; i++) {
+        var word = words[i];
+        var candidate = current ? current + ' ' + word : word;
+
+        if (ctx.measureText(candidate).width <= limit) {
+          current = candidate;
+          continue;
+        }
+        if (current) { lines.push(current); current = ''; }
+
+        if (ctx.measureText(word).width <= limit) { current = word; continue; }
+
+        /* mot trop long : césure caractère par caractère */
+        var piece = '';
+        for (var c = 0; c < word.length; c++) {
+          if (piece && ctx.measureText(piece + word[c]).width > limit) {
+            lines.push(piece);
+            piece = word[c];
+          } else {
+            piece += word[c];
+          }
+        }
+        current = piece;
+      }
+      if (current) lines.push(current);
+    }
+    return lines.length ? lines : [''];
+  }
+
+  /* Plus grande taille à laquelle le mot le plus long tient sur une ligne.
+     Sans ça, un mot un peu large serait coupé au caractère alors qu'une
+     police légèrement plus petite l'aurait fait tenir entier. */
+  function wholeWordPt(text, boxWmm, maxPt, minPt, bold) {
+    var words = String(text == null ? '' : text).split(/\s+/).filter(Boolean);
+    if (!words.length) return maxPt;
+
+    for (var pt = maxPt; pt >= minPt; pt -= 0.5) {
+      var ctx = measureCtx(pt, bold);
+      var limit = boxWmm * MEASURE_PX_PER_MM * SAFETY;
+      var ok = true;
+      for (var i = 0; i < words.length; i++) {
+        if (ctx.measureText(words[i]).width > limit) { ok = false; break; }
+      }
+      if (ok) return pt;
+    }
+    return minPt;
+  }
+
+  /* Plus grande taille (en points) à laquelle le texte tient dans la boîte.
+     On réduit plutôt que de tronquer : aucun mot ne disparaît. */
+  function fitText(text, boxWmm, boxHmm, maxPt, bold, minRatio) {
+    var minPt = Math.max(5, maxPt * (minRatio || 0.55));
+    var start = Math.min(maxPt, wholeWordPt(text, boxWmm, maxPt, minPt, bold));
+
+    for (var pt = start; pt >= minPt; pt -= 0.5) {
+      var lines = wrapLines(text, boxWmm, pt, bold);
+      if (lines.length * pt * 0.352778 * 1.2 <= boxHmm) {
+        return { pt: pt, lines: lines };
+      }
+    }
+    return { pt: minPt, lines: wrapLines(text, boxWmm, minPt, bold) };
+  }
+
+  function slugify(s) {
+    var out = (s || '')
+      .normalize('NFD')
+      .replace(COMBINING, '')
+      .replace(/[^a-zA-Z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .toLowerCase();
+    return out || 'support';
+  }
+
+  global.Layout = {
+    LICENCE: LICENCE,
+    PAGE_MM: PAGE_MM,
+    TEXT_PT: TEXT_PT,
+    MARGIN_MM: MARGIN_MM,
+    FOOTER_MM: FOOTER_MM,
+    MIN_CELL_W_MM: MIN_CELL_W_MM,
+    pageSize: pageSize,
+    gaps: gaps,
+    resolveCols: resolveCols,
+    cellAspect: cellAspect,
+    cellHeight: cellHeight,
+    isSideLayout: isSideLayout,
+    END_TEXT: 'C’est fini !',
+    FONT_STACK: FONT_STACK,
+    wrapLines: wrapLines,
+    fitText: fitText,
+    cellGeometry: cellGeometry,
+    labelBand: labelBand,
+    DAYS: DAYS,
+    hexToRgb: hexToRgb,
+    weekSlots: weekSlots,
+    MONTHS: MONTHS,
+    dayLabel: dayLabel,
+    dayShort: dayShort,
+    CARD_BANDS: CARD_BANDS,
+    daysInMonth: daysInMonth,
+    firstWeekday: firstWeekday,
+    weeksInMonth: weeksInMonth,
+    monthTitle: monthTitle,
+    CELL_PAD: CELL_PAD,
+    MEDIA_PAD: MEDIA_PAD,
+    slugify: slugify
+  };
+})(window);
