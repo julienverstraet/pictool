@@ -458,6 +458,14 @@
       Store.moveStep(i, i + 1);
       Editor.select(i + 1);
     });
+    /* Saisie du texte et de l'heure depuis la barre : dans la carte, à
+       l'échelle du papier, le champ ferait 6 px et le navigateur zoomerait. */
+    el.tbText.addEventListener('input', function () {
+      Store.patchStep(Editor.getSelected(), { label: el.tbText.value });
+    });
+    el.tbTime.addEventListener('input', function () {
+      Store.patchStep(Editor.getSelected(), { time: el.tbTime.value });
+    });
     $('tb-photo').addEventListener('click', function () {
       requestPhoto(Editor.getSelected());
     });
@@ -489,6 +497,15 @@
     $('tb-prev').disabled = fige || i <= 0;
     $('tb-next').disabled = fige || i >= n - 1;
     $('tb-remove').disabled = doc.kind !== 'sequence' || n <= 1;
+
+    /* Les champs suivent la carte sélectionnée, sans gêner une saisie en cours. */
+    var step = doc.steps[i] || {};
+    if (document.activeElement !== el.tbText) el.tbText.value = step.label || '';
+    el.tbText.placeholder = doc.kind === 'sequence' ? 'Je…' : 'Mot de la carte';
+
+    var heureUtile = doc.kind === 'cards' && doc.showTime;
+    el.tbTime.hidden = !heureUtile;
+    if (heureUtile && document.activeElement !== el.tbTime) el.tbTime.value = step.time || '';
   }
 
   /* ─────────────── photos ─────────────── */
@@ -606,6 +623,8 @@
     el.cardsDay = $('opt-cards-day-index');
     el.touchbarLabel = $('touchbar-label');
     el.tlaCats = $('tla-categories');
+    el.tbText = $('tb-text');
+    el.tbTime = $('tb-time');
     el.docTitle = $('doc-title');
     el.docSubtitle = $('doc-subtitle');
     el.zoom = $('zoom');

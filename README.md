@@ -199,6 +199,11 @@ un jeune, deux solutions : chercher un synonyme (« content » plutôt que
 propre image. C'est souvent le meilleur choix pour les mots abstraits et pour
 ce qui est propre à l'établissement.
 
+Quand vous remplacez le pictogramme d'une case, **le mot suit** s'il venait du
+pictogramme précédent. Un texte que vous avez écrit vous-même — une phrase de
+séquentiel, ou un mot volontairement différent du pictogramme comme « on » sur
+un pictogramme nommé « nous » — n'est jamais écrasé.
+
 ### Si des pictogrammes n'apparaissent pas
 
 ARASAAC limite le nombre d'images qu'une même adresse Internet peut
@@ -295,6 +300,15 @@ barre d'outils serait plus grande que la carte et masquerait le pictogramme.
 Elle est donc remplacée par une **barre d'actions au-dessus de la planche**,
 qui indique la carte sélectionnée (« Étape 2 », « Jour 6 ») et porte les mêmes
 boutons, à taille de doigt.
+
+**Le texte s'écrit dans la barre, pas dans la case.** À l'échelle du papier,
+l'étiquette d'une case fait 6 px sur un téléphone. La toucher déclenchait le
+zoom automatique du navigateur — un comportement d'iOS, qui agrandit d'office
+tout champ de moins de 16 px, et que l'on retrouve donc dans Safari comme dans
+Chrome ou Brave sur iPhone, tous bâtis sur le même moteur. La barre d'actions
+porte maintenant un champ de saisie à taille normale : touchez une case, puis
+écrivez son mot dans la barre. Écrire une phrase y est aussi nettement plus
+confortable.
 
 Le repère de sélection est tracé **à l'intérieur** du cadre, pour ne jamais
 mordre sur la carte voisine — dans le calendrier, les cases ne sont espacées

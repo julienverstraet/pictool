@@ -370,14 +370,20 @@
     if (selected + 1 < doc.steps.length) select(selected + 1);
   }
 
-  /* Place un pictogramme dans une carte ; l'étiquette vide est pré-remplie
-     avec le mot-clé ARASAAC, qui reste modifiable. */
+  /* Place un pictogramme dans une carte.
+     L'étiquette suit le nouveau pictogramme tant qu'elle n'a pas été écrite à
+     la main : vide, ou identique au mot-clé du pictogramme précédent. Un texte
+     que l'utilisateur a saisi lui-même — « Je prends une taie » sur un
+     séquentiel, « on » sur un TLA dont le pictogramme s'appelle « nous » —
+     n'est jamais écrasé. */
   function applyPicto(index, picto) {
     var doc = Store.get();
     var step = doc.steps[index];
     if (!step) return;
+
+    var etiquetteAutomatique = !step.label || step.label === step.pictoKeyword;
     var patch = { pictoId: picto.id, pictoKeyword: picto.keyword || '', photo: null };
-    if (!step.label && picto.keyword) patch.label = picto.keyword;
+    if (etiquetteAutomatique && picto.keyword) patch.label = picto.keyword;
     Store.patchStep(index, patch);
   }
 

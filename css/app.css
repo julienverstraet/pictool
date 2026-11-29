@@ -1317,7 +1317,7 @@ body {
 
 /* Barre d'actions de la carte sélectionnée : masquée hors écran tactile,
    où la barre d'outils posée sur la carte suffit. */
-.touchbar { display: none; }
+.touchbar, .tb-text, .tb-time { display: none; }
 
 @media (pointer: coarse) {
   /* Les boutons quittent la carte. Sur un téléphone, une planche A4 tient
@@ -1364,6 +1364,34 @@ body {
   }
   .tb[disabled] { opacity: .38; }
   .tb-danger { color: var(--danger); border-color: #f0d2d2; }
+
+  /* Le texte d'une carte s'écrit ici, pas dans la carte. À l'échelle du
+     papier, l'étiquette fait 6 px sur un téléphone : la toucher déclenchait
+     le zoom automatique de Safari, qui s'applique à tout champ sous 16 px.
+     Au passage, écrire une phrase dans un champ de 6 px était intenable. */
+  .sheet .cell-label,
+  .sheet .cell-time { pointer-events: none; }
+
+  .tb-text, .tb-time {
+    display: block;
+    font: inherit;
+    font-size: 16px;          /* en dessous, Safari zoome sur le champ */
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .tb-text { flex: 1 1 140px; min-width: 0; }
+  .tb-time { flex: 0 0 74px; text-align: center; }
+  .tb-text:focus, .tb-time:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  /* Les boutons passent à la ligne : le champ de saisie prime. */
+  .touchbar-actions { flex: 1 1 100%; }
 
   .picto-tile { cursor: pointer; }
 }
