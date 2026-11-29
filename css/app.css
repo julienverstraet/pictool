@@ -582,6 +582,12 @@ body {
   overflow: hidden;
 }
 
+/* Police Luciole, conçue pour les personnes déficientes visuelles. Elle est
+   déclarée au navigateur par js/fonts.js, qui ne la charge qu'à la demande. */
+.sheet[data-font="luciole"] {
+  font-family: Luciole, Arial, Helvetica, sans-serif;
+}
+
 .sheet-head {
   flex: 0 0 auto;
   text-align: center;

@@ -226,7 +226,29 @@
      donc exactement les mêmes lignes. La planche utilise Arial/Helvetica,
      la police du PDF, pour que les mesures soient valables des deux côtés. */
 
-  var FONT_STACK = 'Arial, Helvetica, sans-serif';
+  /* ───────── Police des supports ─────────
+     `css` sert à l'aperçu et aux mesures, `pdf` au document imprimé. Les deux
+     doivent toujours désigner la même police : l'application mesure le texte
+     à l'écran pour décider où couper les lignes, et le PDF l'imprime. Arial
+     et Helvetica ont les mêmes métriques, d'où ce couple par défaut. */
+
+  var FONTS = {
+    arial:   { nom: 'Arial',   css: 'Arial, Helvetica, sans-serif', pdf: 'helvetica' },
+    luciole: { nom: 'Luciole', css: 'Luciole, Arial, sans-serif',   pdf: 'Luciole' }
+  };
+
+  var policeCourante = 'arial';
+
+  /* Appelé au début de chaque rendu et de chaque export, à partir du
+     document : les fonctions de mesure sont trop nombreuses et trop
+     imbriquées pour se passer la police en paramètre. */
+  function useFont(id) {
+    policeCourante = FONTS[id] ? id : 'arial';
+  }
+
+  function fontStack() { return FONTS[policeCourante].css; }
+  function pdfFontName() { return FONTS[policeCourante].pdf; }
+
   var MEASURE_PX_PER_MM = 10;     // échelle de mesure, sans effet sur le rendu
   var SAFETY = 0.97;              // marge contre les écarts de métriques
   var measureCanvas = null;
@@ -235,7 +257,7 @@
     if (!measureCanvas) measureCanvas = document.createElement('canvas');
     var ctx = measureCanvas.getContext('2d');
     var px = pt * 0.352778 * MEASURE_PX_PER_MM;
-    ctx.font = (bold ? '700 ' : '400 ') + px + 'px ' + FONT_STACK;
+    ctx.font = (bold ? '700 ' : '400 ') + px + 'px ' + fontStack();
     return ctx;
   }
 
@@ -466,7 +488,10 @@
     cellHeight: cellHeight,
     isSideLayout: isSideLayout,
     END_TEXT: 'C’est fini !',
-    FONT_STACK: FONT_STACK,
+    FONTS: FONTS,
+    useFont: useFont,
+    fontStack: fontStack,
+    pdfFontName: pdfFontName,
     wrapLines: wrapLines,
     fitText: fitText,
     cellGeometry: cellGeometry,

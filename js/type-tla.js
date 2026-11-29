@@ -196,12 +196,7 @@
   /* ─────────────── PDF ─────────────── */
 
   async function build_pdf(doc, onProgress, ctor) {
-    var pdf = new ctor({
-      unit: 'mm',
-      format: doc.format.toLowerCase(),
-      orientation: doc.paper === 'landscape' ? 'landscape' : 'portrait',
-      compress: true
-    });
+    var pdf = await PdfExport.newDocument(doc, ctor);
 
     var W = pdf.internal.pageSize.getWidth();
     var H = pdf.internal.pageSize.getHeight();
@@ -212,7 +207,7 @@
 
     var titleLines = [];
     if (doc.title) {
-      pdf.setFont('helvetica', 'bold');
+      pdf.setFont(Layout.pdfFontName(), 'bold');
       pdf.setFontSize(pt.title);
       titleLines = pdf.splitTextToSize(doc.title, bodyW);
     }
@@ -240,7 +235,7 @@
     if (onProgress) onProgress(n, n);
 
     if (titleLines.length) {
-      pdf.setFont('helvetica', 'bold');
+      pdf.setFont(Layout.pdfFontName(), 'bold');
       pdf.setFontSize(pt.title);
       pdf.setTextColor(0, 0, 0);
       for (var t = 0; t < titleLines.length; t++) {
@@ -276,7 +271,7 @@
     pdf.setLineWidth(0.6);
     pdf.roundedRect(x, y, w, h, 2, 2, 'FD');
 
-    pdf.setFont('helvetica', 'normal');
+    pdf.setFont(Layout.pdfFontName(), 'normal');
     pdf.setFontSize(Math.min(10, pt.label));
     pdf.setTextColor(150, 150, 150);
     pdf.text('Ma phrase', x + 3, y + h / 2, { align: 'left', baseline: 'middle' });
@@ -313,7 +308,7 @@
     var lh = fit.pt * 0.352778 * 1.2;
     var topText = y + PAD + imgH + (g.labelH - fit.lines.length * lh) / 2;
 
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(fit.pt);
     pdf.setTextColor(0, 0, 0);
     for (var i = 0; i < fit.lines.length; i++) {
@@ -323,7 +318,7 @@
   }
 
   function drawLegend(pdf, doc, x, y, w, h) {
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(8);
 
     if (doc.nocolor) {

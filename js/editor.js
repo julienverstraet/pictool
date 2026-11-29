@@ -153,11 +153,16 @@
   /* ─────────────── rendu ─────────────── */
 
   function render(doc) {
+    /* La mesure du texte doit suivre la police du support : elle décide des
+       coupures de lignes, que le PDF reproduira. */
+    Layout.useFont(doc.font);
+
     var page = Layout.pageSize(doc.format, doc.paper);
     var pt = Layout.TEXT_PT[doc.textSize] || Layout.TEXT_PT.m;
 
     wrap.dataset.paper = doc.paper;
     sheet.dataset.kind = doc.kind;
+    sheet.dataset.font = doc.font || 'arial';
     sheet.style.setProperty('--page-w', page.w);
     sheet.style.setProperty('--page-h', page.h);
     sheet.style.setProperty('--title-pt', pt.title);

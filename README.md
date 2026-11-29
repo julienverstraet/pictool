@@ -274,6 +274,35 @@ jours reprennent le code couleur du planning.
 Un seul pictogramme par jour pour l'instant : les journées à deux repères
 (« IME » + « réunion » par exemple) restent à faire.
 
+## Changer la police d'écriture
+
+Le réglage **Police d'écriture**, dans le panneau de droite, propose deux
+choix. Il s'applique au support entier, écran et PDF.
+
+**Arial** (par défaut) — le choix neutre. Il ne coûte rien au fichier :
+Helvetica, sa jumelle métrique, fait partie des quatorze polices intégrées au
+format PDF, et n'a donc pas besoin d'y être embarquée.
+
+**Luciole** — une police **conçue pour les personnes déficientes visuelles**,
+née de deux ans de collaboration entre le Centre Technique Régional pour la
+Déficience Visuelle et le studio typographies.fr. Lettres plus ouvertes,
+formes mieux différenciées, empattements supprimés là où ils gênent. Pour un
+jeune qui déchiffre, le gain est réel.
+
+Elle alourdit le PDF d'environ **25 Ko** : la bibliothèque n'y place que les
+caractères réellement utilisés. Et son fichier n'est téléchargé par
+l'application que si vous la choisissez — un support en Arial ne paie rien.
+
+Luciole étant plus large qu'Arial, le texte y est automatiquement réduit d'un
+cran pour tenir dans les cases : c'est normal, la mise en page reste juste.
+
+> Luciole © Laurent Bourcellier & Jonathan Perez, 2019.
+> Licence Creative Commons Attribution 4.0 (CC BY 4.0) — <https://luciole-vision.com>
+
+Il n'y a **pas d'italique** : sur un support destiné à un lecteur en
+difficulté, les lettres penchées dégradent la lisibilité. Tout est en gras,
+comme avant.
+
 ## Enregistrer et rouvrir un support
 
 - La **sauvegarde est automatique** : en rouvrant l'application, vous retrouvez
@@ -422,6 +451,19 @@ Fondation. Le **nom complet** ne figure qu'à un seul endroit, le fichier
 Les supports imprimés, eux, ne portent **que** la mention ARASAAC : c'est la
 seule qui soit obligatoire, et une planche doit rester lisible.
 
+## Licence de la police Luciole
+
+La police **Luciole**, proposée en option, est l'œuvre de **Laurent Bourcellier
+et Jonathan Perez** (2019), sous licence **Creative Commons Attribution 4.0
+International (CC BY 4.0)**. Elle autorise explicitement l'usage, y compris
+commercial, et la redistribution gratuite, à condition d'en citer les auteurs.
+
+La mention figure à trois endroits : sous le réglage de police dans
+l'application, dans ce README, et en tête de `lib/luciole.js`, qui contient le
+fichier de police. Ces mentions doivent être conservées.
+
+Site officiel : <https://luciole-vision.com>
+
 ## Licence du code
 
 Pictool est publié sous licence **MIT** (fichier `LICENSE`) : n'importe quel
@@ -449,6 +491,7 @@ licence, pas avec celle-ci.
 index.html            interface
 css/app.css           mise en forme ; la planche est dimensionnée en millimètres réels
 js/layout.js          géométrie commune à l'aperçu et au PDF (source unique de vérité)
+js/fonts.js           choix de la police, chargement de Luciole à la demande
 js/arasaac.js         recherche ARASAAC et téléchargement des images
 js/store.js           modèle du support, sauvegarde automatique, photos
 js/editor.js          rendu et édition de la grille, commun à tous les types
@@ -459,6 +502,7 @@ js/type-month.js      calendrier mensuel
 js/pdfexport.js       fabrication du PDF A4 / A3 (séquentiel, et aiguillage)
 js/app.js             assemblage de l'interface
 lib/jspdf.umd.min.js  bibliothèque PDF (embarquée, aucune dépendance réseau)
+lib/luciole.js        police Luciole en base64 (CC BY 4.0), chargée à la demande
 tools/serve.ps1       serveur local facultatif, pour tester comme en ligne
 ```
 

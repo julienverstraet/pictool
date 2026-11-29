@@ -56,6 +56,7 @@
       cols: 0,                    // 0 = automatique
       labelPosition: 'below',     // below | above | left | right | none
       textSize: 'm',
+      font: 'arial',
       showNumbers: true,
       showArrows: true,
       uppercase: false,
@@ -81,6 +82,7 @@
       format: 'A4',
       paper: 'landscape',
       textSize: 'm',
+      font: 'arial',
       uppercase: true,
       borders: true,
       nocolor: false,
@@ -106,6 +108,7 @@
       format: 'A4',
       paper: 'portrait',
       textSize: 's',
+      font: 'arial',
       uppercase: true,
       borders: true,
       nocolor: false,
@@ -132,6 +135,7 @@
       format: 'A4',
       paper: 'portrait',
       textSize: 'l',
+      font: 'arial',
       uppercase: true,
       borders: true,
       nocolor: false,
@@ -163,6 +167,7 @@
       format: 'A4',
       paper: 'landscape',
       textSize: 's',
+      font: 'arial',
       uppercase: false,
       borders: true,
       nocolor: false,
@@ -257,6 +262,7 @@
     if (base.format !== 'A3') base.format = 'A4';
     if (base.paper !== 'portrait') base.paper = 'landscape';
     if (['s', 'm', 'l', 'xl'].indexOf(base.textSize) < 0) base.textSize = 'm';
+    if (!Layout.FONTS[base.font]) base.font = 'arial';
 
     if (base.kind === 'tla') {
       base.tlaCols = clampInt(base.tlaCols, 2, 8, 6);
@@ -376,6 +382,7 @@
       subtitle: state.subtitle,
       format: state.format,
       textSize: state.textSize,
+      font: state.font,
       nocolor: state.nocolor
     };
     state = defaults(kind);

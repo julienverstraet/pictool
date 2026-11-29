@@ -420,6 +420,19 @@
     </div>
 
     <div class="opt">
+      <span class="opt-label">Police d'écriture</span>
+      <div class="segmented" role="radiogroup" aria-label="Police d'écriture">
+        <button class="seg" type="button" data-opt="font" data-value="arial" role="radio">Arial</button>
+        <button class="seg" type="button" data-opt="font" data-value="luciole" role="radio">Luciole</button>
+      </div>
+      <span class="opt-hint">
+        Luciole est conçue pour les personnes déficientes visuelles. Elle
+        alourdit le PDF d'environ 25 Ko ; Arial n'ajoute rien.
+        <br>Luciole © Laurent Bourcellier & Jonathan Perez, licence CC BY 4.0.
+      </span>
+    </div>
+
+    <div class="opt">
       <span class="opt-label">Taille du texte</span>
       <div class="segmented" role="radiogroup" aria-label="Taille du texte">
         <button class="seg" type="button" data-opt="textSize" data-value="s" role="radio">S</button>
@@ -470,6 +483,7 @@
 
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="js/layout.js"></script>
+<script src="js/fonts.js"></script>
 <script src="js/type-cards.js"></script>
 <script src="js/type-tla.js"></script>
 <script src="js/type-week.js"></script>

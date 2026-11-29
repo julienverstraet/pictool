@@ -145,12 +145,7 @@
   /* ─────────────── PDF ─────────────── */
 
   async function build_pdf(doc, onProgress, ctor) {
-    var pdf = new ctor({
-      unit: 'mm',
-      format: doc.format.toLowerCase(),
-      orientation: doc.paper === 'landscape' ? 'landscape' : 'portrait',
-      compress: true
-    });
+    var pdf = await PdfExport.newDocument(doc, ctor);
 
     var W = pdf.internal.pageSize.getWidth();
     var H = pdf.internal.pageSize.getHeight();
@@ -213,7 +208,7 @@
     if (doc.photo) photoW = PHOTO_H * 0.8;
     var titleW = 0;
     if (doc.title) {
-      pdf.setFont('helvetica', 'bold');
+      pdf.setFont(Layout.pdfFontName(), 'bold');
       pdf.setFontSize(pt.title);
       titleW = pdf.getTextWidth(doc.title);
     }
@@ -234,7 +229,7 @@
       pdf.rect(px, M + headH / 2 - PHOTO_H / 2, photoW, PHOTO_H, 'S');
     }
     if (doc.subtitle) {
-      pdf.setFont('helvetica', 'bold');
+      pdf.setFont(Layout.pdfFontName(), 'bold');
       pdf.setFontSize(pt.subtitle);
       pdf.setTextColor(0, 0, 0);
       pdf.text(doc.subtitle, centre, M + headH + pt.subtitle * 0.352778 * 0.7,
@@ -258,7 +253,7 @@
     pdf.roundedRect(hx, top + PAD, hw, HEAD_H, 1.6, 1.6, 'FD');
 
     var fitDay = Layout.fitText(day.nom, hw - 3, HEAD_H - 2, pt.title * 0.8, true);
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(fitDay.pt);
     pdf.setTextColor(ink[0], ink[1], ink[2]);
     pdf.text(fitDay.lines[0], cx + colW / 2, top + PAD + HEAD_H / 2,
@@ -286,7 +281,7 @@
 
     var text = doc.mealLabel || 'REPAS';
     var fit = Layout.fitText(text, w - 6, MEAL_H - 2, pt.label * 1.1, true);
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(fit.pt);
     pdf.setTextColor(0, 0, 0);
     pdf.text(fit.lines[0], x + w / 2, y + MEAL_H / 2, { align: 'center', baseline: 'middle' });
@@ -324,7 +319,7 @@
     var blockH = fit.lines.length * lh;
     var topText = innerY + imgH + (box.h - blockH) / 2;
 
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(fit.pt);
     pdf.setTextColor(0, 0, 0);
     for (var i = 0; i < fit.lines.length; i++) {

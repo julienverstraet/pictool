@@ -150,6 +150,7 @@
         if (opt === 'kind') Store.setKind(value);
         else if (opt === 'orientation') Store.setOrientation(value);
         else if (opt === 'repeat') Store.patch({ repeat: value === 'true' });
+        else if (opt === 'font') choisirPolice(value);
         else {
           var patch = {};
           patch[opt] = value;
@@ -340,6 +341,29 @@
     }
     if (document.activeElement !== el.docSubtitle && el.docSubtitle.value !== doc.subtitle) {
       el.docSubtitle.value = doc.subtitle;
+    }
+  }
+
+  /* ────── Police des supports ──────
+     Luciole doit être téléchargée puis réellement disponible avant qu'on
+     mesure la planche : sinon la première mise en page est calculée avec les
+     métriques d'Arial et le texte tombe à côté. D'où le nouveau rendu après
+     chargement. */
+
+  async function choisirPolice(id) {
+    Store.patch({ font: id });
+    if (id !== 'luciole') return;
+
+    var btns = document.querySelectorAll('.seg[data-opt="font"]');
+    btns.forEach(function (b) { b.disabled = true; });
+    try {
+      await Fonts.preparerEcran(id);
+      Editor.render(Store.get());
+    } catch (err) {
+      Store.patch({ font: 'arial' });
+      toast('Police Luciole indisponible (' + err.message + '). Retour à Arial.', 'error');
+    } finally {
+      btns.forEach(function (b) { b.disabled = false; });
     }
   }
 
@@ -656,7 +680,13 @@
     el.sheetWrap.style.setProperty('--zoom', el.zoom.value);
     el.zoomOut.value = el.zoom.value + ' %';
 
-    Store.init();
+    /* Un support enregistré en Luciole doit retrouver sa police au démarrage. */
+    var depart = Store.init();
+    if (depart && depart.font === 'luciole') {
+      Fonts.preparerEcran('luciole')
+        .then(function () { Editor.render(Store.get()); })
+        .catch(function () { Store.patch({ font: 'arial' }); });
+    }
     Editor.select(0);
     el.searchInput.focus();
   }

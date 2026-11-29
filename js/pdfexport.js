@@ -67,7 +67,7 @@
     if (!text || !lab) return;
     var fit = Layout.fitText(text, lab.w, lab.h, maxPt, true);
 
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(fit.pt);
     pdf.setTextColor(COLOR.ink[0], COLOR.ink[1], COLOR.ink[2]);
 
@@ -91,7 +91,7 @@
 
     pdf.setFillColor(COLOR.badge[0], COLOR.badge[1], COLOR.badge[2]);
     pdf.circle(bx, by, BADGE_R, 'F');
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(11);
     pdf.setTextColor(255, 255, 255);
     pdf.text(String(n), bx, by, { align: 'center', baseline: 'middle' });
@@ -137,7 +137,7 @@
     pdf.line(ecx - 0.5, ecy + 1.5, ecx + 2, ecy - 1.7);
     pdf.setLineCap('butt');
 
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(titlePt * 0.82);
     pdf.setTextColor(COLOR.ink[0], COLOR.ink[1], COLOR.ink[2]);
     pdf.text(Layout.END_TEXT, ecx + r + 5, ecy, { align: 'left', baseline: 'middle' });
@@ -155,14 +155,14 @@
   /* Hauteur du pied de page et tracé de la mention ARASAAC : partagés par
      tous les types de support, qui doivent tous la porter. */
   function footerHeight(pdf, bodyW) {
-    pdf.setFont('helvetica', 'normal');
+    pdf.setFont(Layout.pdfFontName(), 'normal');
     pdf.setFontSize(LICENCE_PT);
     return pdf.splitTextToSize(Layout.LICENCE, bodyW).length * lineHeight(LICENCE_PT) + 3;
   }
 
   function drawFooter(pdf, W, H, M) {
     var bodyW = W - 2 * M;
-    pdf.setFont('helvetica', 'normal');
+    pdf.setFont(Layout.pdfFontName(), 'normal');
     pdf.setFontSize(LICENCE_PT);
     var lines = pdf.splitTextToSize(Layout.LICENCE, bodyW);
     var licLineH = lineHeight(LICENCE_PT);
@@ -179,6 +179,21 @@
     }
   }
 
+  /* Crée le document PDF et y embarque la police si le support en demande
+     une qui ne soit pas intégrée au format. Tous les types de support passent
+     par ici : c'est le seul endroit où un document est créé. */
+  async function newDocument(doc, ctor) {
+    var pdf = new ctor({
+      unit: 'mm',
+      format: doc.format.toLowerCase(),
+      orientation: doc.paper === 'landscape' ? 'landscape' : 'portrait',
+      compress: true
+    });
+    Layout.useFont(doc.font);
+    await Fonts.preparerPdf(pdf, doc.font);
+    return pdf;
+  }
+
   async function build(doc, onProgress) {
     var ctor = global.jspdf && global.jspdf.jsPDF;
     if (!ctor) throw new Error('Bibliothèque PDF introuvable (lib/jspdf.umd.min.js).');
@@ -189,13 +204,7 @@
     if (doc.kind === 'tla') return TypeTla.build(doc, onProgress, ctor);
 
     var pt = Layout.TEXT_PT[doc.textSize] || Layout.TEXT_PT.m;
-    var orientation = doc.paper === 'landscape' ? 'landscape' : 'portrait';
-    var pdf = new ctor({
-      unit: 'mm',
-      format: doc.format.toLowerCase(),
-      orientation: orientation,
-      compress: true
-    });
+    var pdf = await newDocument(doc, ctor);
 
     var W = pdf.internal.pageSize.getWidth();
     var H = pdf.internal.pageSize.getHeight();
@@ -210,12 +219,12 @@
     var titleLines = [];
     var subLines = [];
     if (doc.title) {
-      pdf.setFont('helvetica', 'bold');
+      pdf.setFont(Layout.pdfFontName(), 'bold');
       pdf.setFontSize(pt.title);
       titleLines = pdf.splitTextToSize(doc.title, headTextW);
     }
     if (doc.subtitle) {
-      pdf.setFont('helvetica', 'bold');
+      pdf.setFont(Layout.pdfFontName(), 'bold');
       pdf.setFontSize(pt.subtitle);
       subLines = pdf.splitTextToSize(doc.subtitle, headTextW);
     }
@@ -226,7 +235,7 @@
     var headSpace = headH ? headH + 4 : 0;
 
     /* ── pied de page (licence ARASAAC, toujours présent) ── */
-    pdf.setFont('helvetica', 'normal');
+    pdf.setFont(Layout.pdfFontName(), 'normal');
     pdf.setFontSize(LICENCE_PT);
     var licLines = pdf.splitTextToSize(Layout.LICENCE, bodyW);
     var licLineH = lineHeight(LICENCE_PT);
@@ -275,7 +284,7 @@
       var y = M + padV;
       pdf.setTextColor(COLOR.ink[0], COLOR.ink[1], COLOR.ink[2]);
       if (titleLines.length) {
-        pdf.setFont('helvetica', 'bold');
+        pdf.setFont(Layout.pdfFontName(), 'bold');
         pdf.setFontSize(pt.title);
         for (var t = 0; t < titleLines.length; t++) {
           pdf.text(titleLines[t], W / 2, y + lineHeight(pt.title) * (t + 0.5),
@@ -285,7 +294,7 @@
       }
       if (subLines.length) {
         y += 1.5;
-        pdf.setFont('helvetica', 'bold');
+        pdf.setFont(Layout.pdfFontName(), 'bold');
         pdf.setFontSize(pt.subtitle);
         for (var s = 0; s < subLines.length; s++) {
           pdf.text(subLines[s], W / 2, y + lineHeight(pt.subtitle) * (s + 0.5),
@@ -352,7 +361,7 @@
     pdf.setLineWidth(0.25);
     pdf.line(M, footTop - 2.5, W - M, footTop - 2.5);
 
-    pdf.setFont('helvetica', 'normal');
+    pdf.setFont(Layout.pdfFontName(), 'normal');
     pdf.setFontSize(LICENCE_PT);
     pdf.setTextColor(COLOR.footer[0], COLOR.footer[1], COLOR.footer[2]);
     for (var f = 0; f < licLines.length; f++) {
@@ -381,6 +390,7 @@
 
   global.PdfExport = {
     exportPdf: exportPdf,
+    newDocument: newDocument,
     build: build,
     footerHeight: footerHeight,
     drawFooter: drawFooter

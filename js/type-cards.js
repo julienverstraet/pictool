@@ -265,12 +265,7 @@
   /* ─────────────── PDF ─────────────── */
 
   async function build_pdf(doc, onProgress, ctor) {
-    var pdf = new ctor({
-      unit: 'mm',
-      format: doc.format.toLowerCase(),
-      orientation: doc.paper === 'landscape' ? 'landscape' : 'portrait',
-      compress: true
-    });
+    var pdf = await PdfExport.newDocument(doc, ctor);
 
     var W = pdf.internal.pageSize.getWidth();
     var H = pdf.internal.pageSize.getHeight();
@@ -284,12 +279,12 @@
     var titleLines = [];
     var subLines = [];
     if (doc.title) {
-      pdf.setFont('helvetica', 'bold');
+      pdf.setFont(Layout.pdfFontName(), 'bold');
       pdf.setFontSize(pt.title);
       titleLines = pdf.splitTextToSize(doc.title, bodyW);
     }
     if (doc.subtitle) {
-      pdf.setFont('helvetica', 'bold');
+      pdf.setFont(Layout.pdfFontName(), 'bold');
       pdf.setFontSize(pt.subtitle);
       subLines = pdf.splitTextToSize(doc.subtitle, bodyW);
     }
@@ -342,7 +337,7 @@
     pdf.setTextColor(0, 0, 0);
 
     if (titleLines.length) {
-      pdf.setFont('helvetica', 'bold');
+      pdf.setFont(Layout.pdfFontName(), 'bold');
       pdf.setFontSize(pt.title);
       for (var t = 0; t < titleLines.length; t++) {
         pdf.text(titleLines[t], W / 2, y + pt.title * mm * 1.2 * (t + 0.5),
@@ -352,7 +347,7 @@
     }
     if (subLines.length) {
       y += 1.5;
-      pdf.setFont('helvetica', 'bold');
+      pdf.setFont(Layout.pdfFontName(), 'bold');
       pdf.setFontSize(pt.subtitle);
       for (var s = 0; s < subLines.length; s++) {
         pdf.text(subLines[s], W / 2, y + pt.subtitle * mm * 1.2 * (s + 0.5),
@@ -418,7 +413,7 @@
     var topText = y + g.cardH - (g.bandH ? g.bandH : g.labelH + PAD)
       + (box.h - fit.lines.length * lh) / 2;
 
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(fit.pt);
     pdf.setTextColor(ink[0], ink[1], ink[2]);
     for (var i = 0; i < fit.lines.length; i++) {
@@ -433,7 +428,7 @@
     var by = y + PAD + g.topH / 2;
     pdf.setFillColor(0, 0, 0);
     pdf.circle(bx, by, r, 'F');
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(11);
     pdf.setTextColor(255, 255, 255);
     pdf.text(String(number), bx, by, { align: 'center', baseline: 'middle' });
@@ -445,7 +440,7 @@
     var w = g.cardW - 2 * (PAD + CHIP_W);
     if (w < 8) w = g.cardW - 2 * PAD;
     var fit = Layout.fitText(time, w, g.topH - 1, pt.label, true);
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(fit.pt);
     pdf.setTextColor(0, 0, 0);
     pdf.text(fit.lines[0], x + g.cardW / 2, y + PAD + g.topH / 2,
@@ -463,7 +458,7 @@
     pdf.setLineWidth(0.4);
     pdf.roundedRect(cx, cy, CHIP_W, CHIP_H, 1.2, 1.2, 'FD');
 
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(9);
     pdf.setTextColor(0, 0, 0);
     pdf.text(Layout.dayShort(doc.dayIndex), cx + CHIP_W / 2, cy + CHIP_H / 2,

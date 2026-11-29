@@ -115,12 +115,7 @@
   /* ─────────────── PDF ─────────────── */
 
   async function build_pdf(doc, onProgress, ctor) {
-    var pdf = new ctor({
-      unit: 'mm',
-      format: doc.format.toLowerCase(),
-      orientation: doc.paper === 'landscape' ? 'landscape' : 'portrait',
-      compress: true
-    });
+    var pdf = await PdfExport.newDocument(doc, ctor);
 
     var W = pdf.internal.pageSize.getWidth();
     var H = pdf.internal.pageSize.getHeight();
@@ -158,7 +153,7 @@
     drawHeader(pdf, doc, W, M, headH, pt);
 
     /* noms des jours */
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     for (var j = 0; j < 7; j++) {
       var hx = M + j * (colW + GAP);
       var ink = Layout.hexToRgb(Layout.DAYS[j].ink);
@@ -202,7 +197,7 @@
     }
 
     var titre = doc.title || Layout.monthTitle(doc.year, doc.month);
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(pt.title);
     pdf.setTextColor(167, 58, 100);          // framboise Cognacq-Jay
     pdf.text(titre, W / 2, M + headH / 2, { align: 'center', baseline: 'middle' });
@@ -221,7 +216,7 @@
     pdf.roundedRect(x, y, w, h, 1, 1, 'FD');
 
     /* numéro du jour, en haut à droite */
-    pdf.setFont('helvetica', 'bold');
+    pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(Math.min(11, pt.label));
     pdf.setTextColor(0, 0, 0);
     pdf.text(String(jour), x + w - CARD_PAD, y + CARD_PAD + 1.2,
