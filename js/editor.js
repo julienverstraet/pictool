@@ -69,6 +69,15 @@
     empty.className = 'cell-empty';
     empty.innerHTML = '<b>+</b><span>Pictogramme<br>ou photo</span>';
 
+
+    /* Si le pictogramme ne peut pas être téléchargé — fichier absent chez
+       ARASAAC, connexion coupée, débit limité par un VPN ou un réseau
+       d'établissement — on remet l'invite plutôt qu'une icône d'image cassée.
+       La case reste utilisable : on peut y mettre une photo. */
+    img.addEventListener('error', function () {
+      img.hidden = true;
+      empty.hidden = false;
+    });
     media.appendChild(img);
     media.appendChild(empty);
 
@@ -182,6 +191,7 @@
     if (doc.kind === 'week') renderWeek(doc, page);
     else if (doc.kind === 'month') renderMonth(doc, page);
     else if (doc.kind === 'cards') renderCards(doc, page);
+    else if (doc.kind === 'tla') renderTla(doc, page);
     else renderSequence(doc, page);
   }
 
@@ -315,6 +325,17 @@
     sheet.dataset.endbox = 'false';
     stepsLabel.textContent = n + (n > 1 ? ' cartes' : ' carte');
     TypeCards.renderPreview(doc, typeContext(page));
+  }
+
+  /* ── Tableau de langage assisté ── */
+
+  function renderTla(doc, page) {
+    var n = TypeTla.cellCount(doc);
+    sheet.dataset.numbers = 'false';
+    sheet.dataset.titlebox = 'false';
+    sheet.dataset.endbox = 'false';
+    stepsLabel.textContent = n + (n > 1 ? ' cases' : ' case');
+    TypeTla.renderPreview(doc, typeContext(page));
   }
 
   /* ── Calendrier mensuel ── */

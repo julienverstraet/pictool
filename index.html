@@ -121,6 +121,7 @@
     <div class="segmented segmented-wrap" role="radiogroup" aria-label="Type de support">
       <button class="seg" type="button" data-opt="kind" data-value="sequence" role="radio">Séquentiel</button>
       <button class="seg" type="button" data-opt="kind" data-value="cards" role="radio">Cartes</button>
+      <button class="seg" type="button" data-opt="kind" data-value="tla" role="radio">TLA</button>
       <button class="seg" type="button" data-opt="kind" data-value="week" role="radio">Planning</button>
       <button class="seg" type="button" data-opt="kind" data-value="month" role="radio">Calendrier</button>
     </div>
@@ -256,6 +257,69 @@
         des cadres noirs. « 4 grandes » donne des cartes de 9,5 cm.
       </p>
     </div><!-- /cartes -->
+
+    <!-- ─────────── Réglages du TLA ─────────── -->
+    <div data-kind-panel="tla" class="kind-panel">
+      <h2 class="panel-title">Tableau de langage assisté</h2>
+
+      <p class="panel-note panel-note-lead">
+        Le jeune compose une phrase en pointant les cases de gauche à droite.
+        Les couleurs suivent la clé de Fitzgerald, celle de TD Snap et d'ARASAAC :
+        un jeune qui connaît déjà TD Snap retrouve les mêmes repères.
+      </p>
+
+      <div class="opt">
+        <button id="btn-tla-suggest" class="btn btn-primary btn-block" type="button">
+          Proposer un tableau de base
+        </button>
+        <span class="opt-hint">
+          Remplit toutes les cases avec le vocabulaire du quotidien et va chercher
+          les pictogrammes. À faire en premier, puis ajustez.
+        </span>
+      </div>
+
+      <div class="opt">
+        <span class="opt-label">Colonnes</span>
+        <div class="segmented" role="radiogroup" aria-label="Nombre de colonnes">
+          <button class="seg" type="button" data-tla="tlaCols" data-value="3" role="radio">3</button>
+          <button class="seg" type="button" data-tla="tlaCols" data-value="4" role="radio">4</button>
+          <button class="seg" type="button" data-tla="tlaCols" data-value="5" role="radio">5</button>
+          <button class="seg" type="button" data-tla="tlaCols" data-value="6" role="radio">6</button>
+          <button class="seg" type="button" data-tla="tlaCols" data-value="8" role="radio">8</button>
+        </div>
+      </div>
+
+      <div class="opt">
+        <span class="opt-label">Lignes</span>
+        <div class="segmented" role="radiogroup" aria-label="Nombre de lignes">
+          <button class="seg" type="button" data-tla="tlaRows" data-value="2" role="radio">2</button>
+          <button class="seg" type="button" data-tla="tlaRows" data-value="3" role="radio">3</button>
+          <button class="seg" type="button" data-tla="tlaRows" data-value="4" role="radio">4</button>
+          <button class="seg" type="button" data-tla="tlaRows" data-value="5" role="radio">5</button>
+          <button class="seg" type="button" data-tla="tlaRows" data-value="6" role="radio">6</button>
+        </div>
+      </div>
+
+      <div class="opt">
+        <span class="opt-label">Couleur de la case sélectionnée</span>
+        <div id="tla-categories" class="catgrid" role="radiogroup"
+             aria-label="Catégorie de la case sélectionnée"></div>
+        <span class="opt-hint">
+          Touchez une case du tableau, puis sa catégorie ici.
+        </span>
+      </div>
+
+      <div class="opt opt-checks">
+        <label class="check">
+          <input id="opt-tla-strip" type="checkbox">
+          <span>Bande de phrase en haut</span>
+        </label>
+        <label class="check">
+          <input id="opt-tla-legend" type="checkbox">
+          <span>Rappel des couleurs en bas</span>
+        </label>
+      </div>
+    </div><!-- /TLA -->
 
     <!-- ─────────── Réglages du planning ─────────── -->
     <div data-kind-panel="week" class="kind-panel">
@@ -403,6 +467,7 @@
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/type-cards.js"></script>
+<script src="js/type-tla.js"></script>
 <script src="js/type-week.js"></script>
 <script src="js/type-month.js"></script>
 <script src="js/arasaac.js"></script>

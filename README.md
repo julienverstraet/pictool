@@ -4,10 +4,11 @@ Application web locale pour fabriquer des supports visuels destinés aux jeunes
 de l'IME : recherche de pictogrammes ARASAAC par mot, grille modifiable, ajout
 de photos et de texte, export PDF en A4 ou A3.
 
-Quatre types de support sont disponibles, au choix en haut du panneau de droite :
+Cinq types de support sont disponibles, au choix en haut du panneau de droite :
 
 - **Séquentiel** — une tâche décomposée en étapes numérotées.
 - **Cartes** — une planche de cartes carrées à découper.
+- **TLA** — un tableau de langage assisté, à code couleur.
 - **Planning** — une semaine, une colonne par jour avec son code couleur.
 - **Calendrier** — un mois imprimable, un pictogramme par jour.
 
@@ -126,6 +127,114 @@ et les pictogrammes ARASAAC sont eux-mêmes carrés.
 
 Les cartes débordent légèrement des marges des autres supports (8 mm au lieu
 de 12) pour atteindre exactement 9,5 cm en 2 × 2 sur A4.
+
+## Fabriquer un TLA (tableau de langage assisté)
+
+Un TLA est un tableau de mots du quotidien : le jeune compose une phrase en
+pointant les cases, de gauche à droite. C'est le support le plus cadré de
+l'application — l'agencement et les couleurs sont proposés d'office, pour
+qu'une personne non formée à la CAA obtienne un tableau juste.
+
+1. Choisissez **TLA** en haut du panneau de droite.
+2. Cliquez **« Proposer un tableau de base »**. En une trentaine de secondes,
+   toutes les cases sont remplies avec le vocabulaire du quotidien et leurs
+   pictogrammes. **Commencez toujours par là**, puis ajustez.
+3. Réglez le nombre de **colonnes** et de **lignes** selon le niveau du jeune :
+   3 × 2 pour débuter, 6 × 4 pour un usage courant, 8 × 6 pour un vocabulaire
+   large.
+4. Pour changer un mot : touchez la case, cherchez le mot à gauche, cliquez le
+   pictogramme.
+
+### Le code couleur
+
+Les couleurs suivent la **clé de Fitzgerald**, la convention que suivent
+TD Snap et ARASAAC. Un jeune habitué à TD Snap retrouve donc les mêmes
+repères :
+
+| Couleur | Catégorie | Exemples |
+|---|---|---|
+| Jaune | Pronoms | je, tu, elle |
+| Vert | Verbes | vouloir, aller, manger |
+| Bleu | Descriptifs | content, grand |
+| Orange | Noms | maman, eau |
+| Rose | Mots sociaux | oui, bonjour |
+| Violet | Questions | où, quoi |
+| Rouge | Négation | non, arrête |
+| Gris | Divers | encore, ici |
+
+Les colonnes vont du pronom au nom, dans l'ordre de construction d'une
+phrase ; la dernière ligne porte les mots outils, communs à toutes les
+phrases.
+
+**Pour changer la couleur d'une case** : touchez la case, puis sa catégorie
+dans « Couleur de la case sélectionnée ».
+
+> Tobii ne publie pas les valeurs exactes des couleurs de TD Snap (ses
+> tableaux sont des images). Ce sont donc les teintes de la convention, choisies
+> assez soutenues pour rester lisibles à l'impression. Comparez avec votre
+> TD Snap : si une catégorie diffère, elle se corrige en une ligne dans
+> `js/layout.js`.
+
+### Quand un pictogramme ne correspond pas
+
+La recherche ARASAAC tombe parfois à côté, surtout sur les mots courts et les
+homographes : « on » renvoyait l'interrupteur anglais *ON*, « aussi »
+renvoyait « pendant ». Trois garde-fous sont en place :
+
+1. **Le pictogramme dont le mot-clé correspond vraiment est préféré**, au lieu
+   du premier résultat venu.
+2. **Quelques mots sont redirigés** vers un terme équivalent : « on » cherche
+   « nous », dont le pictogramme — un groupe de personnes — convient très bien
+   au pronom. Ces redirections sont dans `TLA_SEARCH`, au début de
+   `js/layout.js`, et s'ajoutent en une ligne.
+3. **Les cases douteuses sont nommées** après le remplissage : un message liste
+   les mots dont le pictogramme porte un autre libellé. Mieux vaut les
+   vérifier que laisser un contresens sur une planche imprimée.
+
+Sur 68 mots du vocabulaire de base, 64 obtiennent une correspondance exacte.
+
+S'il manque vraiment un pictogramme, ou si celui d'ARASAAC ne convient pas à
+un jeune, deux solutions : chercher un synonyme (« content » plutôt que
+« heureux »), ou utiliser le **bouton photo** de la case pour mettre votre
+propre image. C'est souvent le meilleur choix pour les mots abstraits et pour
+ce qui est propre à l'établissement.
+
+### Si des pictogrammes n'apparaissent pas
+
+ARASAAC limite le nombre d'images qu'une même adresse Internet peut
+télécharger en peu de temps, et se montre plus strict avec les **VPN** et les
+réseaux d'établissement, dont l'adresse est partagée entre beaucoup
+d'utilisateurs. Un remplissage automatique peut donc laisser quelques cases
+sans image là où tout fonctionnait la veille.
+
+Ce n'est pas une panne de l'application :
+
+- la case garde son mot et affiche l'invite « Pictogramme ou photo » plutôt
+  qu'une image cassée ;
+- les mots concernés sont **nommés dans le message** affiché en fin de
+  remplissage ;
+- il suffit de rappuyer sur « Proposer un tableau de base » un peu plus tard,
+  ou de compléter les cases une par une.
+
+Si le problème persiste sur les mêmes mots, c'est que le fichier manque
+réellement chez ARASAAC : mettez alors votre propre photo sur la case.
+
+### Deux réglages à connaître
+
+- **Bande de phrase en haut** : l'espace où le jeune pose ou pointe les mots
+  qu'il assemble. À garder dans presque tous les cas.
+- **Rappel des couleurs en bas** : la légende, utile à l'adulte qui
+  accompagne. À décocher pour gagner de la place sur un petit tableau.
+
+### Ce qui ne bouge pas
+
+Dans un TLA, **la position d'un mot ne doit jamais changer** : le jeune la
+mémorise, comme on mémorise les touches d'un clavier. Les boutons de
+déplacement sont donc volontairement désactivés pour ce support.
+
+En revanche, changer le nombre de colonnes **réorganise les couleurs** : la
+répartition dépend de la largeur du tableau. Le contenu des cases, lui, est
+conservé.
 
 ## Fabriquer un planning de la semaine
 
@@ -330,6 +439,7 @@ js/arasaac.js         recherche ARASAAC et téléchargement des images
 js/store.js           modèle du support, sauvegarde automatique, photos
 js/editor.js          rendu et édition de la grille, commun à tous les types
 js/type-cards.js      planche de cartes à découper
+js/type-tla.js        tableau de langage assisté
 js/type-week.js       planning hebdomadaire
 js/type-month.js      calendrier mensuel
 js/pdfexport.js       fabrication du PDF A4 / A3 (séquentiel, et aiguillage)
@@ -384,6 +494,15 @@ antérieure.
   fabrique très bien sans logiciel. Abandonné le 27/11/2026.
 - **Pas de cartes au format carte bancaire** : abandonné le 27/11/2026, c'était
   le seul support qui aurait imposé des cartes non carrées.
+- **Pas de compteur de visites, pas d'analytics.** Écarté le 29/11/2026, pour
+  deux raisons. D'abord la promesse de confidentialité : « seules les requêtes
+  de recherche de pictogrammes sortent de l'appareil » est l'argument le plus
+  solide de l'outil auprès d'un établissement, et le moindre script de mesure
+  la rendrait fausse. Ensuite la fiabilité : les domaines d'analytics sont
+  bloqués par les bloqueurs de traqueurs (VPN, Safari et Firefox par défaut,
+  réseaux d'établissement) — sur un test de six services, quatre étaient déjà
+  injoignables. Les chiffres obtenus auraient été un plancher d'ampleur
+  inconnue.
 - **Pas de bibliothèque interne.** Les supports s'enregistrent en fichiers
   `.pictool.json` à ranger à côté des PDF, dans vos propres dossiers : avec des
   photos et des prénoms, mieux vaut que rien ne s'accumule dans le navigateur.

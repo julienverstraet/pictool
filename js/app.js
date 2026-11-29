@@ -21,7 +21,9 @@
     'opt-nocolor': 'nocolor',
     'opt-cards-numbers': 'showNumbers',
     'opt-cards-time': 'showTime',
-    'opt-cards-day': 'showDay'
+    'opt-cards-day': 'showDay',
+    'opt-tla-strip': 'showStrip',
+    'opt-tla-legend': 'showLegend'
   };
 
   function $(id) { return document.getElementById(id); }
@@ -167,6 +169,43 @@
       });
     });
 
+    /* Grille du TLA : colonnes et lignes. */
+    document.querySelectorAll('.seg[data-tla]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var patch = {};
+        patch[btn.dataset.tla] = parseInt(btn.dataset.value, 10);
+        Store.setTla(patch);
+      });
+    });
+
+    /* Choix de la catégorie : agit sur la case sélectionnée. */
+    Layout.TLA_CATEGORIES.forEach(function (cat) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cat';
+      b.dataset.cat = cat.id;
+      b.setAttribute('role', 'radio');
+      b.title = cat.nom + ' — ' + cat.exemple;
+
+      var puce = document.createElement('span');
+      puce.className = 'cat-chip';
+      puce.style.background = cat.fill;
+      var nom = document.createElement('span');
+      nom.textContent = cat.nom;
+
+      b.appendChild(puce);
+      b.appendChild(nom);
+      el.tlaCats.appendChild(b);
+    });
+
+    el.tlaCats.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.cat');
+      if (!b) return;
+      Store.setCategory(Editor.getSelected(), b.dataset.cat);
+    });
+
+    $('btn-tla-suggest').addEventListener('click', suggestTlaBoard);
+
     /* Jour de la pastille des cartes. */
     Layout.DAYS.forEach(function (day, i) {
       var opt = document.createElement('option');
@@ -268,6 +307,10 @@
       var active = btn.dataset.grid === doc.cardCols + 'x' + doc.cardRows;
       btn.setAttribute('aria-checked', active ? 'true' : 'false');
     });
+    document.querySelectorAll('.seg[data-tla]').forEach(function (btn) {
+      var actif = String(doc[btn.dataset.tla]) === btn.dataset.value;
+      btn.setAttribute('aria-checked', actif ? 'true' : 'false');
+    });
 
     /* Un seul panneau de réglages visible : celui du type en cours. */
     document.querySelectorAll('[data-kind-panel]').forEach(function (panel) {
@@ -281,6 +324,7 @@
       if (document.activeElement !== el.year) el.year.value = doc.year;
     }
     if (doc.kind === 'cards') el.cardsDay.value = String(doc.dayIndex);
+    syncTlaCategory();
 
     Object.keys(CHECKS).forEach(function (id) {
       $(id).checked = !!doc[CHECKS[id]];
@@ -297,6 +341,106 @@
     if (document.activeElement !== el.docSubtitle && el.docSubtitle.value !== doc.subtitle) {
       el.docSubtitle.value = doc.subtitle;
     }
+  }
+
+  /* ────── Tableau de base du TLA ──────
+     Un seul bouton pose l'agencement, les mots du quotidien et les
+     pictogrammes : c'est ce qui permet à quelqu'un de non formé d'obtenir un
+     tableau juste sans rien construire. */
+
+  /* Classe les résultats : d'abord ceux dont le mot-clé correspond vraiment.
+     Sans ce tri, un mot court tombe sur un homographe — « on » donnait
+     l'interrupteur, « aussi » donnait « pendant ». */
+  function ordonnerCandidats(res, terme) {
+    var exacts = [];
+    var autres = [];
+    res.forEach(function (p) {
+      var c = { picto: p, exact: Layout.slugify(p.keyword) === Layout.slugify(terme) };
+      (c.exact ? exacts : autres).push(c);
+    });
+    return exacts.concat(autres);
+  }
+
+  /* Premier candidat dont l'image existe réellement. La recherche ARASAAC
+     renvoie des pictogrammes dont le fichier n'est pas servi : sans cette
+     vérification, la case reste vide sur la planche imprimée. */
+  async function premierPictoAffichable(candidats, nocolor) {
+    /* Trois tentatives au maximum : au-delà, on multiplierait les requêtes
+       vers ARASAAC, qui limite le débit, sans vraiment gagner en qualité. */
+    for (var i = 0; i < candidats.length && i < 3; i++) {
+      try {
+        await Arasaac.loadImage(Arasaac.imageUrl(candidats[i].picto.id, 500, nocolor), false);
+        return candidats[i];
+      } catch (err) { /* image absente : on essaie le candidat suivant */ }
+    }
+    return null;
+  }
+
+  async function suggestTlaBoard() {
+    var doc = Store.get();
+    var rempli = doc.steps.some(function (s) { return s.pictoId || s.photo || s.label; });
+    if (rempli && !confirm('Remplacer le contenu du tableau par le vocabulaire de base ?')) return;
+
+    Store.suggestTla(true);
+
+    var btn = $('btn-tla-suggest');
+    var original = btn.textContent;
+    var steps = Store.get().steps;
+    var manques = [];
+    var aVerifier = [];
+
+    btn.disabled = true;
+    for (var i = 0; i < steps.length; i++) {
+      var mot = steps[i].label;
+      btn.textContent = 'Pictogrammes ' + (i + 1) + ' / ' + steps.length;
+      if (!mot) continue;
+
+      var terme = Layout.tlaSearchTerm(mot);
+      try {
+        var res = await Arasaac.search(terme);
+        if (!res.length) { manques.push(mot); continue; }
+
+        var trouve = await premierPictoAffichable(ordonnerCandidats(res, terme), doc.nocolor);
+        if (!trouve) { manques.push(mot); continue; }
+
+        if (!trouve.exact) aVerifier.push(mot);
+        Store.patchStep(i, {
+          pictoId: trouve.picto.id,
+          pictoKeyword: trouve.picto.keyword || mot
+        });
+      } catch (err) {
+        /* Réseau indisponible : inutile d'enchaîner cinquante échecs. */
+        btn.disabled = false;
+        btn.textContent = original;
+        toast('Pictogrammes introuvables : ' + err.message, 'error');
+        return;
+      }
+    }
+    btn.disabled = false;
+    btn.textContent = original;
+
+    /* Un pictogramme approximatif passe inaperçu si on ne le dit pas : mieux
+       vaut nommer les cases douteuses que laisser un contresens sur la
+       planche imprimée. */
+    var douteux = manques.concat(aVerifier);
+    if (douteux.length) {
+      toast('Tableau prêt. À vérifier : ' + douteux.join(', ')
+        + '. Touchez la case, puis cherchez un autre pictogramme ou ajoutez une photo.', 'error');
+    } else {
+      toast('Tableau de base prêt. Ajustez les mots qui ne conviennent pas.');
+    }
+  }
+
+  /* La catégorie affichée suit la case sélectionnée, qui change sans
+     enregistrement : elle est donc resynchronisée aussi à la sélection. */
+  function syncTlaCategory() {
+    var doc = Store.get();
+    if (!doc || doc.kind !== 'tla' || !el.tlaCats) return;
+    var step = doc.steps[Editor.getSelected()];
+    var courante = (step && step.category) || '';
+    el.tlaCats.querySelectorAll('.cat').forEach(function (b) {
+      b.setAttribute('aria-checked', b.dataset.cat === courante ? 'true' : 'false');
+    });
   }
 
   /* ────── Barre d'actions de la carte (écran tactile) ──────
@@ -333,11 +477,15 @@
     var mot = 'Carte';
     if (doc.kind === 'sequence') mot = 'Étape';
     else if (doc.kind === 'month') mot = 'Jour';
+    else if (doc.kind === 'tla') mot = 'Case';
     el.touchbarLabel.textContent = mot + ' ' + (i + 1);
 
     /* Les jours d'un calendrier ne se réordonnent pas, et en mode
        « même pictogramme » il n'y a qu'une seule carte à remplir. */
-    var fige = doc.kind === 'month' || (doc.kind === 'cards' && doc.repeat);
+    /* Dans un TLA, la position d'un mot ne doit pas bouger : le jeune la
+       mémorise. Le déplacement est donc neutralisé, comme pour un calendrier. */
+    var fige = doc.kind === 'month' || doc.kind === 'tla'
+      || (doc.kind === 'cards' && doc.repeat);
     $('tb-prev').disabled = fige || i <= 0;
     $('tb-next').disabled = fige || i >= n - 1;
     $('tb-remove').disabled = doc.kind !== 'sequence' || n <= 1;
@@ -457,6 +605,7 @@
     el.year = $('opt-year');
     el.cardsDay = $('opt-cards-day-index');
     el.touchbarLabel = $('touchbar-label');
+    el.tlaCats = $('tla-categories');
     el.docTitle = $('doc-title');
     el.docSubtitle = $('doc-subtitle');
     el.zoom = $('zoom');
@@ -468,7 +617,7 @@
     Editor.init({
       requestPhoto: requestPhoto,
       toast: toast,
-      onSelect: function () { syncTouchbar(Store.get()); }
+      onSelect: function () { syncTouchbar(Store.get()); syncTlaCategory(); }
     });
     Store.onError(function (msg) { toast(msg, 'error'); });
     Store.on(function (doc) {

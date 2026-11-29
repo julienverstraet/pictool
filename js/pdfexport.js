@@ -186,6 +186,7 @@
     if (doc.kind === 'week') return TypeWeek.build(doc, onProgress, ctor);
     if (doc.kind === 'month') return TypeMonth.build(doc, onProgress, ctor);
     if (doc.kind === 'cards') return TypeCards.build(doc, onProgress, ctor);
+    if (doc.kind === 'tla') return TypeTla.build(doc, onProgress, ctor);
 
     var pt = Layout.TEXT_PT[doc.textSize] || Layout.TEXT_PT.m;
     var orientation = doc.paper === 'landscape' ? 'landscape' : 'portrait';

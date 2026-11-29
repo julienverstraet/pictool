@@ -324,6 +324,134 @@
     return out || 'support';
   }
 
+  /* ───────── Tableau de langage assisté (TLA) ─────────
+     Code couleur de la clé de Fitzgerald modifiée : c'est la convention que
+     suivent TD Snap et ARASAAC. Un jeune habitué à TD Snap retrouve donc les
+     mêmes couleurs aux mêmes fonctions.
+     Tobii ne publie pas les valeurs exactes de ses couleurs (ses tableaux sont
+     des images) : ce sont les teintes de la convention, choisies ici assez
+     soutenues pour rester lisibles à l'impression.
+     `fill` sert au cadre de la case, `ink` au texte de la légende. */
+
+  var TLA_CATEGORIES = [
+    { id: 'pronom',   nom: 'Pronoms',     exemple: 'je, tu, elle',        fill: '#f6c744', ink: '#6b5200' },
+    { id: 'verbe',    nom: 'Verbes',      exemple: 'veux, aller, manger', fill: '#5bb85e', ink: '#1d5c20' },
+    { id: 'adjectif', nom: 'Descriptifs', exemple: 'content, grand',      fill: '#4f9ddb', ink: '#11476f' },
+    { id: 'nom',      nom: 'Noms',        exemple: 'maman, eau',          fill: '#f0902f', ink: '#8a4400' },
+    { id: 'social',   nom: 'Mots sociaux', exemple: 'oui, bonjour',       fill: '#ef8fbb', ink: '#8c2a5e' },
+    { id: 'question', nom: 'Questions',   exemple: 'où, quoi',            fill: '#a884d4', ink: '#492a73' },
+    { id: 'negation', nom: 'Négation',    exemple: 'non, arrête',         fill: '#e05454', ink: '#8a1c1c' },
+    { id: 'divers',   nom: 'Divers',      exemple: 'encore, ici',         fill: '#b9b9b9', ink: '#3a3a3a' }
+  ];
+
+  function tlaCategory(id) {
+    for (var i = 0; i < TLA_CATEGORIES.length; i++) {
+      if (TLA_CATEGORIES[i].id === id) return TLA_CATEGORIES[i];
+    }
+    return TLA_CATEGORIES[TLA_CATEGORIES.length - 1];    // divers
+  }
+
+  /* Vocabulaire de base, par catégorie. Il sert à proposer un tableau prêt à
+     l'emploi : ce sont les mots les plus fréquents de la communication
+     quotidienne, ceux qui servent dans presque toutes les situations. */
+
+  var TLA_WORDS = {
+    pronom:   ['je', 'tu', 'il', 'elle', 'nous', 'vous', 'on', 'moi'],
+    verbe:    ['vouloir', 'aller', 'faire', 'manger', 'boire', 'jouer', 'voir',
+               'aider', 'donner', 'mettre', 'arrêter', 'aimer', 'regarder',
+               'écouter', 'dormir', 'sortir'],
+    adjectif: ['content', 'triste', 'fatigué', 'malade', 'grand', 'petit',
+               'chaud', 'froid', 'bon', 'sale'],
+    nom:      ['maman', 'papa', 'toilettes', 'eau', 'maison', 'école', 'jeu',
+               'livre', 'musique', 'dehors', 'voiture', 'repas'],
+    social:   ['oui', 'bonjour', 'merci', 'au revoir', 'pardon', 'bravo'],
+    question: ['quoi', 'qui', 'où', 'quand', 'pourquoi', 'comment'],
+    negation: ['non', 'pas', 'arrêter', 'fini'],
+    divers:   ['encore', 'fini', 'ici', 'là', 'avec', 'maintenant']
+  };
+
+
+  /* Quelques mots que la recherche ARASAAC comprend de travers : on lui
+     soumet un terme équivalent, tout en gardant le mot d'origine sur la case.
+     « on » renvoyait l'interrupteur anglais ON ; le pronom se représente très
+     bien par le pictogramme de « nous ». */
+
+  var TLA_SEARCH = {
+    'on': 'nous'
+  };
+
+  function tlaSearchTerm(mot) {
+    return TLA_SEARCH[(mot || '').toLowerCase().trim()] || mot;
+  }
+  /* Répartition des colonnes, de gauche à droite : pronoms, verbes,
+     descriptifs, noms. C'est l'ordre de construction d'une phrase, celui de
+     la clé de Fitzgerald — la main va de gauche à droite en parlant. */
+
+  var TLA_PLANS = {
+    2: ['pronom', 'verbe'],
+    3: ['pronom', 'verbe', 'nom'],
+    4: ['pronom', 'verbe', 'adjectif', 'nom'],
+    5: ['pronom', 'verbe', 'verbe', 'adjectif', 'nom'],
+    6: ['pronom', 'verbe', 'verbe', 'adjectif', 'nom', 'nom'],
+    7: ['pronom', 'pronom', 'verbe', 'verbe', 'adjectif', 'nom', 'nom'],
+    8: ['pronom', 'pronom', 'verbe', 'verbe', 'verbe', 'adjectif', 'nom', 'nom']
+  };
+
+  function tlaColumnPlan(cols) {
+    if (TLA_PLANS[cols]) return TLA_PLANS[cols].slice();
+    var plan = TLA_PLANS[8].slice();
+    while (plan.length < cols) plan.splice(plan.length - 2, 0, 'nom');
+    return plan.slice(0, cols);
+  }
+
+  /* Dernière ligne : les mots outils, communs à toutes les phrases. */
+  function tlaToolRow(cols) {
+    if (cols <= 1) return ['social'];
+    if (cols === 2) return ['social', 'negation'];
+    if (cols === 3) return ['social', 'question', 'negation'];
+
+    var nSocial = Math.max(1, Math.round((cols - 2) * 0.5));
+    var nQuestion = Math.max(1, Math.round((cols - 2) * 0.3));
+    while (nSocial + nQuestion + 2 > cols) {
+      if (nQuestion > 1) nQuestion--;
+      else if (nSocial > 1) nSocial--;
+      else break;
+    }
+    var row = [];
+    for (var i = 0; i < nSocial; i++) row.push('social');
+    for (var j = 0; j < nQuestion; j++) row.push('question');
+    row.push('negation');
+    while (row.length < cols) row.push('divers');
+    return row.slice(0, cols);
+  }
+
+  /* Agencement suggéré : une catégorie par case, rangée par rangée. */
+  function tlaLayout(cols, rows) {
+    var plan = tlaColumnPlan(cols);
+    var tool = rows >= 3 ? tlaToolRow(cols) : null;
+    var bodyRows = tool ? rows - 1 : rows;
+    var out = [];
+
+    for (var r = 0; r < bodyRows; r++) {
+      for (var c = 0; c < cols; c++) out.push(plan[c]);
+    }
+    if (tool) {
+      for (var k = 0; k < cols; k++) out.push(tool[k]);
+    }
+    return out;
+  }
+
+  /* Mot proposé pour chaque case, en suivant l'agencement. */
+  function tlaVocabulary(layout) {
+    var used = {};
+    return layout.map(function (cat) {
+      var list = TLA_WORDS[cat] || [];
+      var i = used[cat] || 0;
+      used[cat] = i + 1;
+      return list[i] || '';
+    });
+  }
+
   global.Layout = {
     LICENCE: LICENCE,
     PAGE_MM: PAGE_MM,
@@ -349,6 +477,12 @@
     MONTHS: MONTHS,
     dayLabel: dayLabel,
     dayShort: dayShort,
+    TLA_CATEGORIES: TLA_CATEGORIES,
+    TLA_WORDS: TLA_WORDS,
+    tlaCategory: tlaCategory,
+    tlaLayout: tlaLayout,
+    tlaVocabulary: tlaVocabulary,
+    tlaSearchTerm: tlaSearchTerm,
     CARD_BANDS: CARD_BANDS,
     daysInMonth: daysInMonth,
     firstWeekday: firstWeekday,

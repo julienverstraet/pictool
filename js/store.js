@@ -3,7 +3,11 @@
   'use strict';
 
   var STORAGE_KEY = 'pictool.support.courant';
-  var MAX_STEPS = 16;
+  var MAX_STEPS = 16;          // étapes d'un séquentiel
+  /* Les supports en grille (planning, calendrier, TLA) dépassent largement
+     16 cases : un mois en compte 31, un TLA jusqu'à 48. Sans ce second
+     plafond, rouvrir un fichier enregistré en perdait le contenu. */
+  var MAX_CELLS = 56;
   var PHOTO_MAX_PX = 1200;        // les photos sont réduites avant stockage
   var PHOTO_QUALITY = 0.82;
 
@@ -15,9 +19,11 @@
     return 'e' + Math.random().toString(36).slice(2, 9);
   }
 
-  /* `time` ne sert qu'aux cartes de planning journalier (« 9h30 »). */
+  /* `time` ne sert qu'aux cartes de planning journalier (« 9h30 »),
+     `category` qu'aux cases d'un TLA (pronom, verbe…). */
   function makeStep() {
-    return { id: uid(), label: '', pictoId: null, pictoKeyword: '', photo: null, time: '' };
+    return { id: uid(), label: '', pictoId: null, pictoKeyword: '', photo: null,
+             time: '', category: '' };
   }
 
   /* Champs propres au planning hebdomadaire. */
@@ -37,6 +43,7 @@
     if (kind === 'week') return weekSupport();
     if (kind === 'month') return monthSupport();
     if (kind === 'cards') return cardsSupport();
+    if (kind === 'tla') return tlaSupport();
 
     var doc = {
       version: 1,
@@ -142,6 +149,51 @@
     return doc;
   }
 
+
+  /* Tableau de langage assisté. Contrairement aux autres supports, les cases
+     portent une catégorie grammaticale qui décide de leur couleur, et
+     l'agencement est proposé d'office : c'est ce qui rend ce support
+     utilisable sans formation préalable. */
+  function tlaSupport() {
+    var doc = {
+      version: 1,
+      kind: 'tla',
+      title: '',
+      subtitle: '',
+      format: 'A4',
+      paper: 'landscape',
+      textSize: 's',
+      uppercase: false,
+      borders: true,
+      nocolor: false,
+      tlaCols: 6,
+      tlaRows: 4,
+      showStrip: true,       // bande de phrase, en haut
+      showLegend: true,      // rappel des couleurs, en bas
+      steps: []
+    };
+    fitTlaSteps(doc);
+    applyTlaLayout(doc);
+    return doc;
+  }
+
+  function fitTlaSteps(doc) {
+    var n = Math.max(1, doc.tlaCols * doc.tlaRows);
+    while (doc.steps.length < n) doc.steps.push(makeStep());
+    if (doc.steps.length > n) doc.steps.length = n;
+  }
+
+  /* Écrit la catégorie suggérée dans chaque case. Appelé à la création et à
+     chaque changement de grille : la répartition des couleurs dépend du
+     nombre de colonnes, elle ne peut pas survivre telle quelle à un
+     redimensionnement. */
+  function applyTlaLayout(doc) {
+    var plan = Layout.tlaLayout(doc.tlaCols, doc.tlaRows);
+    for (var i = 0; i < doc.steps.length; i++) {
+      doc.steps[i].category = plan[i] || 'divers';
+    }
+  }
+
   /* Ajuste le nombre de cartes à la grille choisie. */
   function fitCardSteps(doc) {
     var n = Math.max(1, doc.cardCols * doc.cardRows);
@@ -179,7 +231,7 @@
      pour rester compatible avec les fichiers plus anciens. */
   function normalize(raw) {
     var kind = 'sequence';
-    if (raw && ['week', 'month', 'cards'].indexOf(raw.kind) >= 0) kind = raw.kind;
+    if (raw && ['week', 'month', 'cards', 'tla'].indexOf(raw.kind) >= 0) kind = raw.kind;
     var base = defaults(kind);
     if (!raw || typeof raw !== 'object') return base;
 
@@ -189,7 +241,7 @@
     });
 
     if (Array.isArray(raw.steps) && raw.steps.length) {
-      base.steps = raw.steps.slice(0, MAX_STEPS).map(function (s) {
+      base.steps = raw.steps.slice(0, MAX_CELLS).map(function (s) {
         var step = makeStep();
         if (!s || typeof s !== 'object') return step;
         step.label = typeof s.label === 'string' ? s.label : '';
@@ -197,6 +249,7 @@
         step.pictoKeyword = typeof s.pictoKeyword === 'string' ? s.pictoKeyword : '';
         step.photo = typeof s.photo === 'string' ? s.photo : null;
         step.time = typeof s.time === 'string' ? s.time : '';
+        step.category = typeof s.category === 'string' ? s.category : '';
         return step;
       });
     }
@@ -204,6 +257,19 @@
     if (base.format !== 'A3') base.format = 'A4';
     if (base.paper !== 'portrait') base.paper = 'landscape';
     if (['s', 'm', 'l', 'xl'].indexOf(base.textSize) < 0) base.textSize = 'm';
+
+    if (base.kind === 'tla') {
+      base.tlaCols = clampInt(base.tlaCols, 2, 8, 6);
+      base.tlaRows = clampInt(base.tlaRows, 2, 6, 4);
+      fitTlaSteps(base);
+      /* Un fichier ancien, ou bricolé à la main, peut ne pas porter de
+         catégories : on retombe sur l'agencement suggéré. */
+      var plan = Layout.tlaLayout(base.tlaCols, base.tlaRows);
+      for (var t = 0; t < base.steps.length; t++) {
+        if (!base.steps[t].category) base.steps[t].category = plan[t] || 'divers';
+      }
+      return base;
+    }
 
     if (base.kind === 'cards') {
       base.cardCols = clampInt(base.cardCols, 1, 4, 2);
@@ -349,6 +415,41 @@
     commit();
   }
 
+  /* Grille du TLA. Changer le nombre de colonnes redistribue les couleurs :
+     l'agencement suggéré est donc réappliqué, le contenu des cases est
+     conservé. */
+  function setTla(patch) {
+    state.tlaCols = clampInt(patch.tlaCols, 2, 8, state.tlaCols);
+    state.tlaRows = clampInt(patch.tlaRows, 2, 6, state.tlaRows);
+    fitTlaSteps(state);
+    applyTlaLayout(state);
+    commit();
+  }
+
+  /* Catégorie d'une case, modifiable à la main par-dessus la suggestion. */
+  function setCategory(index, category) {
+    var step = state.steps[index];
+    if (!step) return;
+    step.category = Layout.tlaCategory(category).id;
+    commit();
+  }
+
+  /* Repose l'agencement suggéré et les mots du vocabulaire de base.
+     `withWords` à false ne remet que les couleurs. */
+  function suggestTla(withWords) {
+    applyTlaLayout(state);
+    if (withWords) {
+      var mots = Layout.tlaVocabulary(Layout.tlaLayout(state.tlaCols, state.tlaRows));
+      for (var i = 0; i < state.steps.length; i++) {
+        state.steps[i].label = mots[i] || '';
+        state.steps[i].pictoId = null;
+        state.steps[i].pictoKeyword = '';
+        state.steps[i].photo = null;
+      }
+    }
+    commit();
+  }
+
   function patchStep(index, obj) {
     var step = state.steps[index];
     if (!step) return;
@@ -458,6 +559,9 @@
     setWeek: setWeek,
     setMonth: setMonth,
     setCards: setCards,
+    setTla: setTla,
+    setCategory: setCategory,
+    suggestTla: suggestTla,
     setOrientation: setOrientation,
     patchStep: patchStep,
     setCount: setCount,
