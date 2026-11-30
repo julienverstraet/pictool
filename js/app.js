@@ -545,6 +545,39 @@
     });
   }
 
+
+  /* ────── Saisie au clavier sur téléphone ──────
+     Quand le clavier s'ouvre, il ne reste qu'environ 400 px de hauteur utile.
+     Le pied de page vient alors se placer juste au-dessus du clavier et
+     recouvre le champ qu'on est en train de remplir. On l'efface le temps de
+     la saisie, et on le remet dès qu'on a fini.
+
+     Le repère est posé sur <body> plutôt que calculé par une requête de
+     hauteur : iOS ne modifie pas la hauteur de page à l'ouverture du clavier,
+     une règle @media ne se déclencherait donc pas. */
+
+  function bindSaisie() {
+    var relache = null;
+
+    function estUnChamp(el) {
+      return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
+    }
+
+    document.addEventListener('focusin', function (ev) {
+      clearTimeout(relache);
+      if (estUnChamp(ev.target)) document.body.dataset.saisie = 'true';
+    });
+
+    /* Le délai évite un clignotement quand on passe d'un champ à l'autre :
+       `focusout` arrive avant le `focusin` du champ suivant. */
+    document.addEventListener('focusout', function () {
+      clearTimeout(relache);
+      relache = setTimeout(function () {
+        if (!estUnChamp(document.activeElement)) delete document.body.dataset.saisie;
+      }, 120);
+    });
+  }
+
   /* ─────────────── photos ─────────────── */
 
   function bindPhotos() {
@@ -724,6 +757,7 @@
     bindTouchbar();
     bindDepotFichiers();
     bindRedimensionnement();
+    bindSaisie();
     bindPhotos();
     bindFiles();
     bindPdf();

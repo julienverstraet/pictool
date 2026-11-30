@@ -1341,8 +1341,21 @@ body {
      quatre lignes mangeaient une rangée entière de pictogrammes. La mention
      reste visible sur les onglets « Planche » et « Réglages ». */
   body[data-view="search"] .appfoot { display: none; }
+
+  /* Pendant une saisie, le clavier ne laisse qu'environ 400 px : le pied de
+     page viendrait recouvrir le champ qu'on remplit. Il réapparaît dès que
+     le clavier se referme. */
+  body[data-saisie="true"] .appfoot { display: none; }
 }
 
+
+/* Écran très bas — téléphone tenu à l'horizontale, ou fenêtre réduite. La
+   barre du haut, les onglets et la barre d'actions consomment déjà toute la
+   hauteur : le pied de page n'y a plus sa place et viendrait se poser sur le
+   contenu. La mention reste lisible dès qu'on redresse le téléphone. */
+@media (max-height: 520px) {
+  .appfoot { display: none; }
+}
 /* ───────── Écrans tactiles ───────── */
 
 /* Barre d'actions de la carte sélectionnée : masquée hors écran tactile,
