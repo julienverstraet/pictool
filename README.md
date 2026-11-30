@@ -356,6 +356,13 @@ Elle est donc remplacée par une **barre d'actions au-dessus de la planche**,
 qui indique la carte sélectionnée (« Étape 2 », « Jour 6 ») et porte les mêmes
 boutons, à taille de doigt.
 
+**Les appuis rapides ne zooment plus.** iOS interprète deux appuis rapprochés
+comme un double-tap et zoome la page. Sur des commandes qu'on actionne en
+rafale — ajouter des étapes, régler une grille, enchaîner les cases — l'écran
+partait au zoom à la moindre hésitation. Ce geste est désormais neutralisé sur
+les boutons, les champs et les cartes. **Le zoom à deux doigts reste
+disponible** : seul le double-tap est supprimé.
+
 **Le texte s'écrit dans la barre, pas dans la case.** À l'échelle du papier,
 l'étiquette d'une case fait 6 px sur un téléphone. La toucher déclenchait le
 zoom automatique du navigateur — un comportement d'iOS, qui agrandit d'office

@@ -46,6 +46,21 @@
    la moindre règle display (flex, grid…) le neutralise. */
 [hidden] { display: none !important; }
 
+/* iOS interprète deux appuis rapprochés comme un double-tap et zoome la page.
+   Sur des commandes qu'on actionne en rafale — ajouter des étapes, régler une
+   grille, enchaîner les cases — c'est intenable : l'écran part au zoom à la
+   moindre hésitation. `manipulation` supprime ce seul geste et conserve le
+   zoom à deux doigts, contrairement à `user-scalable=no` qui le supprimerait
+   aussi (et qu'iOS ignore de toute façon depuis iOS 10). */
+button,
+input,
+select,
+textarea,
+label,
+.cell {
+  touch-action: manipulation;
+}
+
 html, body {
   height: 100%;
   margin: 0;
