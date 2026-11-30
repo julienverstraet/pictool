@@ -291,6 +291,7 @@
     el.zoom.addEventListener('input', function () {
       el.sheetWrap.style.setProperty('--zoom', el.zoom.value);
       el.zoomOut.value = el.zoom.value + ' %';
+      Editor.rescale();   // sans requêtes de conteneur, l'échelle est à refaire
     });
   }
 
@@ -532,6 +533,18 @@
     if (heureUtile && document.activeElement !== el.tbTime) el.tbTime.value = step.time || '';
   }
 
+
+  /* La planche change de largeur avec la fenêtre. Les navigateurs récents
+     s'en chargent seuls (requêtes de conteneur) ; pour les autres, Editor
+     recalcule l'échelle, et ne fait rien si elle est déjà automatique. */
+  function bindRedimensionnement() {
+    var minuteur = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(minuteur);
+      minuteur = setTimeout(function () { Editor.rescale(); }, 150);
+    });
+  }
+
   /* ─────────────── photos ─────────────── */
 
   function bindPhotos() {
@@ -710,6 +723,7 @@
     bindOptions();
     bindTouchbar();
     bindDepotFichiers();
+    bindRedimensionnement();
     bindPhotos();
     bindFiles();
     bindPdf();

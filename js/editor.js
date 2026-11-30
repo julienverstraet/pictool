@@ -155,6 +155,35 @@
 
   /* ─────────────── rendu ─────────────── */
 
+  /* ─────────────── échelle de la planche ───────────────
+     Les dimensions de la planche reposent sur l'unité `cqw` (requêtes de
+     conteneur), apparue dans les navigateurs en 2022. Un navigateur plus
+     ancien ne la connaît pas : `--mm` devient invalide, et la planche perd
+     d'un coup toutes ses dimensions — les cases n'ont plus de hauteur et
+     épousent leur contenu, si bien qu'une photo verticale fait grandir son
+     cadre.
+
+     Pour ces navigateurs-là, et pour eux seuls, l'échelle est recalculée en
+     pixels depuis le JavaScript. Les navigateurs récents gardent le calcul
+     automatique du CSS, qui suit les redimensionnements tout seul. */
+
+  var ECHELLE_CSS = !!(global.CSS && CSS.supports && CSS.supports('width', '1cqw'));
+  var dernierePage = null;
+
+  function appliquerEchelle(page) {
+    dernierePage = page;
+    if (ECHELLE_CSS) return;
+    var largeur = wrap.getBoundingClientRect().width;
+    if (largeur > 0) sheet.style.setProperty('--mm', (largeur / page.w) + 'px');
+  }
+
+  /* Appelé quand la largeur de la planche change sans que le document bouge :
+     zoom, ou fenêtre redimensionnée. */
+  function rescale() {
+    if (ECHELLE_CSS || !dernierePage) return;
+    appliquerEchelle(dernierePage);
+  }
+
   function render(doc) {
     /* La mesure du texte doit suivre la police du support : elle décide des
        coupures de lignes, que le PDF reproduira. */
@@ -167,6 +196,7 @@
     sheet.dataset.kind = doc.kind;
     sheet.dataset.font = doc.font || 'arial';
     sheet.style.setProperty('--page-w', page.w);
+    appliquerEchelle(page);
     sheet.style.setProperty('--page-h', page.h);
     sheet.style.setProperty('--title-pt', pt.title);
     sheet.style.setProperty('--subtitle-pt', pt.subtitle);
@@ -580,6 +610,7 @@
     PICTO_MIME: PICTO_MIME,
     init: init,
     render: render,
+    rescale: rescale,
     select: select,
     selectNextEmpty: selectNextEmpty,
     applyPicto: applyPicto,

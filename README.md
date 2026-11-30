@@ -330,6 +330,17 @@ Un support enregistré contient aussi les photos : le fichier est autonome.
 
 ---
 
+### Navigateurs anciens
+
+La planche est dimensionnée en millimètres réels à l'aide des **requêtes de
+conteneur**, une fonction des navigateurs apparue en 2022. Sur un navigateur
+plus ancien — cela arrive sur les postes d'établissement, dont les mises à
+jour sont parfois figées — l'application recalcule elle-même l'échelle, et le
+support reste correct.
+
+Si vous constatez malgré tout une planche déformée, la première chose à faire
+est de mettre le navigateur à jour.
+
 ## Sur téléphone et tablette
 
 C'est le mode d'usage le plus probable, et l'interface s'y adapte. L'application

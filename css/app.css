@@ -1017,7 +1017,11 @@ body {
 .cell[data-label="right"] .cell-label { order: 2; }
 
 .cell-media {
-  flex: 1 1 auto;
+  /* flex-basis à 0, surtout pas `auto` : avec `auto`, la base de calcul de
+     la zone est la taille naturelle de l'image — que `max-height` ne réduit
+     pas — et la case grossit alors avec la photo qu'on y met. À 0, l'image
+     ne peut plus influencer la mise en page, elle ne fait que s'y loger. */
+  flex: 1 1 0;
   min-width: 0;
   min-height: 0;
   display: flex;
