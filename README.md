@@ -72,6 +72,21 @@ l'un et 8 pour l'autre. Dupliquez un support avec « Enregistrer » puis ajustez
 
 ---
 
+### Ajouter une photo
+
+Deux chemins, au choix :
+
+- le **bouton appareil photo** sur la carte, ou « Photo » dans la barre sur
+  téléphone — il ouvre l'appareil photo ou la galerie ;
+- sur ordinateur, **glissez le fichier image directement sur une carte**.
+
+Dans les deux cas la photo est **réduite à 1200 pixels** avant d'être stockée :
+une photo de smartphone de 4032 × 3024 est ramenée à 1200 × 900, soit environ
+25 Ko. Elle ne déborde jamais de sa case, et elle ne quitte jamais l'appareil.
+
+Si vous lâchez un fichier **à côté** d'une carte, l'application vous le signale
+au lieu de laisser le navigateur ouvrir l'image à la place du support.
+
 ## Fabriquer une planche de cartes à découper
 
 1. Choisissez **Cartes** en haut du panneau de droite.

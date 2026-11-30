@@ -1023,6 +1023,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Filet de sécurité : si un navigateur ne réduit pas l'image — le calcul
+     de `max-height: 100%` dépend d'une hauteur de parent définie, et certains
+     moteurs s'y trompent — elle est rognée à sa case au lieu de déborder sur
+     toute la planche. */
+  overflow: hidden;
 }
 .cell[data-label="left"] .cell-media,
 .cell[data-label="right"] .cell-media {

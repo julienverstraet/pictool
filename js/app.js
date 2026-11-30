@@ -555,6 +555,41 @@
     });
   }
 
+  /* Photo déposée sur une carte par glisser-déposer. Même traitement que le
+     bouton photo : l'image est réduite avant d'être stockée, et ne quitte
+     jamais l'appareil. */
+  async function dropPhoto(index, file) {
+    if (!file || file.type.indexOf('image/') !== 0) {
+      toast('Ce fichier n\'est pas une image.', 'error');
+      return;
+    }
+    try {
+      var dataUrl = await Store.readPhoto(file);
+      Store.patchStep(index, { photo: dataUrl, pictoId: null, pictoKeyword: '' });
+      toast('Photo ajoutée à la carte ' + (index + 1) + '.');
+    } catch (err) {
+      toast('Photo illisible : ' + err.message, 'error');
+    }
+  }
+
+  /* Garde-fou : un fichier lâché à côté d'une carte ferait quitter
+     l'application au navigateur, qui afficherait l'image à sa place — le
+     support semble alors avoir disparu derrière une photo plein écran. */
+  function bindDepotFichiers() {
+    ['dragover', 'drop'].forEach(function (type) {
+      document.addEventListener(type, function (ev) {
+        if (!ev.dataTransfer) return;
+        var types = ev.dataTransfer.types || [];
+        if (Array.prototype.indexOf.call(types, 'Files') < 0) return;
+
+        ev.preventDefault();
+        if (type === 'drop' && !ev.target.closest('#sheet-grid .cell')) {
+          toast('Déposez la photo directement sur une carte de la planche.');
+        }
+      });
+    });
+  }
+
   function requestPhoto(index) {
     photoTarget = index;
     el.filePhoto.click();
@@ -660,7 +695,8 @@
     Editor.init({
       requestPhoto: requestPhoto,
       toast: toast,
-      onSelect: function () { syncTouchbar(Store.get()); syncTlaCategory(); }
+      onSelect: function () { syncTouchbar(Store.get()); syncTlaCategory(); },
+      dropPhoto: dropPhoto
     });
     Store.onError(function (msg) { toast(msg, 'error'); });
     Store.on(function (doc) {
@@ -673,6 +709,7 @@
     bindSearch();
     bindOptions();
     bindTouchbar();
+    bindDepotFichiers();
     bindPhotos();
     bindFiles();
     bindPdf();

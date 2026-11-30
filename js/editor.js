@@ -10,7 +10,10 @@
 
   var sheet, wrap, grid, titleEl, subtitleEl, photoEl, endTextEl, licenceEl;
   var formatLabel, stepsLabel;
-  var hooks = { requestPhoto: function () {}, toast: function () {}, onSelect: function () {} };
+  var hooks = {
+    requestPhoto: function () {}, toast: function () {},
+    onSelect: function () {}, dropPhoto: function () {}
+  };
   var selected = 0;
   var cells = [];
   var lastShape = '';
@@ -496,7 +499,10 @@
       var types = ev.dataTransfer.types || [];
       var hasPicto = Array.prototype.indexOf.call(types, PICTO_MIME) >= 0;
       var hasStep = Array.prototype.indexOf.call(types, STEP_MIME) >= 0;
-      if (!hasPicto && !hasStep) return;
+      /* Un fichier image glissé depuis l'ordinateur : sans cette interception,
+         le navigateur quitte l'application pour afficher le fichier. */
+      var hasFile = Array.prototype.indexOf.call(types, 'Files') >= 0;
+      if (!hasPicto && !hasStep && !hasFile) return;
       ev.preventDefault();
       ev.dataTransfer.dropEffect = hasStep ? 'move' : 'copy';
       clearDropzones();
@@ -529,6 +535,16 @@
           applyPicto(target, JSON.parse(pictoData));
           select(target);
         } catch (err) { /* contenu glissé inattendu */ }
+        return;
+      }
+
+      /* Photo déposée depuis l'ordinateur : elle suit le même chemin que le
+         bouton photo, donc elle est réduite avant d'être stockée. */
+      var files = ev.dataTransfer.files;
+      if (files && files.length) {
+        ev.preventDefault();
+        select(target);
+        hooks.dropPhoto(target, files[0]);
       }
     });
   }
@@ -544,6 +560,7 @@
     hooks.requestPhoto = options.requestPhoto || hooks.requestPhoto;
     hooks.toast = options.toast || hooks.toast;
     hooks.onSelect = options.onSelect || hooks.onSelect;
+    hooks.dropPhoto = options.dropPhoto || hooks.dropPhoto;
 
     sheet = document.getElementById('sheet');
     wrap = document.getElementById('sheet-wrap');
