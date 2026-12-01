@@ -292,13 +292,21 @@ body {
 
 .search-results {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* `minmax(0, …)` et non `1fr` seul : `1fr` vaut `minmax(auto, 1fr)`, et ce
+     minimum `auto` est la largeur du contenu. Une légende en `nowrap` compte
+     alors pour sa longueur entière, même tronquée par des points de
+     suspension — un mot-clé à rallonge élargissait les colonnes et la liste
+     débordait du panneau, d'où un défilement horizontal.
+     `auto-fill` remplace par ailleurs les trois paliers fixes : le nombre de
+     colonnes suit la largeur disponible au lieu de sauter de 3 à 2. */
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
   gap: 8px;
   align-content: start;
 }
 
 .picto-tile {
   border: 1px solid var(--border);
+  min-width: 0;
   border-radius: 9px;
   background: #fff;
   padding: 5px 4px 4px;
@@ -327,6 +335,7 @@ body {
 }
 .picto-tile span {
   font-size: 10px;
+  min-width: 0;
   line-height: 1.25;
   color: var(--ink-soft);
   text-align: center;
@@ -1282,7 +1291,6 @@ body {
 
 @media (max-width: 1180px) {
   .layout { grid-template-columns: 250px minmax(0, 1fr) 240px; }
-  .search-results { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* ───────── Téléphone et petite fenêtre : un panneau à la fois ───────── */
@@ -1325,11 +1333,20 @@ body {
 
   .topbar { flex-wrap: wrap; gap: 10px; padding: 9px 12px; }
   .doc-ident { order: 3; max-width: none; flex-basis: 100%; }
-  .topbar-actions { gap: 6px; }
-  .topbar-actions .btn { padding: 9px 11px; font-size: 13px; }
+  /* Les quatre boutons dépassaient de 10 px sur un écran de 375 px, ce qui
+     faisait glisser toute la page latéralement. Ils peuvent désormais se
+     resserrer, et passer à la ligne plutôt que de déborder sur les écrans
+     plus étroits encore. */
+  .topbar-actions {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .topbar-actions .btn { padding: 9px 8px; font-size: 12.5px; }
 
   .stage-scroll { padding: 12px; }
-  .search-results { grid-template-columns: repeat(3, 1fr); }
 
   /* en portrait, la planche occupe toute la largeur du téléphone */
   .sheet-wrap[data-paper="portrait"] { --base-w: 100%; }

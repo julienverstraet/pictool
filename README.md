@@ -25,6 +25,17 @@ page, photos, export PDF — fonctionne hors ligne.
 
 ---
 
+### La liste des pictogrammes
+
+Les résultats s'affichent en colonnes de taille égale, et le nombre de
+colonnes suit la largeur de la fenêtre : trois sur un grand écran, deux quand
+la fenêtre est plus étroite — auquel cas les vignettes sont d'autant plus
+grandes, donc plus faciles à reconnaître. **Le défilement se fait uniquement
+vers le bas**, jamais sur le côté.
+
+Les mots-clés trop longs sont abrégés par des points de suspension ; le
+pictogramme reste entier. Survolez une vignette pour lire le mot-clé complet.
+
 ## Fabriquer un séquentiel
 
 1. **Titre** : saisissez-le en haut (ex. « Se laver les mains »), avec si besoin
