@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pictool — supports visuels</title>
+<meta name="theme-color" content="#1D2733">
+<title>Pictool</title>
+<!-- Logo de Pictool dans l'onglet : un SVG en ligne, donc pas de fichier à
+     charger et un rendu net à toutes les tailles. Il fonctionne aussi au
+     double-clic, en file://, où un fichier d'icône séparé peut être refusé. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23a73a64%27/%3E%3Cstop offset=%271%27 stop-color=%27%23ed8b00%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27url(%23g)%27/%3E%3Crect x=%277%27 y=%277%27 width=%277.5%27 height=%2718%27 rx=%272%27 fill=%27white%27/%3E%3Crect x=%2717.5%27 y=%277%27 width=%277.5%27 height=%2718%27 rx=%272%27 fill=%27white%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body data-view="stage">
@@ -20,6 +25,17 @@
     <input id="doc-subtitle" class="doc-subtitle" type="text" autocomplete="off"
            placeholder="Sous-titre ou consigne (facultatif)" aria-label="Sous-titre ou consigne">
   </div>
+
+  <button id="btn-theme" class="btn-theme" type="button" aria-label="Passer en thème clair">
+    <svg id="icone-soleil" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="4.6" fill="currentColor"/>
+      <path d="M12 1.6v3.1M12 19.3v3.1M1.6 12h3.1M19.3 12h3.1M4.7 4.7l2.2 2.2M17.1 17.1l2.2 2.2M19.3 4.7l-2.2 2.2M6.9 17.1l-2.2 2.2"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <svg id="icone-lune" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" hidden>
+      <path d="M20.5 15.2A9 9 0 0 1 8.8 3.5a9 9 0 1 0 11.7 11.7Z" fill="currentColor"/>
+    </svg>
+    </button>
 
   <div class="topbar-actions">
     <button id="btn-new" class="btn btn-ghost" type="button">Nouveau</button>

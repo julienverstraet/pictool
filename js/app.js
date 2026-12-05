@@ -713,6 +713,63 @@
     });
   }
 
+  /* ────── Thème clair / sombre ──────
+     Même mécanique que Com'On, dont Pictool est le compagnon : on suit le
+     réglage du système, et le choix explicite de l'utilisateur l'emporte dès
+     qu'il touche au bouton. Il est mémorisé pour les visites suivantes.
+
+     La planche, elle, ne change jamais : elle représente du papier. */
+
+  var CLE_THEME = 'pictool.theme';
+
+  function themeActuel() {
+    var t = document.documentElement.dataset.theme;
+    if (t === 'clair' || t === 'sombre') return t;
+    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
+      ? 'clair' : 'sombre';
+  }
+
+  function majBoutonTheme() {
+    var clair = themeActuel() === 'clair';
+    /* On montre l'icône du thème vers lequel on irait. */
+    $('icone-soleil').hidden = clair;
+    $('icone-lune').hidden = !clair;
+    $('btn-theme').setAttribute('aria-label',
+      clair ? 'Passer en thème sombre' : 'Passer en thème clair');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = clair ? '#EEF2F6' : '#1D2733';
+  }
+
+  function appliquerTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem(CLE_THEME, t); } catch (err) { /* mémoire pleine */ }
+    majBoutonTheme();
+    /* Le thème ne change aucune dimension, mais le passage clair/sombre
+       modifie les ombres : un nouveau rendu garde l'aperçu exact. */
+    if (Store.get()) Editor.render(Store.get());
+  }
+
+  function bindTheme() {
+    var choix = null;
+    try { choix = localStorage.getItem(CLE_THEME); } catch (err) { choix = null; }
+    if (choix === 'clair' || choix === 'sombre') document.documentElement.dataset.theme = choix;
+    majBoutonTheme();
+
+    $('btn-theme').addEventListener('click', function () {
+      appliquerTheme(themeActuel() === 'clair' ? 'sombre' : 'clair');
+    });
+
+    /* Tant que l'utilisateur n'a rien choisi, on suit le système. */
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: light)');
+      var suivre = function () {
+        if (!document.documentElement.dataset.theme) majBoutonTheme();
+      };
+      if (mq.addEventListener) mq.addEventListener('change', suivre);
+      else if (mq.addListener) mq.addListener(suivre);
+    }
+  }
+
   /* ─────────────── démarrage ─────────────── */
 
   function start() {
@@ -751,6 +808,7 @@
       syncTouchbar(doc);
     });
 
+    bindTheme();
     bindViewTabs();
     bindSearch();
     bindOptions();

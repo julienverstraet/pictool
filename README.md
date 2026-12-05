@@ -352,6 +352,22 @@ support reste correct.
 Si vous constatez malgré tout une planche déformée, la première chose à faire
 est de mettre le navigateur à jour.
 
+## Thème clair ou sombre
+
+Le bouton ☀ / ☾ de la barre du haut bascule entre les deux. **Par défaut,
+l'application suit le réglage de votre téléphone ou de votre ordinateur** ;
+dès que vous touchez au bouton, votre choix l'emporte et il est retenu pour
+les fois suivantes.
+
+**La planche ne change jamais.** Elle représente une feuille de papier : fond
+blanc, texte noir, dans les deux thèmes. Le PDF produit est strictement
+identique — vérifié à l'octet près. Seule l'interface autour s'assombrit.
+
+Pictool partage son habillage avec **Com'On**, l'application de communication
+par images : mêmes gris, même bouton de thème, même comportement. Chacune
+garde sa couleur et son logo, pour qu'on les distingue d'un coup d'œil dans la
+barre d'onglets — framboise pour Pictool, vert pour Com'On.
+
 ## Sur téléphone et tablette
 
 C'est le mode d'usage le plus probable, et l'interface s'y adapte. L'application
