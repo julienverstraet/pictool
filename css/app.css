@@ -218,6 +218,42 @@ body {
   letter-spacing: 0;
 }
 
+/* Retour à Com'Pass, l'accueil des deux applications. Posé à droite, près du
+   bouton de thème : à gauche, il concurrencerait la marque de Pictool. Sur
+   petit écran, là où la barre passe déjà à la ligne, il ne reste que le logo. */
+.lien-compass {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px 6px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--champ);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.lien-compass svg { display: block; border-radius: 5px; }
+.lien-compass:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-texte);
+}
+.lien-compass:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+@media (max-width: 900px) {
+  .lien-compass span { display: none; }
+  .lien-compass { padding: 6px 7px; }
+}
+
 .doc-ident {
   flex: 1 1 auto;
   display: flex;
