@@ -37,11 +37,14 @@
   --ink-soft:      #A9BCD2;
   --muted:         #8FA3BA;
 
-  --accent:        #A73A64;   /* fond de bouton : blanc dessus, 5,3:1 */
-  --accent-ink:    #BE4A75;   /* survol : plus clair sur fond sombre */
-  --accent-texte:  #E79AB6;   /* accent posé en texte sur le fond */
-  --accent-soft:   rgba(167, 58, 100, .22);
-  --sur-accent:    #FFFFFF;
+  /* Orange de l'icône. Posé en aplat, il demande un texte FONCÉ : du blanc
+     dessus ne donnerait que 2,5:1, très en dessous du minimum lisible de
+     4,5:1 ; en foncé on atteint 8,3:1. */
+  --accent:        #ED8B00;
+  --accent-ink:    #FFA32E;   /* survol : plus clair sur fond sombre */
+  --accent-texte:  #FFC56B;   /* accent posé en texte sur le fond sombre */
+  --accent-soft:   rgba(237, 139, 0, .20);
+  --sur-accent:    #16202B;   /* texte posé sur l'orange */
   --danger:        #E8707A;
 
   /* encadrés d'information, repris de Com'On */
@@ -74,10 +77,10 @@
     --ink-soft:      #51637A;
     --muted:         #64788E;
 
-    --accent:        #A73A64;
-    --accent-ink:    #962450;
-    --accent-texte:  #962450;
-    --accent-soft:   #F7EAF0;
+    --accent:        #ED8B00;
+    --accent-ink:    #D97A00;
+    --accent-texte:  #8A5200;
+    --accent-soft:   #FFF1DC;
     --danger:        #B0262F;
 
     --note-fond:     #D9E9F6;
@@ -106,10 +109,10 @@
   --ink-soft:      #51637A;
   --muted:         #64788E;
 
-  --accent:        #A73A64;
-  --accent-ink:    #962450;
-  --accent-texte:  #962450;
-  --accent-soft:   #F7EAF0;
+  --accent:        #ED8B00;
+  --accent-ink:    #D97A00;
+  --accent-texte:  #8A5200;
+  --accent-soft:   #FFF1DC;
   --danger:        #B0262F;
 
   --note-fond:     #D9E9F6;
@@ -492,7 +495,7 @@ body {
   background: var(--accent);
   color: var(--sur-accent);
 }
-.seg:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.seg:focus-visible { outline: 2px solid var(--accent-texte); outline-offset: -2px; }
 
 .stepper {
   display: flex;
@@ -577,10 +580,10 @@ body {
 .cat[aria-checked="true"] {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent-ink);
+  color: var(--accent-texte);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-.cat:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
+.cat:focus-visible { outline: 2px solid var(--accent-texte); outline-offset: 1px; }
 
 .cat-chip {
   flex: 0 0 auto;
@@ -622,7 +625,7 @@ body {
   font-weight: 650;
   color: var(--ink-soft);
 }
-.more > summary:hover { color: var(--accent-ink); }
+.more > summary:hover { color: var(--accent-texte); }
 .more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .more > .opt { margin-top: 10px; }
 
@@ -1350,7 +1353,7 @@ body {
   justify-content: center;
 }
 .tool-move { display: none; }
-.tool:hover { background: var(--accent-soft); color: var(--accent-ink); }
+.tool:hover { background: var(--accent-soft); color: var(--accent-texte); }
 .tool-danger:hover { background: var(--accent-soft); color: var(--danger); }
 .tool-grab { cursor: grab; }
 

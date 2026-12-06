@@ -366,7 +366,12 @@ identique — vérifié à l'octet près. Seule l'interface autour s'assombrit.
 Pictool partage son habillage avec **Com'On**, l'application de communication
 par images : mêmes gris, même bouton de thème, même comportement. Chacune
 garde sa couleur et son logo, pour qu'on les distingue d'un coup d'œil dans la
-barre d'onglets — framboise pour Pictool, vert pour Com'On.
+barre d'onglets — **orange pour Pictool**, vert pour Com'On, comme leurs
+icônes.
+
+Les boutons orange portent un **texte foncé** et non blanc : du blanc sur cet
+orange ne serait lisible qu'à 2,5:1, loin du minimum de 4,5:1. En foncé on
+atteint 6,5:1.
 
 ## Sur téléphone et tablette
 
