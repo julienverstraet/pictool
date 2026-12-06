@@ -420,7 +420,10 @@ body {
   border: 1px solid var(--border);
   min-width: 0;
   border-radius: 9px;
-  background: var(--champ);
+  /* Fond blanc dans les deux thèmes : les pictogrammes ARASAAC sont des PNG
+     à fond transparent, dessinés pour du papier. Sur une vignette sombre,
+     leurs contours noirs disparaissent. Même raison que la planche. */
+  background: #fff;
   padding: 5px 4px 4px;
   cursor: grab;
   display: flex;
@@ -449,7 +452,7 @@ body {
   font-size: 10px;
   min-width: 0;
   line-height: 1.25;
-  color: var(--ink-soft);
+  color: #4E6070;   /* la vignette étant blanche, la légende ne suit pas le thème */
   text-align: center;
   width: 100%;
   overflow: hidden;
