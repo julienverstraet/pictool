@@ -205,6 +205,11 @@
       Store.setCategory(Editor.getSelected(), b.dataset.cat);
     });
 
+    /* Le logo ramène à l'accueil, comme sur un site. Le support en cours
+       n'est pas touché : on peut y revenir sans rien choisir. */
+    $('btn-logo').addEventListener('click', function () { montrerAccueil(true); });
+    el.accueilRetour.addEventListener('click', function () { montrerAccueil(false); });
+
     $('btn-tla-suggest').addEventListener('click', suggestTlaBoard);
 
     /* « Voir un exemple » des autres types : même chemin que le tableau de
@@ -479,6 +484,9 @@
 
   function montrerAccueil(oui) {
     el.accueil.hidden = !oui;
+    /* On ne propose de revenir au support que s'il y a quelque chose à
+       retrouver : sur un support vierge, ce bouton n'aurait aucun sens. */
+    if (oui) el.accueilRetour.hidden = supportVierge(Store.get());
   }
 
   function construireAccueil() {
@@ -859,6 +867,7 @@
     el.fileOpen = $('file-open');
     el.accueil = $('accueil');
     el.accueilCartes = $('accueil-cartes');
+    el.accueilRetour = $('accueil-retour');
 
     Editor.init({
       requestPhoto: requestPhoto,

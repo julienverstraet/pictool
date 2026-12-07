@@ -184,6 +184,35 @@ body {
   flex: 0 0 auto;
 }
 
+/* Le logo est un bouton : il ramène à l'accueil. On annule l'habillage de
+   bouton pour qu'il reste une marque, et on ne signale son rôle qu'au survol
+   et au clavier. */
+.brand {
+  font: inherit;
+  text-align: left;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.brand:hover { background: var(--accent-soft); border-color: var(--accent); }
+.brand:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Sortie de l'accueil quand on l'a ouvert par-dessus un support en cours. */
+.accueil-retour {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-bottom: 14px;
+}
+
 .brand-mark {
   width: 26px;
   height: 26px;

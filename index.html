@@ -18,10 +18,11 @@
 <body data-view="stage">
 
 <header class="topbar">
-  <div class="brand">
+  <!-- Le logo ramène à l'accueil, comme sur un site. -->
+  <button class="brand" id="btn-logo" type="button" aria-label="Revenir à l'accueil">
     <span class="brand-mark" aria-hidden="true"></span>
     <span class="brand-text">Pictool<small>supports visuels</small></span>
-  </div>
+  </button>
 
   <div class="doc-ident">
     <input id="doc-title" class="doc-title" type="text" autocomplete="off"
@@ -141,6 +142,9 @@
            Montrer ce qu'on peut fabriquer vaut mieux qu'une notice à lire. -->
       <div id="accueil" class="accueil" hidden>
         <div class="accueil-dedans">
+          <button id="accueil-retour" class="btn accueil-retour" type="button" hidden>
+            &larr;&nbsp;Revenir à mon support
+          </button>
           <h2 class="accueil-titre">Que voulez-vous fabriquer&nbsp;?</h2>
           <p class="accueil-intro">
             Choisissez un type de support. Le plus simple pour commencer :

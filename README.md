@@ -55,6 +55,10 @@ que vous ne le demandez pas.
 Les exemples restent accessibles ensuite : chaque panneau de réglages porte
 son bouton « Voir un exemple ».
 
+Pour revenir à cet écran à tout moment, **cliquez le logo Pictool** en haut à
+gauche. Votre support n'est pas perdu : un bouton « Revenir à mon support »
+apparaît en haut de l'accueil tant que vous n'avez rien choisi d'autre.
+
 | Support | Exemple fourni |
 |---|---|
 | Séquentiel | « Se laver les mains », six étapes |
