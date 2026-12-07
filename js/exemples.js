@@ -1,20 +1,20 @@
-/* exemples.js — un support déjà rempli pour chaque type.
+/* exemples.js â un support dÃ©jÃ  rempli pour chaque type.
 
-   Un parent qui ouvre Pictool pour la première fois voit des cadres vides et
+   Un parent qui ouvre Pictool pour la premiÃ¨re fois voit des cadres vides et
    ne sait pas par quoi commencer. Montrer un support complet, qu'il peut
-   modifier ou vider, apprend plus vite qu'une notice : on démonte quelque
+   modifier ou vider, apprend plus vite qu'une notice : on dÃ©monte quelque
    chose qui marche au lieu de partir de rien.
 
-   Les contenus viennent des supports réellement utilisés à l'IME : étapes à
-   la première personne, semaine type, carte d'activité à découper.
+   Les contenus viennent des supports rÃ©ellement utilisÃ©s Ã  l'IME : Ã©tapes Ã 
+   la premiÃ¨re personne, semaine type, carte d'activitÃ© Ã  dÃ©couper.
 
-   `recherche` sert quand le texte affiché ne ferait pas une bonne requête
-   ARASAAC : « Je mouille mes mains » n'est pas un mot-clé, « eau » si. */
+   `recherche` sert quand le texte affichÃ© ne ferait pas une bonne requÃªte
+   ARASAAC : Â« Je mouille mes mains Â» n'est pas un mot-clÃ©, Â« eau Â» si. */
 (function (global) {
   'use strict';
 
-  /* Vignettes de l'écran d'accueil : un schéma vaut mieux qu'une description,
-     surtout pour qui ne connaît pas le vocabulaire de la CAA. */
+  /* Vignettes de l'Ã©cran d'accueil : un schÃ©ma vaut mieux qu'une description,
+     surtout pour qui ne connaÃ®t pas le vocabulaire de la CAA. */
   function vignette(inner) {
     return '<svg viewBox="0 0 48 34" width="48" height="34" aria-hidden="true" focusable="false">'
       + inner + '</svg>';
@@ -64,13 +64,13 @@
       + ' stroke="currentColor" stroke-width="1.1"/>')
   };
 
-  /* ─────────────── les cinq exemples ─────────────── */
+  /* âââââââââââââââ les cinq exemples âââââââââââââââ */
 
   var EXEMPLES = {
     sequence: {
-      nom: 'Séquentiel',
-      usage: 'Une tâche décomposée en étapes numérotées, à suivre dans l’ordre.',
-      exemple: 'Se laver les mains, mettre la table, s’habiller.',
+      nom: 'SÃ©quentiel',
+      usage: 'Une tÃ¢che dÃ©composÃ©e en Ã©tapes numÃ©rotÃ©es, Ã  suivre dans lâordre.',
+      exemple: 'Se laver les mains, mettre la table, sâhabiller.',
       schema: SCHEMAS.sequence,
       preparer: function () {
         Store.setCount(6);
@@ -86,15 +86,15 @@
         { label: 'Je mets du savon',     recherche: 'savon' },
         { label: 'Je frotte mes mains',  recherche: 'se laver les mains' },
         { label: 'Je rince mes mains',   recherche: 'robinet' },
-        { label: 'J’essuie mes mains',   recherche: 'serviette' },
+        { label: 'Jâessuie mes mains',   recherche: 'serviette' },
         { label: 'Je jette le papier',   recherche: 'poubelle' }
       ]
     },
 
     cards: {
-      nom: 'Cartes à découper',
-      usage: 'Des cartes carrées à découper, à coller sur une bande au mur.',
-      exemple: 'Quatre fois la même activité, ou douze cartes pour une demi-journée.',
+      nom: 'Cartes Ã  dÃ©couper',
+      usage: 'Des cartes carrÃ©es Ã  dÃ©couper, Ã  coller sur une bande au mur.',
+      exemple: 'Quatre fois la mÃªme activitÃ©, ou douze cartes pour une demi-journÃ©e.',
       schema: SCHEMAS.cards,
       preparer: function () {
         Store.setCards({ cardCols: 2, cardRows: 2 });
@@ -108,10 +108,10 @@
 
     tla: {
       nom: 'Tableau de langage',
-      usage: 'Une grille de mots du quotidien, colorée par fonction, pour composer une phrase en pointant.',
-      exemple: 'Je — veux — manger. Les couleurs suivent celles de TD Snap.',
+      usage: 'Une grille de mots du quotidien, colorÃ©e par fonction, pour composer une phrase en pointant.',
+      exemple: 'Je â veux â manger. Les couleurs suivent celles de TD Snap.',
       schema: SCHEMAS.tla,
-      /* Le TLA a déjà son vocabulaire de base : l'exemple, c'est lui. */
+      /* Le TLA a dÃ©jÃ  son vocabulaire de base : l'exemple, c'est lui. */
       preparer: function () {
         Store.setTla({ tlaCols: 6, tlaRows: 4 });
         Store.patch({ title: 'Mon tableau de langage', showStrip: true, showLegend: true });
@@ -123,7 +123,7 @@
     week: {
       nom: 'Planning de la semaine',
       usage: 'Une colonne par jour, avec son code couleur, du lundi au vendredi.',
-      exemple: 'Ce qu’on fait le matin et l’après-midi, affiché dans la chambre.',
+      exemple: 'Ce quâon fait le matin et lâaprÃ¨s-midi, affichÃ© dans la chambre.',
       schema: SCHEMAS.week,
       preparer: function () {
         Store.setWeek({ dayCount: 5, rowsMorning: 1, rowsAfternoon: 2 });
@@ -133,29 +133,32 @@
         });
       },
       contenu: [
-        { label: 'école' }, { label: 'piscine' },  { label: 'musique' },
-        { label: 'école' }, { label: 'atelier' },  { label: 'jeu' },
+        { label: 'Ã©cole' }, { label: 'piscine' },  { label: 'musique' },
+        { label: 'Ã©cole' }, { label: 'atelier' },  { label: 'jeu' },
         { label: 'maison' }, { label: 'jeu' },     { label: 'dehors' },
-        { label: 'école' }, { label: 'atelier' },  { label: 'livre' },
-        { label: 'école' }, { label: 'cuisine' },  { label: 'musique' }
+        { label: 'Ã©cole' }, { label: 'atelier' },  { label: 'livre' },
+        { label: 'Ã©cole' }, { label: 'cuisine' },  { label: 'musique' }
       ]
     },
 
     month: {
       nom: 'Calendrier du mois',
       usage: 'Un mois sur une page, un pictogramme par jour.',
-      exemple: 'Repérer la piscine du jeudi, un anniversaire, les vacances.',
+      exemple: 'RepÃ©rer la piscine du jeudi, un anniversaire, les vacances.',
       schema: SCHEMAS.month,
       preparer: function () {
         Store.patch({ format: 'A4', paper: 'portrait', uppercase: true });
       },
       /* Quelques jours seulement : un calendrier rempli partout ne se lit
-         plus, et c'est rarement ce qu'on veut montrer. */
+         plus. Les jours sont choisis pour tomber sur des jours de semaine
+         différents — espacés de sept, ils s'aligneraient tous dans la même
+         colonne et l'exemple aurait l'air cassé. */
       contenu: [
         { i: 2,  label: 'piscine' },
-        { i: 9,  label: 'musique' },
-        { i: 16, label: 'anniversaire' },
-        { i: 23, label: 'dehors' }
+        { i: 7,  label: 'musique' },
+        { i: 12, label: 'anniversaire' },
+        { i: 18, label: 'dehors' },
+        { i: 24, label: 'jeu' }
       ]
     }
   };
@@ -167,8 +170,8 @@
     });
   }
 
-  /* Met le support en place et renvoie, case par case, le mot à chercher
-     chez ARASAAC. Le téléchargement des pictogrammes se fait ensuite, pour
+  /* Met le support en place et renvoie, case par case, le mot Ã  chercher
+     chez ARASAAC. Le tÃ©lÃ©chargement des pictogrammes se fait ensuite, pour
      que l'appel puisse en montrer l'avancement. */
   function preparer(id) {
     var ex = EXEMPLES[id];
@@ -182,7 +185,7 @@
     for (var k = 0; k < termes.length; k++) termes[k] = '';
 
     if (!ex.contenu) {
-      /* vocabulaire déjà posé par `preparer` : on reprend les mots en place */
+      /* vocabulaire dÃ©jÃ  posÃ© par `preparer` : on reprend les mots en place */
       for (var t = 0; t < steps.length; t++) termes[t] = steps[t].label || '';
       return termes;
     }
