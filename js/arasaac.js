@@ -144,8 +144,43 @@
     return null;
   }
 
+  /* Choisit le meilleur pictogramme pour un mot.
+
+     Deux pièges, appris à l'usage :
+     - la recherche tombe volontiers sur un homographe, d'où la préférence
+       donnée au résultat dont le mot-clé correspond vraiment ;
+     - la recherche renvoie parfois des pictogrammes dont l'image n'est pas
+       servie, d'où la vérification avant d'accepter un candidat.
+
+     Trois tentatives au maximum : au-delà on multiplierait les requêtes vers
+     ARASAAC, qui limite le débit par adresse, sans gagner en qualité.
+
+     Renvoie { picto, exact } ou null. */
+  async function resoudre(mot, nocolor) {
+    var terme = Layout.tlaSearchTerm(mot);
+    var res = await search(terme);
+    if (!res.length) return null;
+
+    var exacts = [];
+    var autres = [];
+    res.forEach(function (p) {
+      var c = { picto: p, exact: Layout.slugify(p.keyword) === Layout.slugify(terme) };
+      (c.exact ? exacts : autres).push(c);
+    });
+    var candidats = exacts.concat(autres);
+
+    for (var i = 0; i < candidats.length && i < 3; i++) {
+      try {
+        await loadImage(imageUrl(candidats[i].picto.id, 500, nocolor), false);
+        return candidats[i];
+      } catch (err) { /* image absente : on essaie le candidat suivant */ }
+    }
+    return null;
+  }
+
   global.Arasaac = {
     search: search,
+    resoudre: resoudre,
     loadStep: loadStep,
     thumbUrl: thumbUrl,
     imageUrl: imageUrl,

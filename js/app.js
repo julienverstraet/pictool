@@ -207,6 +207,12 @@
 
     $('btn-tla-suggest').addEventListener('click', suggestTlaBoard);
 
+    /* « Voir un exemple » des autres types : même chemin que le tableau de
+       base du TLA, qui est l'exemple du sien. */
+    document.querySelectorAll('.btn-exemple[data-exemple]').forEach(function (btn) {
+      btn.addEventListener('click', function () { chargerExemple(btn.dataset.exemple, btn); });
+    });
+
     /* Jour de la pastille des cartes. */
     Layout.DAYS.forEach(function (day, i) {
       var opt = document.createElement('option');
@@ -376,31 +382,6 @@
   /* Classe les résultats : d'abord ceux dont le mot-clé correspond vraiment.
      Sans ce tri, un mot court tombe sur un homographe — « on » donnait
      l'interrupteur, « aussi » donnait « pendant ». */
-  function ordonnerCandidats(res, terme) {
-    var exacts = [];
-    var autres = [];
-    res.forEach(function (p) {
-      var c = { picto: p, exact: Layout.slugify(p.keyword) === Layout.slugify(terme) };
-      (c.exact ? exacts : autres).push(c);
-    });
-    return exacts.concat(autres);
-  }
-
-  /* Premier candidat dont l'image existe réellement. La recherche ARASAAC
-     renvoie des pictogrammes dont le fichier n'est pas servi : sans cette
-     vérification, la case reste vide sur la planche imprimée. */
-  async function premierPictoAffichable(candidats, nocolor) {
-    /* Trois tentatives au maximum : au-delà, on multiplierait les requêtes
-       vers ARASAAC, qui limite le débit, sans vraiment gagner en qualité. */
-    for (var i = 0; i < candidats.length && i < 3; i++) {
-      try {
-        await Arasaac.loadImage(Arasaac.imageUrl(candidats[i].picto.id, 500, nocolor), false);
-        return candidats[i];
-      } catch (err) { /* image absente : on essaie le candidat suivant */ }
-    }
-    return null;
-  }
-
   async function suggestTlaBoard() {
     var doc = Store.get();
     var rempli = doc.steps.some(function (s) { return s.pictoId || s.photo || s.label; });
@@ -410,24 +391,37 @@
 
     var btn = $('btn-tla-suggest');
     var original = btn.textContent;
-    var steps = Store.get().steps;
+    btn.disabled = true;
+
+    var mots = Store.get().steps.map(function (s) { return s.label || ''; });
+    var bilan = await remplirPictogrammes(mots, doc.nocolor, function (fait, total) {
+      btn.textContent = 'Pictogrammes ' + fait + ' / ' + total;
+    });
+
+    btn.disabled = false;
+    btn.textContent = original;
+    annoncerBilan(bilan, 'Tableau de base prêt. Ajustez les mots qui ne conviennent pas.');
+  }
+
+  /* ────── Remplissage des pictogrammes ──────
+     Sert au tableau de base du TLA comme aux exemples. On travaille mot par
+     mot plutôt qu'en parallèle : ARASAAC limite le débit par adresse, et une
+     rafale se fait couper. */
+
+  /* `termes` : un mot à chercher par case, aligné sur les index du support.
+     Une case sans mot est simplement sautée. */
+  async function remplirPictogrammes(termes, nocolor, onProgress) {
     var manques = [];
     var aVerifier = [];
 
-    btn.disabled = true;
-    for (var i = 0; i < steps.length; i++) {
-      var mot = steps[i].label;
-      btn.textContent = 'Pictogrammes ' + (i + 1) + ' / ' + steps.length;
+    for (var i = 0; i < termes.length; i++) {
+      var mot = termes[i];
+      if (onProgress) onProgress(i + 1, termes.length);
       if (!mot) continue;
 
-      var terme = Layout.tlaSearchTerm(mot);
       try {
-        var res = await Arasaac.search(terme);
-        if (!res.length) { manques.push(mot); continue; }
-
-        var trouve = await premierPictoAffichable(ordonnerCandidats(res, terme), doc.nocolor);
+        var trouve = await Arasaac.resoudre(mot, nocolor);
         if (!trouve) { manques.push(mot); continue; }
-
         if (!trouve.exact) aVerifier.push(mot);
         Store.patchStep(i, {
           pictoId: trouve.picto.id,
@@ -435,24 +429,25 @@
         });
       } catch (err) {
         /* Réseau indisponible : inutile d'enchaîner cinquante échecs. */
-        btn.disabled = false;
-        btn.textContent = original;
-        toast('Pictogrammes introuvables : ' + err.message, 'error');
-        return;
+        return { coupure: err.message, douteux: manques.concat(aVerifier) };
       }
     }
-    btn.disabled = false;
-    btn.textContent = original;
+    return { douteux: manques.concat(aVerifier) };
+  }
 
-    /* Un pictogramme approximatif passe inaperçu si on ne le dit pas : mieux
-       vaut nommer les cases douteuses que laisser un contresens sur la
-       planche imprimée. */
-    var douteux = manques.concat(aVerifier);
-    if (douteux.length) {
-      toast('Tableau prêt. À vérifier : ' + douteux.join(', ')
+  /* Un pictogramme approximatif passe inaperçu si on ne le dit pas : mieux
+     vaut nommer les cases douteuses que laisser un contresens sur la planche
+     imprimée. */
+  function annoncerBilan(bilan, messageSucces) {
+    if (bilan.coupure) {
+      toast('Pictogrammes introuvables : ' + bilan.coupure, 'error');
+      return;
+    }
+    if (bilan.douteux.length) {
+      toast('À vérifier : ' + bilan.douteux.join(', ')
         + '. Touchez la case, puis cherchez un autre pictogramme ou ajoutez une photo.', 'error');
     } else {
-      toast('Tableau de base prêt. Ajustez les mots qui ne conviennent pas.');
+      toast(messageSucces);
     }
   }
 
@@ -466,6 +461,107 @@
     el.tlaCats.querySelectorAll('.cat').forEach(function (b) {
       b.setAttribute('aria-checked', b.dataset.cat === courante ? 'true' : 'false');
     });
+  }
+
+  /* ────── Écran d'accueil ──────
+     Un parent qui découvre Pictool voit des cadres vides sans savoir ce qu'il
+     peut en faire. L'accueil montre les cinq supports et propose d'en ouvrir
+     un déjà rempli. Il ne s'affiche que sur un support vierge, pour ne pas
+     gêner qui sait déjà où il va. */
+
+  function supportVierge(doc) {
+    if (!doc) return false;
+    if (doc.title || doc.subtitle || doc.photo) return false;
+    return doc.steps.every(function (s) {
+      return !s.label && !s.pictoId && !s.photo;
+    });
+  }
+
+  function montrerAccueil(oui) {
+    el.accueil.hidden = !oui;
+  }
+
+  function construireAccueil() {
+    var fragment = document.createDocumentFragment();
+
+    Exemples.liste().forEach(function (t) {
+      var carte = document.createElement('article');
+      carte.className = 'accueil-carte';
+
+      var schema = document.createElement('div');
+      schema.className = 'accueil-schema';
+      schema.innerHTML = t.schema;
+
+      var nom = document.createElement('h3');
+      nom.className = 'accueil-nom';
+      nom.textContent = t.nom;
+
+      var usage = document.createElement('p');
+      usage.className = 'accueil-usage';
+      usage.textContent = t.usage;
+
+      var exemple = document.createElement('p');
+      exemple.className = 'accueil-exemple';
+      exemple.textContent = t.exemple;
+
+      var actions = document.createElement('div');
+      actions.className = 'accueil-actions';
+
+      var voir = document.createElement('button');
+      voir.type = 'button';
+      voir.className = 'btn btn-primary';
+      voir.textContent = 'Voir un exemple';
+      voir.dataset.exemple = t.id;
+
+      var vide = document.createElement('button');
+      vide.type = 'button';
+      vide.className = 'btn';
+      vide.textContent = 'Commencer';
+      vide.dataset.vierge = t.id;
+
+      actions.appendChild(voir);
+      actions.appendChild(vide);
+      [schema, nom, usage, exemple, actions].forEach(function (n) { carte.appendChild(n); });
+      fragment.appendChild(carte);
+    });
+
+    el.accueilCartes.appendChild(fragment);
+
+    el.accueilCartes.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.vierge) {
+        Store.setKind(btn.dataset.vierge);
+        montrerAccueil(false);
+      } else if (btn.dataset.exemple) {
+        chargerExemple(btn.dataset.exemple, btn);
+      }
+    });
+  }
+
+  /* ────── Chargement d'un exemple ──────
+     Même chemin que le tableau de base du TLA : on pose le support, puis on
+     va chercher les pictogrammes un par un. */
+
+  async function chargerExemple(id, bouton) {
+    if (!supportVierge(Store.get())
+        && !confirm('Remplacer le support en cours par l’exemple ?')) return;
+
+    var termes = Exemples.preparer(id);
+    if (!termes) return;
+
+    montrerAccueil(false);
+
+    var original = bouton ? bouton.textContent : '';
+    if (bouton) bouton.disabled = true;
+
+    var bilan = await remplirPictogrammes(termes, Store.get().nocolor, function (fait, total) {
+      if (bouton) bouton.textContent = 'Pictogrammes ' + fait + ' / ' + total;
+    });
+
+    if (bouton) { bouton.disabled = false; bouton.textContent = original; }
+    annoncerBilan(bilan, 'Exemple ouvert. Modifiez-le comme vous voulez : '
+      + 'le vôtre ne sera pas écrasé tant que vous ne l’enregistrez pas.');
   }
 
   /* ────── Barre d'actions de la carte (écran tactile) ──────
@@ -645,7 +741,7 @@
     $('btn-new').addEventListener('click', function () {
       if (!confirm('Créer un nouveau support ? Le support affiché sera remplacé.')) return;
       Store.reset();
-      toast('Nouveau support.');
+      montrerAccueil(true);   /* « Nouveau » revient au choix du type */
     });
 
     document.addEventListener('keydown', function (ev) {
@@ -761,6 +857,8 @@
     el.sheetWrap = $('sheet-wrap');
     el.filePhoto = $('file-photo');
     el.fileOpen = $('file-open');
+    el.accueil = $('accueil');
+    el.accueilCartes = $('accueil-cartes');
 
     Editor.init({
       requestPhoto: requestPhoto,
@@ -785,6 +883,7 @@
     bindPhotos();
     bindFiles();
     bindPdf();
+    construireAccueil();
 
     el.sheetWrap.style.setProperty('--zoom', el.zoom.value);
     el.zoomOut.value = el.zoom.value + ' %';
@@ -797,7 +896,11 @@
         .catch(function () { Store.patch({ font: 'arial' }); });
     }
     Editor.select(0);
-    el.searchInput.focus();
+
+    /* Premier lancement, ou support vidé : on montre ce qu'on peut fabriquer
+       plutôt qu'une planche vide. */
+    if (supportVierge(depart)) montrerAccueil(true);
+    else el.searchInput.focus();
   }
 
   if (document.readyState === 'loading') {

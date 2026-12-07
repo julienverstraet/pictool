@@ -36,6 +36,35 @@ vers le bas**, jamais sur le côté.
 Les mots-clés trop longs sont abrégés par des points de suspension ; le
 pictogramme reste entier. Survolez une vignette pour lire le mot-clé complet.
 
+## Commencer : l'écran d'accueil
+
+Au premier lancement — et chaque fois que vous cliquez sur **Nouveau** —
+Pictool demande « Que voulez-vous fabriquer ? » et présente les cinq types de
+support, avec pour chacun :
+
+- un schéma de ce à quoi il ressemble ;
+- une phrase sur ce qu'il sert à faire ;
+- **« Voir un exemple »**, qui ouvre un support déjà rempli ;
+- **« Commencer »**, qui ouvre le même type, vierge.
+
+**Commencez par un exemple.** On apprend plus vite en modifiant un support qui
+fonctionne qu'en remplissant des cadres vides : changez un mot, remplacez un
+pictogramme, supprimez une étape, puis exportez. Rien n'est enregistré tant
+que vous ne le demandez pas.
+
+Les exemples restent accessibles ensuite : chaque panneau de réglages porte
+son bouton « Voir un exemple ».
+
+| Support | Exemple fourni |
+|---|---|
+| Séquentiel | « Se laver les mains », six étapes |
+| Cartes | une activité répétée quatre fois, bandeau rouge |
+| TLA | le tableau de vocabulaire de base |
+| Planning | une semaine type, matin et après-midi |
+| Calendrier | un mois avec quelques repères |
+
+Charger un exemple par-dessus un support en cours demande confirmation.
+
 ## Fabriquer un séquentiel
 
 1. **Titre** : saisissez-le en haut (ex. « Se laver les mains »), avec si besoin
@@ -562,6 +591,7 @@ index.html            interface
 css/app.css           mise en forme ; la planche est dimensionnée en millimètres réels
 js/layout.js          géométrie commune à l'aperçu et au PDF (source unique de vérité)
 js/fonts.js           choix de la police, chargement de Luciole à la demande
+js/exemples.js        un support déjà rempli pour chaque type, et l'écran d'accueil
 js/arasaac.js         recherche ARASAAC et téléchargement des images
 js/store.js           modèle du support, sauvegarde automatique, photos
 js/editor.js          rendu et édition de la grille, commun à tous les types

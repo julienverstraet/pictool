@@ -137,6 +137,22 @@
       </div>
     </div>
 
+      <!-- Écran d'accueil : il remplace la planche vide au premier lancement.
+           Montrer ce qu'on peut fabriquer vaut mieux qu'une notice à lire. -->
+      <div id="accueil" class="accueil" hidden>
+        <div class="accueil-dedans">
+          <h2 class="accueil-titre">Que voulez-vous fabriquer&nbsp;?</h2>
+          <p class="accueil-intro">
+            Choisissez un type de support. Le plus simple pour commencer :
+            ouvrez un exemple, puis modifiez-le.
+          </p>
+          <div id="accueil-cartes" class="accueil-cartes"></div>
+          <p class="accueil-note">
+            Tout reste sur votre appareil : aucun compte, aucun envoi sur Internet.
+          </p>
+        </div>
+      </div>
+
     <div class="stage-scroll">
       <div id="sheet-wrap" class="sheet-wrap">
         <article id="sheet" class="sheet" data-format="A4" data-paper="landscape">
@@ -176,6 +192,10 @@
     <!-- ─────────── Réglages du séquentiel ─────────── -->
     <div data-kind-panel="sequence" class="kind-panel">
     <h2 class="panel-title">Séquentiel</h2>
+    <div class="opt">
+      <button class="btn btn-exemple" type="button" data-exemple="sequence">Voir un exemple</button>
+    </div>
+
 
     <div class="opt">
       <span class="opt-label">Nombre d'étapes</span>
@@ -244,6 +264,10 @@
     <!-- ─────────── Réglages des cartes à découper ─────────── -->
     <div data-kind-panel="cards" class="kind-panel">
       <h2 class="panel-title">Cartes à découper</h2>
+    <div class="opt">
+      <button class="btn btn-exemple" type="button" data-exemple="cards">Voir un exemple</button>
+    </div>
+
 
       <div class="opt">
         <span class="opt-label">Cartes par page</span>
@@ -369,6 +393,10 @@
     <!-- ─────────── Réglages du planning ─────────── -->
     <div data-kind-panel="week" class="kind-panel">
       <h2 class="panel-title">Planning de la semaine</h2>
+    <div class="opt">
+      <button class="btn btn-exemple" type="button" data-exemple="week">Voir un exemple</button>
+    </div>
+
 
       <div class="opt">
         <span class="opt-label">Jours affichés</span>
@@ -415,6 +443,10 @@
     <!-- ─────────── Réglages du calendrier ─────────── -->
     <div data-kind-panel="month" class="kind-panel">
       <h2 class="panel-title">Calendrier du mois</h2>
+    <div class="opt">
+      <button class="btn btn-exemple" type="button" data-exemple="month">Voir un exemple</button>
+    </div>
+
 
       <div class="opt">
         <span class="opt-label">Mois</span>
@@ -526,6 +558,7 @@
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/fonts.js"></script>
+<script src="js/exemples.js"></script>
 <script src="js/type-cards.js"></script>
 <script src="js/type-tla.js"></script>
 <script src="js/type-week.js"></script>

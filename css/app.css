@@ -633,6 +633,7 @@ body {
 }
 
 .btn-block { width: 100%; }
+.btn-exemple { width: 100%; min-height: 40px; }
 
 .opt-hint {
   font-size: 11.5px;
@@ -668,11 +669,94 @@ body {
 .more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .more > .opt { margin-top: 10px; }
 
+
+/* ───────────────────────── Écran d'accueil ─────────────────────────
+   Posé par-dessus la scène tant que le support est vierge : la planche garde
+   ses dimensions dessous, donc rien n'est à recalculer en le refermant. */
+
+.accueil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: auto;
+  background: var(--bg);
+  padding: 20px 16px 28px;
+}
+
+.accueil-dedans { max-width: 760px; margin: 0 auto; }
+
+.accueil-titre {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+}
+.accueil-intro {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.accueil-note {
+  margin: 20px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.accueil-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.accueil-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+.accueil-schema { color: var(--ink-soft); line-height: 0; }
+.accueil-nom {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.accueil-usage {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.accueil-exemple {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.accueil-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.accueil-actions .btn { flex: 1 1 auto; min-height: 40px; }
+
+/* Rouvrir l'accueil quand on s'est lancé trop vite. */
+.btn-accueil { flex: 0 0 auto; }
 /* ───────────────────────── Scène / planche ───────────────────────── */
 
 .stage {
   display: flex;
   flex-direction: column;
+  position: relative;   /* repère pour l'écran d'accueil */
   min-width: 0;
   min-height: 0;
 }
