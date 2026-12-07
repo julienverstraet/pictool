@@ -388,12 +388,10 @@ Elle est donc remplacée par une **barre d'actions au-dessus de la planche**,
 qui indique la carte sélectionnée (« Étape 2 », « Jour 6 ») et porte les mêmes
 boutons, à taille de doigt.
 
-**Le bandeau du bas s'efface pendant la saisie.** Clavier ouvert, il ne reste
-qu'environ 400 px de hauteur utile sur un téléphone : le pied de page venait
-alors se poser sur le champ qu'on remplissait, et l'on ne voyait plus ce qu'on
-écrivait. Il disparaît le temps de la saisie et revient dès que le clavier se
-referme. Il est également masqué sur un écran très bas — téléphone tenu à
-l'horizontale — où il ne tenait de toute façon plus.
+**Les crédits ne sont plus une barre permanente.** Ils se trouvent à la fin
+de l'onglet **Réglages**, comme dans Com'On : du texte en bas du panneau, qui
+s'efface dès qu'on remonte. En barre fixe, ils occupaient 70 px en bas de
+chaque écran et venaient recouvrir les champs dès que le clavier s'ouvrait.
 
 **Les appuis rapides ne zooment plus.** iOS interprète deux appuis rapprochés
 comme un double-tap et zoome la page. Sur des commandes qu'on actionne en
