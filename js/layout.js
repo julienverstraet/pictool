@@ -169,7 +169,12 @@
 
     if (isSideLayout(doc)) {
       var shift = doc.showNumbers ? BADGE_SHIFT : 0;
-      var mediaW = box.w * MEDIA_RATIO;
+      /* Le cadre de l'image est carré, comme les pictogrammes d'ARASAAC :
+         à 46 % de la largeur quoi qu'il arrive, une page de sept étapes lui
+         donnait un bandeau trois fois trop large autour d'un petit dessin.
+         Les 46 % restent le plafond, pour laisser sa place au texte quand il
+         n'y a que deux ou trois étapes sur la page. */
+      var mediaW = Math.min(box.h, box.w * MEDIA_RATIO);
 
       if (doc.labelPosition === 'left') {
         return {

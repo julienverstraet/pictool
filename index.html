@@ -557,6 +557,18 @@
 <input id="file-photo" type="file" accept="image/*" hidden>
 <input id="file-open" type="file" accept="application/json,.json" hidden>
 
+<!-- Choix d'un exemple : certains supports en proposent plusieurs.
+     <dialog> donne gratuitement la fermeture par Échap, le fond grisé et le
+     piégeage du clavier, qu'il faudrait sinon réécrire à la main. -->
+<dialog id="choix-exemple" class="choix" aria-labelledby="choix-titre">
+  <h2 class="choix-titre" id="choix-titre">Choisir un exemple</h2>
+  <p class="choix-intro">Chacun s'ouvre rempli. Vous pourrez tout modifier ensuite.</p>
+  <div id="choix-liste" class="choix-liste"></div>
+  <form method="dialog" class="choix-pied">
+    <button class="btn" value="">Annuler</button>
+  </form>
+</dialog>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="lib/jspdf.umd.min.js"></script>

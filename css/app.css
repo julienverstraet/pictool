@@ -780,6 +780,66 @@ body {
 
 /* Rouvrir l'accueil quand on s'est lancé trop vite. */
 .btn-accueil { flex: 0 0 auto; }
+
+/* ── Choix d'un exemple ──
+   Le séquentiel en propose cinq : il faut une liste, pas un bouton. Les
+   entrées sont de grosses lignes pleine largeur, lisibles au pouce. */
+.choix {
+  width: min(440px, calc(100vw - 24px));
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-sheet);
+}
+.choix::backdrop { background: rgba(0, 0, 0, .55); }
+.choix-titre { margin: 0; font-size: 1.1rem; }
+.choix-intro {
+  margin: 4px 0 12px;
+  font-size: .86rem;
+  color: var(--ink-soft);
+}
+.choix-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* Au-delà d'une demi-douzaine d'entrées, la liste défile au lieu de
+     pousser le bouton Annuler hors de l'écran d'un téléphone. */
+  max-height: min(56vh, 420px);
+  overflow-y: auto;
+}
+.choix-item {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--champ-fond);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.choix-item:hover { border-color: var(--accent); }
+.choix-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.choix-item b { display: block; font-size: 1rem; }
+.choix-item span {
+  display: block;
+  margin-top: 2px;
+  font-size: .82rem;
+  color: var(--ink-soft);
+}
+.choix-pied {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.choix-pied .btn { min-height: 40px; }
 /* ───────────────────────── Scène / planche ───────────────────────── */
 
 .stage {
@@ -1323,7 +1383,12 @@ body {
 }
 .cell[data-label="left"] .cell-media,
 .cell[data-label="right"] .cell-media {
-  flex: 0 0 46%;
+  /* Carré, plafonné à 46 % : même règle que `cellGeometry` dans layout.js,
+     pour que l'aperçu et le PDF découpent la case au même endroit. */
+  /* Sans `0 0`, le cadre se laisse rétrécir par le texte et perd son carré. */
+  flex: 0 0 auto;
+  aspect-ratio: 1 / 1;
+  max-width: 46%;
   height: 100%;
   padding: calc(1 * var(--mm));
   border: calc(.4 * var(--mm)) solid #000;

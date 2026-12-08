@@ -215,6 +215,7 @@
     /* « Voir un exemple » des autres types : même chemin que le tableau de
        base du TLA, qui est l'exemple du sien. */
     document.querySelectorAll('.btn-exemple[data-exemple]').forEach(function (btn) {
+      btn.textContent = libelleExemple(btn.dataset.exemple);
       btn.addEventListener('click', function () { chargerExemple(btn.dataset.exemple, btn); });
     });
 
@@ -420,11 +421,30 @@
     var aVerifier = [];
 
     for (var i = 0; i < termes.length; i++) {
-      var mot = termes[i];
+      /* Une entrée est soit un mot à chercher, soit { mot, picto } quand
+         l'exemple désigne un pictogramme précis. ARASAAC donne le même
+         mot-clé à toute une série — les sept gestes du lavage des mains, par
+         exemple — et une recherche ne saurait pas lequel prendre. */
+      var entree = termes[i];
+      var objet = entree && typeof entree === 'object';
+      var mot = objet ? (entree.mot || '') : (entree || '');
+      var impose = objet ? entree.picto : null;
+
       if (onProgress) onProgress(i + 1, termes.length);
-      if (!mot) continue;
+      if (!mot && !impose) continue;
 
       try {
+        if (impose) {
+          /* On vérifie quand même que l'image arrive : sinon la case
+             resterait vide sans que le bilan le signale. Une image absente
+             n'est pas une coupure de réseau, d'où le filet local. */
+          try {
+            await Arasaac.loadImage(Arasaac.imageUrl(impose, 500, nocolor), false);
+            Store.patchStep(i, { pictoId: impose, pictoKeyword: mot });
+          } catch (echec) { manques.push(mot); }
+          continue;
+        }
+
         var trouve = await Arasaac.resoudre(mot, nocolor);
         if (!trouve) { manques.push(mot); continue; }
         if (!trouve.exact) aVerifier.push(mot);
@@ -518,7 +538,7 @@
       var voir = document.createElement('button');
       voir.type = 'button';
       voir.className = 'btn btn-primary';
-      voir.textContent = 'Voir un exemple';
+      voir.textContent = libelleExemple(t.id);
       voir.dataset.exemple = t.id;
 
       var vide = document.createElement('button');
@@ -549,13 +569,56 @@
 
   /* ────── Chargement d'un exemple ──────
      Même chemin que le tableau de base du TLA : on pose le support, puis on
-     va chercher les pictogrammes un par un. */
+     va chercher les pictogrammes un par un.
+     Quand le support propose plusieurs exemples, on fait d'abord choisir :
+     les points de suspension du bouton préviennent qu'une fenêtre suit. */
 
-  async function chargerExemple(id, bouton) {
+  function libelleExemple(kind) {
+    return Exemples.propositions(kind).length > 1
+      ? 'Voir un exemple…' : 'Voir un exemple';
+  }
+
+  function chargerExemple(kind, bouton) {
+    /* On demande avant de faire choisir : inutile de dérouler une liste pour
+       un support qu'on va refuser d'écraser. */
     if (!supportVierge(Store.get())
         && !confirm('Remplacer le support en cours par l’exemple ?')) return;
 
-    var termes = Exemples.preparer(id);
+    var choix = Exemples.propositions(kind);
+    if (choix.length > 1) { demanderExemple(kind, choix, bouton); return; }
+    ouvrirExemple(kind, choix.length ? choix[0].id : null, bouton);
+  }
+
+  function demanderExemple(kind, choix, bouton) {
+    el.choixListe.textContent = '';
+    choix.forEach(function (p) {
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'choix-item';
+
+      var nom = document.createElement('b');
+      nom.textContent = p.nom;
+      var detail = document.createElement('span');
+      detail.textContent = p.detail;
+
+      item.appendChild(nom);
+      item.appendChild(detail);
+      item.addEventListener('click', function () { el.choix.close(p.id); });
+      el.choixListe.appendChild(item);
+    });
+
+    /* `returnValue` survit à la fermeture précédente : sans ce vidage, rouvrir
+       puis annuler rechargerait le choix d'avant. */
+    el.choix.returnValue = '';
+    el.choix.showModal();
+    el.choix.addEventListener('close', function surChoix() {
+      el.choix.removeEventListener('close', surChoix);
+      if (el.choix.returnValue) ouvrirExemple(kind, el.choix.returnValue, bouton);
+    });
+  }
+
+  async function ouvrirExemple(kind, idProposition, bouton) {
+    var termes = Exemples.preparer(kind, idProposition);
     if (!termes) return;
 
     montrerAccueil(false);
@@ -868,6 +931,8 @@
     el.accueil = $('accueil');
     el.accueilCartes = $('accueil-cartes');
     el.accueilRetour = $('accueil-retour');
+    el.choix = $('choix-exemple');
+    el.choixListe = $('choix-liste');
 
     Editor.init({
       requestPhoto: requestPhoto,
