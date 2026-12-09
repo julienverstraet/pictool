@@ -101,6 +101,18 @@
     };
   }
 
+  /* Réglages d'un tableau de langage : la grille et les repères, sans toucher
+     au vocabulaire — les mots et leurs couleurs viennent de `contenu`. */
+  function tableau(o) {
+    return function () {
+      Store.setTla({ tlaCols: o.cols || 5, tlaRows: o.lignes || 4 });
+      Store.patch({
+        title: o.titre, subtitle: o.sous || '',
+        showStrip: o.bande !== false, showLegend: o.legende !== false
+      });
+    };
+  }
+
   /* ─────────────── les exemples ─────────────── */
 
   var EXEMPLES = {
@@ -222,6 +234,127 @@
             Store.suggestTla(true);
           },
           contenu: null              // les mots viennent du vocabulaire de base
+        },
+
+        /* Les quatre tableaux qui suivent reprennent, case par case, ceux du
+           pack de départ utilisé à l'IME. Les dessins d'origine sont des
+           symboles PCS (Boardmaker), qui ne sont pas libres : seuls les mots
+           et l'agencement sont repris, avec l'équivalent ARASAAC le plus
+           proche pour chaque case. Les couleurs suivent la fonction du mot. */
+        {
+          id: 'interaction',
+          nom: 'Interaction générale',
+          detail: '5 × 4 cases — demander, refuser, commenter',
+          reglages: tableau({ titre: 'TLA interaction générale' }),
+          contenu: [
+            { label: 'Je pose une question', cat: 'question', recherche: 'poser une question', picto: 36051 },
+            { label: 'Je, moi, mon, le mien', cat: 'pronom',   recherche: 'je',            picto: 6632 },
+            { label: 'vouloir',               cat: 'verbe',    recherche: 'vouloir',        picto: 5441 },
+            { label: 'encore',                cat: 'divers',   recherche: 'encore',         picto: 37163 },
+            { label: 'J’aime ça',             cat: 'social',   recherche: 'aimer',          picto: 37826 },
+            { label: 'quoi, qu’est-ce que',   cat: 'question', recherche: 'quoi',           picto: 38229 },
+            { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
+            { label: 'aller',                 cat: 'verbe',    recherche: 'aller',          picto: 8142 },
+            { label: 'fini',                  cat: 'divers',   recherche: 'fin',            picto: 5358 },
+            { label: 'Je n’aime pas ça',      cat: 'social',   recherche: 'ne pas aimer',   picto: 37825 },
+            { label: 'Où',                    cat: 'question', recherche: 'où',             picto: 11603 },
+            { label: 'ne... pas / plus',      cat: 'negation', recherche: 'non',            picto: 5526 },
+            { label: 'faire',                 cat: 'verbe',    recherche: 'faire',          picto: 32751 },
+            { label: 'dépêche-toi',           cat: 'verbe',    recherche: 'vite',           picto: 37850 },
+            { label: 'quelque chose ne va pas', cat: 'social', recherche: 'inquiet',        picto: 26986 },
+            { label: 'Pourquoi',              cat: 'question', recherche: 'pourquoi',       picto: 36719 },
+            { label: 'aider',                 cat: 'verbe',    recherche: 'aider',          picto: 32648 },
+            { label: 'oh !',                  cat: 'social',   recherche: 'surprise',       picto: 31099 },
+            { label: 'stop, attends',         cat: 'negation', recherche: 'attendre',       picto: 36914 },
+            { label: 'Je ne sais pas',        cat: 'social',   recherche: 'je ne sais pas', picto: 7180 }
+          ]
+        },
+        {
+          id: 'bain',
+          nom: 'Prendre le bain',
+          detail: '5 × 4 cases — le vocabulaire du bain',
+          reglages: tableau({ titre: 'TLA prendre le bain' }),
+          contenu: [
+            { label: 'où',                    cat: 'question', recherche: 'où',             picto: 11603 },
+            { label: 'ne... pas / plus',      cat: 'negation', recherche: 'non',            picto: 5526 },
+            { label: 'sortir',                cat: 'verbe',    recherche: 'sortir',         picto: 6606 },
+            { label: 'encore',                cat: 'divers',   recherche: 'encore',         picto: 37163 },
+            { label: 'bulles',                cat: 'nom',      recherche: 'bulles de savon', picto: 8389 },
+            { label: 'Je, moi, mon, le mien', cat: 'pronom',   recherche: 'je',             picto: 6632 },
+            { label: 'vouloir',               cat: 'verbe',    recherche: 'vouloir',        picto: 5441 },
+            { label: 'mouiller, mouillé',     cat: 'verbe',    recherche: 'mouillé',        picto: 25253 },
+            { label: 'bain, baignoire',       cat: 'nom',      recherche: 'baignoire',      picto: 2272 },
+            { label: 'jouets',                cat: 'nom',      recherche: 'jouets',         picto: 9813 },
+            { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
+            { label: 'laver',                 cat: 'verbe',    recherche: 'laver',          picto: 34826 },
+            { label: 'sécher, sec',           cat: 'verbe',    recherche: 'sécher',         picto: 34715 },
+            { label: 'eau',                   cat: 'nom',      recherche: 'eau',            picto: 32464 },
+            { label: 'chaud',                 cat: 'adjectif', recherche: 'chaud',          picto: 2300 },
+            { label: 'oh !',                  cat: 'social',   recherche: 'surprise',       picto: 31099 },
+            { label: 'éclabousser',           cat: 'verbe',    recherche: 'éclabousser',    picto: 5982 },
+            { label: 'savonner, savon',       cat: 'verbe',    recherche: 'savon',          picto: 8094 },
+            { label: 'cheveux',               cat: 'nom',      recherche: 'cheveux',        picto: 2851 },
+            { label: 'froid',                 cat: 'adjectif', recherche: 'froid',          picto: 35557 }
+          ]
+        },
+        {
+          id: 'ballon',
+          nom: 'Jouer au ballon',
+          detail: '5 × 4 cases — lancer, attraper, commenter',
+          reglages: tableau({ titre: 'TLA jouer au ballon' }),
+          contenu: [
+            { label: 'qui',                   cat: 'question', recherche: 'qui',            picto: 9853 },
+            { label: 'ne... pas / plus',      cat: 'negation', recherche: 'non',            picto: 5526 },
+            { label: 'attraper',              cat: 'verbe',    recherche: 'attraper',       picto: 24208 },
+            { label: 'encore',                cat: 'divers',   recherche: 'encore',         picto: 37163 },
+            { label: 'balle, ballon',         cat: 'nom',      recherche: 'ballon',         picto: 3241 },
+            { label: 'où',                    cat: 'question', recherche: 'où',             picto: 11603 },
+            { label: 'vouloir',               cat: 'verbe',    recherche: 'vouloir',        picto: 5441 },
+            { label: 'lancer',                cat: 'verbe',    recherche: 'lancer',         picto: 6543 },
+            { label: 'fini',                  cat: 'divers',   recherche: 'fin',            picto: 5358 },
+            { label: 'bravo !!',              cat: 'social',   recherche: 'applaudir',      picto: 4563 },
+            { label: 'Je, moi, mon, le mien', cat: 'pronom',   recherche: 'je',             picto: 6632 },
+            { label: 'regarder, voir',        cat: 'verbe',    recherche: 'regarder',       picto: 6564 },
+            { label: '(faire) rebondir',      cat: 'verbe',    recherche: 'rebondir',       picto: 5929 },
+            { label: 'gagner',                cat: 'verbe',    recherche: 'gagner',         picto: 7218 },
+            { label: 'Ouais !',               cat: 'social',   recherche: 'content',        picto: 9907 },
+            { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
+            { label: 'oh !',                  cat: 'social',   recherche: 'surprise',       picto: 31099 },
+            { label: 'envoyer avec le pied',  cat: 'verbe',    recherche: 'donner un coup de pied', picto: 15463 },
+            { label: 'tour',                  cat: 'divers',   recherche: 'mon tour',       picto: 7158 },
+            { label: 'super',                 cat: 'social',   recherche: 'super',          picto: 5397 }
+          ]
+        },
+        {
+          id: 'repas',
+          nom: 'Le repas',
+          detail: '5 × 4 cases — la liste des aliments reste à écrire',
+          reglages: tableau({ titre: 'TLA repas' }),
+          /* Le tableau d'origine renvoie à une liste d'aliments et de boissons
+             imprimée au verso. Ici les deux cases portent « (voir liste) » :
+             la liste est à composer par la personne qui monte le support. */
+          contenu: [
+            { label: 'quoi, qu’est-ce que',   cat: 'question', recherche: 'quoi',           picto: 38229 },
+            { label: 'ne... pas / plus',      cat: 'negation', recherche: 'non',            picto: 5526 },
+            { label: 'dépêche-toi',           cat: 'verbe',    recherche: 'vite',           picto: 37850 },
+            { label: 'encore',                cat: 'divers',   recherche: 'encore',         picto: 37163 },
+            { label: 'nourriture (voir liste)', cat: 'nom',    recherche: 'nourriture',     picto: 4610 },
+            { label: 'Est-ce que c’est prêt ?', cat: 'question', recherche: 'préparer le repas', picto: 38944 },
+            { label: 'vouloir',               cat: 'verbe',    recherche: 'vouloir',        picto: 5441 },
+            { label: 'attends 1 minute',      cat: 'social',   recherche: 'minute',         picto: 37374 },
+            { label: 'fini',                  cat: 'divers',   recherche: 'fin',            picto: 5358 },
+            { label: 'boire, boisson (voir liste)', cat: 'nom', recherche: 'boire',         picto: 6061 },
+            { label: 'Je, moi, mon, le mien', cat: 'pronom',   recherche: 'je',             picto: 6632 },
+            { label: 'tenir',                 cat: 'verbe',    recherche: 'tenir',          picto: 32761 },
+            { label: 'manger',                cat: 'verbe',    recherche: 'manger',         picto: 6456 },
+            { label: 'différent, autre chose', cat: 'adjectif', recherche: 'différent',     picto: 4628 },
+            { label: 'miam, délicieux',       cat: 'social',   recherche: 'bon',            picto: 4581 },
+            { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
+            { label: 'aider',                 cat: 'verbe',    recherche: 'aider',          picto: 32648 },
+            { label: 'goûter',                cat: 'verbe',    recherche: 'goûter',         picto: 28205 },
+            { label: 'cuisiner',              cat: 'verbe',    recherche: 'cuisiner',       picto: 2342 },
+            { label: 'beurk, dégoûtant',      cat: 'social',   recherche: 'dégoût',         picto: 30964 }
+          ]
         }
       ]
     },
@@ -341,6 +474,9 @@
       var i = (typeof c.i === 'number') ? c.i : rang;
       if (i >= steps.length) return;
       Store.patchStep(i, { label: c.label, pictoId: null, pictoKeyword: '', photo: null });
+      /* Couleur de la case d'un TLA : elle vient de la fonction du mot
+         (pronom, verbe, question…), pas de l'agencement proposé d'office. */
+      if (c.cat) Store.setCategory(i, c.cat);
       /* `picto` l'emporte sur la recherche : voir le commentaire en tête. */
       termes[i] = c.picto
         ? { mot: c.recherche || c.label, picto: c.picto }

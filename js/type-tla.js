@@ -16,6 +16,7 @@
   var STRIP_H = 16;         // bande de phrase, en haut
   var LEGEND_H = 9;         // rappel des couleurs, en bas
   var LABEL_RATIO = 0.26;   // part de la case réservée au mot
+  var MARGE_SURETE = 1;     // mm retirés au mot, à l'écran seulement
   var RADIUS = 1.4;
 
   var stripEl = null;
@@ -185,8 +186,12 @@
       if (!rect.width || !rect.height) continue;
       var cellW = rect.width / pxPerMm;
       var cellH = rect.height / pxPerMm;
+      /* MARGE_SURETE : l'écran mesure en Arial, le PDF en Helvetica, et les
+         deux diffèrent d'une fraction de point. Sans ce demi-millimètre, un
+         mot juste à la limite tient sur une ligne dans le PDF mais passe à la
+         ligne à l'écran, où la case n'en affiche qu'une : il serait coupé. */
       ctx.sizeLabel(cell, ctx.labelText(doc, doc.steps[i]), {
-        w: cellW - 2 * PAD,
+        w: cellW - 2 * PAD - MARGE_SURETE,
         h: Math.max(4, (cellH - 2 * PAD) * LABEL_RATIO),
         align: 'center'
       }, maxPt);
