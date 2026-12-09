@@ -107,108 +107,77 @@
     sequence: {
       nom: 'Séquentiel',
       usage: 'Une tâche décomposée en étapes numérotées, à suivre dans l’ordre.',
-      exemple: 'Les mains, les toilettes, l’habillage, le repas, une journée.',
+      exemple: 'Les mains, les toilettes, la douche, une journée.',
       schema: SCHEMAS.sequence,
+      /* Ces quatre séquentiels reprennent, étape par étape et pictogramme par
+         pictogramme, ceux montés à l'IME. Les numéros sont donc imposés : une
+         recherche par mot ne redonnerait pas les mêmes images. */
       propositions: [
         {
           id: 'mains',
           nom: 'Se laver les mains',
           detail: '6 étapes — A4 paysage, 3 colonnes',
-          reglages: sequentiel({
-            titre: 'Se laver les mains', sous: 'avant le repas',
-            etapes: 6, cols: 3
-          }),
-          /* La série de l'OMS, celle du séquentiel affiché à l'IME. Numéros
-             imposés : « mouiller », « frotter » et « rincer » sont trois
-             images d'une même série, toutes nommées « se laver les mains ». */
+          reglages: sequentiel({ titre: 'Se laver les mains', etapes: 6, cols: 3 }),
           contenu: [
-            { label: 'J’ouvre le robinet',            recherche: 'robinet',          picto: 2414 },
-            { label: 'Je mouille mes mains',          recherche: 'mouiller les mains', picto: 8975 },
-            { label: 'Je mets du savon et je frotte', recherche: 'savon',            picto: 37031 },
-            { label: 'Je rince mes mains',            recherche: 'rincer les mains', picto: 8977 },
-            { label: 'Je ferme le robinet',           recherche: 'fermer le robinet', picto: 11739 },
-            { label: 'Je sèche mes mains',            recherche: 'sécher les mains', picto: 37049 }
+            { label: 'ouvrir le robinet',   recherche: 'robinet',               picto: 21341 },
+            { label: 'mouiller les mains',  recherche: 'se laver les mains',    picto: 8977 },
+            { label: 'mettre du savon',     recherche: 'mettre du savon',       picto: 36525 },
+            { label: 'lavage des mains',    recherche: 'se savonner les mains', picto: 2443 },
+            { label: 'fermer le robinet',   recherche: 'fermer le robinet',     picto: 11739 },
+            { label: 'sécher les mains',    recherche: 'sécher les mains',      picto: 37049 }
           ]
         },
         {
           id: 'toilettes',
           nom: 'Aller aux toilettes',
-          detail: '7 étapes — A4 portrait, en colonne',
-          /* En colonne, étiquette à droite : c'est la forme des séquentiels
-             d'hygiène affichés au mur, lus de haut en bas. */
-          reglages: sequentiel({
-            titre: 'Aller aux toilettes',
-            etapes: 7, cols: 1, taille: 'l',
-            paper: 'portrait', orientation: 'vertical', etiquette: 'right'
-          }),
-          /* Les pictogrammes du séquentiel affiché à l'IME. Numéros imposés :
-             ARASAAC propose la même scène en silhouette ou avec un enfant
-             coloré, et c'est la silhouette qui est utilisée ici — elle ne
-             désigne ni un garçon ni une fille. */
-          contenu: [
-            { label: 'Je prends une lingette',    recherche: 'lingette',            picto: 36512 },
-            { label: 'Je ferme la porte',         recherche: 'fermer la porte',     picto: 24022 },
-            { label: 'Je vais aux toilettes',     recherche: 'toilettes',           picto: 16889 },
-            { label: 'Je m’essuie les fesses',    recherche: 's’essuyer les fesses', picto: 37402 },
-            { label: 'Je tire la chasse d’eau',   recherche: 'tirer la chasse d’eau', picto: 10184 },
-            { label: 'Je sors',                   recherche: 'sortir',              picto: 6606 },
-            { label: 'Je me lave les mains',      recherche: 'lavabo',              picto: 2441 }
-          ]
-        },
-        {
-          id: 'habillage',
-          nom: 'S’habiller',
           detail: '6 étapes — A4 paysage, 3 colonnes',
-          reglages: sequentiel({
-            titre: 'Je m’habille', etapes: 6, cols: 3
-          }),
+          reglages: sequentiel({ titre: 'Aller aux toilettes', etapes: 6, cols: 3 }),
+          /* Des silhouettes, qui ne désignent ni un garçon ni une fille. */
           contenu: [
-            /* ARASAAC donne d'abord une culotte rose ; le numéro impose le
-               slip bleu clair, qui ne désigne ni un garçon ni une fille. */
-            { label: 'Je mets mon slip',       recherche: 'slip', picto: 2303 },
-            { label: 'Je mets mon tee-shirt',  recherche: 'tee-shirt' },
-            { label: 'Je mets mon pantalon',   recherche: 'pantalon' },
-            { label: 'Je mets mes chaussettes', recherche: 'chaussettes' },
-            { label: 'Je mets mon pull',       recherche: 'pull' },
-            { label: 'Je mets mes chaussures', recherche: 'chaussures' }
+            { label: 'fermer la porte',         recherche: 'fermer la porte',  picto: 24022 },
+            { label: 'faire dans les toilettes', recherche: 'toilettes',       picto: 16709 },
+            { label: 's’essuyer',               recherche: 's’essuyer',        picto: 37402 },
+            { label: 'tirer la chasse d’eau',   recherche: 'tirer la chasse',  picto: 10184 },
+            { label: 'sortir',                  recherche: 'sortir',           picto: 6606 },
+            { label: 'se laver les mains',      recherche: 'lavabo',           picto: 2441 }
           ]
         },
         {
-          id: 'repas',
-          nom: 'Le repas',
-          detail: '7 étapes — A4 paysage, 4 colonnes',
-          reglages: sequentiel({
-            titre: 'Le repas', sous: 'de la table mise à la table lavée',
-            etapes: 7, cols: 4
-          }),
+          id: 'douche',
+          nom: 'Se doucher',
+          detail: '9 étapes — A4 paysage, 3 colonnes',
+          reglages: sequentiel({ titre: 'Se doucher', etapes: 9, cols: 3 }),
+          /* Deux images servent deux fois : le flacon pour le shampoing puis
+             pour le savon, le jet pour le rinçage des cheveux puis du corps. */
           contenu: [
-            { label: 'Je me lave les mains',   recherche: 'se laver les mains' },
-            { label: 'Je mets la table',       recherche: 'mettre la table' },
-            { label: 'Je mange',               recherche: 'manger' },
-            { label: 'Je jette mes déchets',   recherche: 'poubelle' },
-            { label: 'Je range dans les bons bacs', recherche: 'trier' },
-            { label: 'Je pose mon plateau',    recherche: 'plateau' },
-            { label: 'Je lave ma table',       recherche: 'éponge' }
+            { label: 'se mouiller',           recherche: 'se doucher',        picto: 2371 },
+            { label: 'mettre du shampoing',   recherche: 'shampoing',         picto: 29034 },
+            { label: 'laver les cheveux',     recherche: 'laver les cheveux', picto: 26945 },
+            { label: 'rincer les cheveux',    recherche: 'rincer',            picto: 21347 },
+            { label: 'mettre du savon',       recherche: 'mettre du savon',   picto: 29034 },
+            { label: 'se savonner la figure', recherche: 'se savonner',       picto: 4939 },
+            { label: 'se savonner le corps',  recherche: 'se laver le corps', picto: 2728 },
+            { label: 'rincer le corps',       recherche: 'rincer',            picto: 21347 },
+            { label: 'se sécher',             recherche: 'se sécher',         picto: 22106 }
           ]
         },
         {
           id: 'journee',
-          nom: 'Une journée',
-          detail: '8 étapes — A4 portrait, 2 colonnes',
+          nom: 'Ma journée',
+          detail: '9 étapes — A4 paysage, 3 colonnes',
           /* Les moments forts, pas le détail : un séquentiel de journée sert
              à répondre à « et après ? », pas à remplir chaque heure. */
-          reglages: sequentiel({
-            titre: 'Ma journée', etapes: 8, cols: 2, paper: 'portrait'
-          }),
+          reglages: sequentiel({ titre: 'Ma journée', etapes: 9, cols: 3 }),
           contenu: [
-            { label: 'J’arrive',              recherche: 'arriver' },
-            { label: 'Je dis bonjour',        recherche: 'bonjour' },
-            { label: 'Je range mon manteau',  recherche: 'manteau' },
-            { label: 'Atelier',               recherche: 'atelier' },
-            { label: 'Je mange',              recherche: 'manger' },
-            { label: 'Temps calme',           recherche: 'se reposer' },
-            { label: 'Je joue',               recherche: 'jouer' },
-            { label: 'Je rentre à la maison', recherche: 'maison' }
+            { label: 'lever',                   recherche: 'se lever',            picto: 6549 },
+            { label: 'prendre le petit déjeuner', recherche: 'petit déjeuner',    picto: 7012 },
+            { label: 'aller à l’école',         recherche: 'école',               picto: 36473 },
+            { label: 'travail',                 recherche: 'travailler',          picto: 6624 },
+            { label: 'manger',                  recherche: 'manger',              picto: 6990 },
+            { label: 'sport',                   recherche: 'faire du sport',      picto: 6465 },
+            { label: 'revenir de l’école',      recherche: 'rentrer à la maison', picto: 39738 },
+            { label: 'diner',                   recherche: 'dîner',               picto: 6970 },
+            { label: 'dormir',                  recherche: 'dormir',              picto: 6479 }
           ]
         }
       ]

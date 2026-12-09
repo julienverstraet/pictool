@@ -61,11 +61,14 @@ apparaît en haut de l'accueil tant que vous n'avez rien choisi d'autre.
 
 | Support | Exemple fourni |
 |---|---|
-| Séquentiel | « Se laver les mains », six étapes |
+| Séquentiel | quatre au choix : les mains, les toilettes, la douche, une journée |
 | Cartes | une activité répétée quatre fois, bandeau rouge |
 | TLA | le tableau de vocabulaire de base |
 | Planning | une semaine type, matin et après-midi |
 | Calendrier | un mois avec quelques repères |
+
+Quand un support propose plusieurs exemples, le bouton s'appelle
+« Voir un exemple… » et ouvre d'abord la liste des propositions.
 
 Charger un exemple par-dessus un support en cours demande confirmation.
 
