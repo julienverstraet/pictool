@@ -108,6 +108,9 @@
       Store.setTla({ tlaCols: o.cols || 5, tlaRows: o.lignes || 4 });
       Store.patch({
         title: o.titre, subtitle: o.sous || '',
+        /* Texte moyen : sur une grille de 5 colonnes, les mots courts
+           gagnent en lisibilité et les longs se réduisent tout seuls. */
+        textSize: o.taille || 'm',
         showStrip: o.bande !== false, showLegend: o.legende !== false
       });
     };
@@ -282,17 +285,17 @@
             { label: 'bulles',                cat: 'nom',      recherche: 'bulles de savon', picto: 8389 },
             { label: 'Je, moi, mon, le mien', cat: 'pronom',   recherche: 'je',             picto: 6632 },
             { label: 'vouloir',               cat: 'verbe',    recherche: 'vouloir',        picto: 5441 },
-            { label: 'mouiller, mouillé',     cat: 'verbe',    recherche: 'mouillé',        picto: 25253 },
+            { label: 'mouiller',              cat: 'verbe',    recherche: 'se mouiller',    picto: 37364 },
             { label: 'bain, baignoire',       cat: 'nom',      recherche: 'baignoire',      picto: 2272 },
             { label: 'jouets',                cat: 'nom',      recherche: 'jouets',         picto: 9813 },
             { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
-            { label: 'laver',                 cat: 'verbe',    recherche: 'laver',          picto: 34826 },
-            { label: 'sécher, sec',           cat: 'verbe',    recherche: 'sécher',         picto: 34715 },
+            { label: 'se laver',              cat: 'verbe',    recherche: 'se laver avec un gant', picto: 38230 },
+            { label: 'sécher',                cat: 'verbe',    recherche: 'sécher',         picto: 22106 },
             { label: 'eau',                   cat: 'nom',      recherche: 'eau',            picto: 32464 },
             { label: 'chaud',                 cat: 'adjectif', recherche: 'chaud',          picto: 2300 },
             { label: 'oh !',                  cat: 'social',   recherche: 'surprise',       picto: 31099 },
-            { label: 'éclabousser',           cat: 'verbe',    recherche: 'éclabousser',    picto: 5982 },
-            { label: 'savonner, savon',       cat: 'verbe',    recherche: 'savon',          picto: 8094 },
+            { label: 'éclabousser',           cat: 'verbe',    recherche: 'éclabousser',    picto: 37902 },
+            { label: 'savonner, savon',       cat: 'verbe',    recherche: 'se savonner les mains', picto: 29210 },
             { label: 'cheveux',               cat: 'nom',      recherche: 'cheveux',        picto: 2851 },
             { label: 'froid',                 cat: 'adjectif', recherche: 'froid',          picto: 35557 }
           ]
@@ -320,7 +323,7 @@
             { label: 'Ouais !',               cat: 'social',   recherche: 'content',        picto: 9907 },
             { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
             { label: 'oh !',                  cat: 'social',   recherche: 'surprise',       picto: 31099 },
-            { label: 'envoyer avec le pied',  cat: 'verbe',    recherche: 'donner un coup de pied', picto: 15463 },
+            { label: 'pousser le ballon',     cat: 'verbe',    recherche: 'frapper',        picto: 39051 },
             { label: 'tour',                  cat: 'divers',   recherche: 'mon tour',       picto: 7158 },
             { label: 'super',                 cat: 'social',   recherche: 'super',          picto: 5397 }
           ]
