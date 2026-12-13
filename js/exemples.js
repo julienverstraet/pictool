@@ -210,7 +210,7 @@
             { label: 'prendre la brosse à dents', recherche: 'brosse à dents',      picto: 2694 },
             { label: 'mouiller la brosse',        recherche: 'robinet',             picto: 21341 },
             { label: 'mettre du dentifrice',      recherche: 'dentifrice',          picto: 2858 },
-            { label: 'se brosser les dents',      recherche: 'se brosser les dents', picto: 2326 },
+            { label: 'se brosser les dents 2 minutes', recherche: 'se brosser les dents', picto: 2326 },
             { label: 'cracher',                   recherche: 'cracher',             picto: 7090 },
             { label: 'se rincer la bouche',       recherche: 'se rincer la bouche', picto: 8560 }
           ]
@@ -257,7 +257,9 @@
           reglages: sequentiel({ titre: 'Mettre la table', etapes: 6, cols: 3 }),
           contenu: [
             { label: 'se laver les mains', recherche: 'se savonner les mains', picto: 2443 },
-            { label: 'mettre la nappe',    recherche: 'nappe',                 picto: 2460 },
+            /* la serviette pliée en triangle, la même que sur le couvert
+               complet d'ARASAAC : il n'existe pas d'autre serviette de table */
+            { label: 'poser la serviette', recherche: 'serviette de table',    picto: 2569 },
             { label: 'poser les assiettes', recherche: 'assiette',             picto: 16857 },
             { label: 'poser les couverts', recherche: 'couverts',              picto: 8545 },
             { label: 'poser les verres',   recherche: 'verre',                 picto: 2610 },
