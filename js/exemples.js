@@ -329,7 +329,7 @@
             { label: 'œuf',     recherche: 'œuf',             picto: 2427 },
             { label: 'fromage', recherche: 'fromage',         picto: 2541 },
             { label: 'yaourt',  recherche: 'yaourt',          picto: 2618 },
-            { label: 'pomme',   recherche: 'pomme',           picto: 2482 },
+            { label: 'pomme',   recherche: 'pomme',           picto: 2462 },
             { label: 'compote', recherche: 'compote',         picto: 34012 }
           ]
         },
@@ -425,7 +425,7 @@
             { label: 'œufs',        recherche: 'œuf',             picto: 2427 },
             { label: 'chocolat',    recherche: 'chocolat',        picto: 25940 },
             { label: 'vanille',     recherche: 'vanille',         picto: 28679 },
-            { label: 'pomme',       recherche: 'pomme',           picto: 2482 },
+            { label: 'pomme',       recherche: 'pomme',           picto: 2462 },
             { label: 'banane',      recherche: 'banane',          picto: 2530 },
             { label: 'citron',      recherche: 'citron',          picto: 3022 },
             { label: 'carotte',     recherche: 'carotte',         picto: 2619 },
@@ -503,7 +503,7 @@
             { label: 'le doigt',     recherche: 'doigt',    picto: 3298 },
             { label: 'le ventre',    recherche: 'ventre',   picto: 2786 },
             { label: 'le dos',       recherche: 'dos',      picto: 2748 },
-            { label: 'la jambe',     recherche: 'jambe',    picto: 6666 },
+            { label: 'la jambe',     recherche: 'jambe',    picto: 8666 },
             { label: 'le genou',     recherche: 'genou',    picto: 2810 },
             { label: 'le pied',      recherche: 'pied',     picto: 25327 }
           ]
