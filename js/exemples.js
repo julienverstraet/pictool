@@ -122,7 +122,7 @@
     sequence: {
       nom: 'Séquentiel',
       usage: 'Une tâche décomposée en étapes numérotées, à suivre dans l’ordre.',
-      exemple: 'Les mains, les toilettes, la douche, une journée.',
+      exemple: 'Les mains, les dents, s’habiller, mettre la table, une journée.',
       schema: SCHEMAS.sequence,
       /* Ces quatre séquentiels reprennent, étape par étape et pictogramme par
          pictogramme, ceux montés à l'IME. Les numéros sont donc imposés : une
@@ -193,6 +193,75 @@
             { label: 'revenir de l’école',      recherche: 'rentrer à la maison', picto: 39738 },
             { label: 'diner',                   recherche: 'dîner',               picto: 6970 },
             { label: 'dormir',                  recherche: 'dormir',              picto: 6479 }
+          ]
+        },
+
+        /* Les quatre suivants ne viennent pas d'un support existant : ce sont
+           des gestes que tout le monde a à séquencer, à l'IME comme à la
+           maison. Même forme que les précédents : A4 paysage, six étapes sur
+           trois colonnes, numéros et case « C'est fini ! ». */
+        {
+          id: 'dents',
+          nom: 'Se brosser les dents',
+          detail: '6 étapes — A4 paysage, 3 colonnes',
+          reglages: sequentiel({ titre: 'Se brosser les dents', etapes: 6, cols: 3 }),
+          contenu: [
+            /* le robinet est celui du lavage des mains : même geste, même image */
+            { label: 'prendre la brosse à dents', recherche: 'brosse à dents',      picto: 2694 },
+            { label: 'mouiller la brosse',        recherche: 'robinet',             picto: 21341 },
+            { label: 'mettre du dentifrice',      recherche: 'dentifrice',          picto: 2858 },
+            { label: 'se brosser les dents',      recherche: 'se brosser les dents', picto: 2326 },
+            { label: 'cracher',                   recherche: 'cracher',             picto: 7090 },
+            { label: 'se rincer la bouche',       recherche: 'se rincer la bouche', picto: 8560 }
+          ]
+        },
+        {
+          id: 'habillage',
+          nom: 'S’habiller',
+          detail: '6 étapes — A4 paysage, 3 colonnes',
+          reglages: sequentiel({ titre: 'S’habiller', etapes: 6, cols: 3 }),
+          /* Le slip, le tee-shirt et le pull sont montrés seuls : ARASAAC n'a
+             pas d'image du geste pour ces trois-là, et celle du tee-shirt
+             qu'on trouve par mot-clé tire le vêtement vers le bas, donc se lit
+             « enlever ». Les trois autres montrent le geste, flèche vers le
+             haut. Le slip est imposé par son numéro, sans quoi la recherche
+             donne une culotte rose. */
+          contenu: [
+            { label: 'mettre le slip',        recherche: 'slip',                   picto: 2303 },
+            { label: 'mettre le tee-shirt',   recherche: 'tee-shirt',              picto: 2309 },
+            { label: 'mettre le pantalon',    recherche: 'enfiler le pantalon',    picto: 10180 },
+            { label: 'mettre les chaussettes', recherche: 'chaussette',            picto: 36573 },
+            { label: 'mettre le pull',        recherche: 'pull',                   picto: 2436 },
+            { label: 'mettre les chaussures', recherche: 'mettre les chaussures',  picto: 39026 }
+          ]
+        },
+        {
+          id: 'pyjama',
+          nom: 'Se mettre en pyjama',
+          detail: '6 étapes — A4 paysage, 3 colonnes',
+          reglages: sequentiel({ titre: 'Se mettre en pyjama', etapes: 6, cols: 3 }),
+          contenu: [
+            { label: 'enlever les chaussures',   recherche: 'se déchausser',      picto: 27519 },
+            { label: 'enlever le pantalon',      recherche: 'enlever le pantalon', picto: 10143 },
+            { label: 'enlever le tee-shirt',     recherche: 'tee-shirt',          picto: 2309 },
+            /* ARASAAC n'a pas le haut de pyjama seul : c'est le pyjama entier */
+            { label: 'mettre le haut de pyjama', recherche: 'pyjama',             picto: 2522 },
+            { label: 'mettre le bas de pyjama',  recherche: 'haut de pyjama',     picto: 36597 },
+            { label: 'mettre le linge sale au panier', recherche: 'panier à linge', picto: 22175 }
+          ]
+        },
+        {
+          id: 'table',
+          nom: 'Mettre la table',
+          detail: '6 étapes — A4 paysage, 3 colonnes',
+          reglages: sequentiel({ titre: 'Mettre la table', etapes: 6, cols: 3 }),
+          contenu: [
+            { label: 'se laver les mains', recherche: 'se savonner les mains', picto: 2443 },
+            { label: 'mettre la nappe',    recherche: 'nappe',                 picto: 2460 },
+            { label: 'poser les assiettes', recherche: 'assiette',             picto: 16857 },
+            { label: 'poser les couverts', recherche: 'couverts',              picto: 8545 },
+            { label: 'poser les verres',   recherche: 'verre',                 picto: 2610 },
+            { label: 'poser le pain',      recherche: 'pain',                  picto: 2494 }
           ]
         }
       ]
@@ -573,11 +642,17 @@
     });
   }
 
+  /* La liste est rendue dans l'ordre alphabétique : passé une demi-douzaine
+     d'exemples, c'est le seul ordre où l'on retrouve un titre sans le
+     chercher. `localeCompare` en français range les accents et l'apostrophe
+     comme un dictionnaire, ce qu'un tri brut ne ferait pas. */
   function propositions(kind) {
     var e = EXEMPLES[kind];
     if (!e) return [];
     return e.propositions.map(function (p) {
       return { id: p.id, nom: p.nom, detail: p.detail };
+    }).sort(function (a, b) {
+      return a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
     });
   }
 

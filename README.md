@@ -61,14 +61,15 @@ apparaît en haut de l'accueil tant que vous n'avez rien choisi d'autre.
 
 | Support | Exemple fourni |
 |---|---|
-| Séquentiel | quatre au choix : les mains, les toilettes, la douche, une journée |
+| Séquentiel | huit au choix : les mains, les dents, les toilettes, la douche, s'habiller, le pyjama, mettre la table, une journée |
 | Cartes | une activité répétée quatre fois, bandeau rouge |
 | TLA | neuf au choix : le tableau de base, l'interaction générale, le bain, le ballon, le repas, le parc, le trajet en voiture, la cuisine, le coloriage |
 | Planning | une semaine type, matin et après-midi |
 | Calendrier | un mois avec quelques repères |
 
 Quand un support propose plusieurs exemples, le bouton s'appelle
-« Voir un exemple… » et ouvre d'abord la liste des propositions.
+« Voir un exemple… » et ouvre d'abord la liste des propositions, classée
+par ordre alphabétique.
 
 Charger un exemple par-dessus un support en cours demande confirmation.
 
