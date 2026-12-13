@@ -467,7 +467,7 @@
             { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',             picto: 6625 },
             { label: 'attendre',              cat: 'verbe',    recherche: 'attendre',           picto: 36914 },
             { label: 'verser',                cat: 'verbe',    recherche: 'verser dans le moule', picto: 15347 },
-            { label: 'ranger',                cat: 'verbe',    recherche: 'ranger',             picto: 2872 },
+            { label: 'ranger',                cat: 'verbe',    recherche: 'ranger',             picto: 6908 },
             { label: 'c’est froid',           cat: 'adjectif', recherche: 'froid',              picto: 35557 },
             { label: 'beurk, je n’aime pas',  cat: 'social',   recherche: 'dégoût',             picto: 30964 }
           ]
@@ -495,7 +495,7 @@
             { label: 'les feutres',           cat: 'nom',      recherche: 'marqueur',       picto: 36721 },
             { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
             { label: 'aider',                 cat: 'verbe',    recherche: 'aider',          picto: 32648 },
-            { label: 'ranger',                cat: 'verbe',    recherche: 'ranger',         picto: 2872 },
+            { label: 'ranger',                cat: 'verbe',    recherche: 'ranger',         picto: 6908 },
             { label: 'c’est beau',            cat: 'social',   recherche: 'joli',           picto: 11194 },
             { label: 'J’aime ça',             cat: 'social',   recherche: 'aimer',          picto: 37826 }
           ]
