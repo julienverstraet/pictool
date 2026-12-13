@@ -63,7 +63,7 @@ apparaît en haut de l'accueil tant que vous n'avez rien choisi d'autre.
 |---|---|
 | Séquentiel | quatre au choix : les mains, les toilettes, la douche, une journée |
 | Cartes | une activité répétée quatre fois, bandeau rouge |
-| TLA | cinq au choix : le tableau de base, l'interaction générale, le bain, le ballon, le repas |
+| TLA | neuf au choix : le tableau de base, l'interaction générale, le bain, le ballon, le repas, le parc, le trajet en voiture, la cuisine, le coloriage |
 | Planning | une semaine type, matin et après-midi |
 | Calendrier | un mois avec quelques repères |
 

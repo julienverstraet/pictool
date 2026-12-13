@@ -358,6 +358,129 @@
             { label: 'cuisiner',              cat: 'verbe',    recherche: 'cuisiner',       picto: 2342 },
             { label: 'beurk, dégoûtant',      cat: 'social',   recherche: 'dégoût',         picto: 30964 }
           ]
+        },
+
+        /* Les quatre suivants ne viennent pas du pack : ils sont bâtis sur la
+           même grammaire de colonnes, qui est ce qui rend les tableaux
+           interchangeables pour un jeune qui en connaît un.
+             colonne 1  les mots interrogatifs, puis « Je », puis « tu »
+             colonne 2  ne... pas / plus, vouloir, puis des verbes
+             colonne 3  les verbes de l'activité
+             colonne 4  encore, fini, puis les mots de situation
+             colonne 5  les noms de l'activité et les appréciations
+           Avec deux mots interrogatifs, « Je » tombe en case 11 et « tu » en
+           case 16, comme sur le ballon et le repas. */
+        {
+          id: 'parc',
+          nom: 'Au parc',
+          detail: '5 × 4 cases — toboggan, balançoire, bac à sable',
+          reglages: tableau({ titre: 'TLA au parc' }),
+          contenu: [
+            { label: 'où',                    cat: 'question', recherche: 'où',             picto: 11603 },
+            { label: 'ne... pas / plus',      cat: 'negation', recherche: 'non',            picto: 5526 },
+            { label: 'courir',                cat: 'verbe',    recherche: 'courir',         picto: 6465 },
+            { label: 'encore',                cat: 'divers',   recherche: 'encore',         picto: 37163 },
+            { label: 'le toboggan',           cat: 'nom',      recherche: 'toboggan',       picto: 4759 },
+            { label: 'quoi',                  cat: 'question', recherche: 'quoi',           picto: 38229 },
+            { label: 'vouloir',               cat: 'verbe',    recherche: 'vouloir',        picto: 5441 },
+            { label: 'monter',                cat: 'verbe',    recherche: 'grimper',        picto: 8226 },
+            { label: 'fini',                  cat: 'divers',   recherche: 'fin',            picto: 5358 },
+            { label: 'la balançoire',         cat: 'nom',      recherche: 'balançoire',     picto: 4608 },
+            { label: 'Je, moi, mon, le mien', cat: 'pronom',   recherche: 'je',             picto: 6632 },
+            { label: 'regarder',              cat: 'verbe',    recherche: 'regarder',       picto: 6564 },
+            { label: 'descendre',             cat: 'verbe',    recherche: 'glisser',        picto: 36880 },
+            { label: 'mon tour',              cat: 'divers',   recherche: 'mon tour',       picto: 7158 },
+            { label: 'le bac à sable',        cat: 'nom',      recherche: 'bac à sable',    picto: 6049 },
+            { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
+            { label: 'aider',                 cat: 'verbe',    recherche: 'aider',          picto: 32648 },
+            { label: 'pousser',               cat: 'verbe',    recherche: 'pousser',        picto: 6485 },
+            { label: 'on rentre',             cat: 'divers',   recherche: 'rentrer à la maison', picto: 16807 },
+            { label: 'c’est super',           cat: 'social',   recherche: 'super',          picto: 5397 }
+          ]
+        },
+        {
+          id: 'voiture',
+          nom: 'Le trajet en voiture',
+          detail: '5 × 4 cases — la ceinture, la musique, c’est long',
+          reglages: tableau({ titre: 'TLA le trajet en voiture' }),
+          contenu: [
+            { label: 'où',                    cat: 'question', recherche: 'où',             picto: 11603 },
+            { label: 'ne... pas / plus',      cat: 'negation', recherche: 'non',            picto: 5526 },
+            { label: 'monter',                cat: 'verbe',    recherche: 'monter en voiture', picto: 36969 },
+            { label: 'encore',                cat: 'divers',   recherche: 'encore',         picto: 37163 },
+            { label: 'la voiture',            cat: 'nom',      recherche: 'voiture',        picto: 2339 },
+            { label: 'quand',                 cat: 'question', recherche: 'quand',          picto: 32874 },
+            { label: 'vouloir',               cat: 'verbe',    recherche: 'vouloir',        picto: 5441 },
+            { label: 'descendre',             cat: 'verbe',    recherche: 'descendre de la voiture', picto: 36958 },
+            { label: 'fini',                  cat: 'divers',   recherche: 'fin',            picto: 5358 },
+            { label: 'la musique',            cat: 'nom',      recherche: 'musique',        picto: 24791 },
+            { label: 'Je, moi, mon, le mien', cat: 'pronom',   recherche: 'je',             picto: 6632 },
+            { label: 'attendre',              cat: 'verbe',    recherche: 'attendre',       picto: 36914 },
+            { label: 'la ceinture',           cat: 'verbe',    recherche: 'ceinture',       picto: 32317 },
+            { label: 'on arrive',             cat: 'divers',   recherche: 'arriver',        picto: 16807 },
+            { label: 'j’ai mal au cœur',      cat: 'social',   recherche: 'nausée',         picto: 38403 },
+            { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
+            { label: 'aider',                 cat: 'verbe',    recherche: 'aider',          picto: 32648 },
+            { label: 'regarder dehors',       cat: 'verbe',    recherche: 'regarder par la fenêtre', picto: 37487 },
+            { label: 'c’est long',            cat: 'divers',   recherche: 'longtemps',      picto: 37678 },
+            { label: 'faire pipi',            cat: 'social',   recherche: 'faire pipi',     picto: 16713 }
+          ]
+        },
+        {
+          id: 'cuisine',
+          nom: 'Faire la cuisine',
+          detail: '5 × 4 cases — couper, mélanger, goûter',
+          reglages: tableau({ titre: 'TLA faire la cuisine' }),
+          contenu: [
+            { label: 'quoi',                  cat: 'question', recherche: 'quoi',           picto: 38229 },
+            { label: 'ne... pas / plus',      cat: 'negation', recherche: 'non',            picto: 5526 },
+            { label: 'couper',                cat: 'verbe',    recherche: 'couper',         picto: 5975 },
+            { label: 'encore',                cat: 'divers',   recherche: 'encore',         picto: 37163 },
+            { label: 'la recette',            cat: 'nom',      recherche: 'recette',        picto: 7805 },
+            { label: 'où',                    cat: 'question', recherche: 'où',             picto: 11603 },
+            { label: 'vouloir',               cat: 'verbe',    recherche: 'vouloir',        picto: 5441 },
+            { label: 'mélanger',              cat: 'verbe',    recherche: 'mélanger',       picto: 5515 },
+            { label: 'fini',                  cat: 'divers',   recherche: 'fin',            picto: 5358 },
+            { label: 'les ingrédients',       cat: 'nom',      recherche: 'ingrédients',    picto: 24119 },
+            { label: 'Je, moi, mon, le mien', cat: 'pronom',   recherche: 'je',             picto: 6632 },
+            { label: 'montrer',               cat: 'verbe',    recherche: 'montrer',        picto: 16823 },
+            { label: 'verser',                cat: 'verbe',    recherche: 'verser',         picto: 7298 },
+            { label: 'mon tour',              cat: 'divers',   recherche: 'mon tour',       picto: 7158 },
+            { label: 'le four',               cat: 'nom',      recherche: 'four',           picto: 2426 },
+            { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
+            { label: 'aider',                 cat: 'verbe',    recherche: 'aider',          picto: 32648 },
+            { label: 'goûter',                cat: 'verbe',    recherche: 'goûter',         picto: 28205 },
+            { label: 'c’est chaud',           cat: 'adjectif', recherche: 'chaud',          picto: 2300 },
+            { label: 'miam, délicieux',       cat: 'social',   recherche: 'bon',            picto: 4581 }
+          ]
+        },
+        {
+          id: 'coloriage',
+          nom: 'Faire un coloriage',
+          detail: '5 × 4 cases — crayons, feutres, une autre couleur',
+          reglages: tableau({ titre: 'TLA faire un coloriage' }),
+          contenu: [
+            { label: 'quoi',                  cat: 'question', recherche: 'quoi',           picto: 38229 },
+            { label: 'ne... pas / plus',      cat: 'negation', recherche: 'non',            picto: 5526 },
+            { label: 'colorier',              cat: 'verbe',    recherche: 'colorier',       picto: 2348 },
+            { label: 'encore',                cat: 'divers',   recherche: 'encore',         picto: 37163 },
+            { label: 'le dessin',             cat: 'nom',      recherche: 'dessin',         picto: 11238 },
+            { label: 'où',                    cat: 'question', recherche: 'où',             picto: 11603 },
+            { label: 'vouloir',               cat: 'verbe',    recherche: 'vouloir',        picto: 5441 },
+            { label: 'dessiner',              cat: 'verbe',    recherche: 'dessiner',       picto: 8088 },
+            { label: 'fini',                  cat: 'divers',   recherche: 'fin',            picto: 5358 },
+            { label: 'les crayons',           cat: 'nom',      recherche: 'crayons de couleur', picto: 16855 },
+            { label: 'Je, moi, mon, le mien', cat: 'pronom',   recherche: 'je',             picto: 6632 },
+            { label: 'montrer',               cat: 'verbe',    recherche: 'montrer',        picto: 16823 },
+            { label: 'choisir',               cat: 'verbe',    recherche: 'choisir',        picto: 30510 },
+            { label: 'une autre couleur',     cat: 'divers',   recherche: 'couleurs',       picto: 7075 },
+            { label: 'les feutres',           cat: 'nom',      recherche: 'marqueur',       picto: 36721 },
+            { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
+            { label: 'aider',                 cat: 'verbe',    recherche: 'aider',          picto: 32648 },
+            { label: 'ranger',                cat: 'verbe',    recherche: 'ranger',         picto: 2872 },
+            { label: 'c’est beau',            cat: 'social',   recherche: 'joli',           picto: 11194 },
+            { label: 'J’aime ça',             cat: 'social',   recherche: 'aimer',          picto: 37826 }
+          ]
         }
       ]
     },
