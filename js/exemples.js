@@ -244,9 +244,12 @@
             { label: 'enlever les chaussures',   recherche: 'se déchausser',      picto: 27519 },
             { label: 'enlever le pantalon',      recherche: 'enlever le pantalon', picto: 10143 },
             { label: 'enlever le tee-shirt',     recherche: 'tee-shirt',          picto: 2309 },
-            /* ARASAAC n'a pas le haut de pyjama seul : c'est le pyjama entier */
-            { label: 'mettre le haut de pyjama', recherche: 'pyjama',             picto: 2522 },
-            { label: 'mettre le bas de pyjama',  recherche: 'haut de pyjama',     picto: 36597 },
+            /* ARASAAC n'a pas le haut de pyjama seul. Le survêtement, lui,
+               existe en deux pièces assorties : le vêtement concerné en bleu,
+               le reste en gris. C'est plus clair qu'un pyjama entier pour
+               distinguer « le haut » de « le bas ». */
+            { label: 'mettre le haut de pyjama', recherche: 'jogging',            picto: 36358 },
+            { label: 'mettre le bas de pyjama',  recherche: 'jogging',            picto: 36423 },
             { label: 'mettre le linge sale au panier', recherche: 'panier à linge', picto: 22175 }
           ]
         },
