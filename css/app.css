@@ -558,6 +558,23 @@ body {
   white-space: nowrap;
 }
 .seg:last-child { border-right: none; }
+
+/* Sur un écran étroit, ces boutons devenaient des bandes de 30 px en corps
+   12,5 : trop petits pour le doigt et pour l'œil.
+   `flex-basis` et non `min-width` : le texte ne se coupe pas
+   (`white-space: nowrap`), donc une largeur imposée plus étroite que le mot
+   le ferait déborder sur le bouton voisin. Une largeur souhaitée, elle, fait
+   simplement passer le groupe à la ligne quand tout ne tient pas.
+   Le seuil est celui où l'application passe à « un panneau à la fois » :
+   le panneau occupe alors toute la largeur, il y a la place. */
+@media (max-width: 900px) {
+  .segmented { flex-wrap: wrap; }
+  .seg {
+    flex: 1 1 76px;
+    font-size: 13.5px;
+    min-height: 44px;
+  }
+}
 .seg:hover { background: var(--accent-soft); color: var(--accent-texte); }
 .seg[aria-checked="true"] {
   background: var(--accent);
