@@ -423,35 +423,53 @@
             { label: 'aider',                 cat: 'verbe',    recherche: 'aider',          picto: 32648 },
             { label: 'regarder dehors',       cat: 'verbe',    recherche: 'regarder par la fenêtre', picto: 37487 },
             { label: 'c’est long',            cat: 'divers',   recherche: 'longtemps',      picto: 37678 },
-            { label: 'faire pipi',            cat: 'social',   recherche: 'faire pipi',     picto: 16713 }
+            { label: 'toilettes',             cat: 'nom',      recherche: 'toilettes',      picto: 2430 }
           ]
         },
         {
           id: 'cuisine',
           nom: 'Faire la cuisine',
-          detail: '5 × 4 cases — couper, mélanger, goûter',
-          reglages: tableau({ titre: 'TLA faire la cuisine' }),
+          detail: '6 × 5 cases — préparer, goûter, aimer ou pas',
+          /* Plus grand que les autres : un atelier cuisine est long, il passe
+             par beaucoup de gestes, et c'est le moment de la journée où un
+             jeune a le plus à dire sur ce qu'il aime et ce qu'il refuse. */
+          reglages: tableau({ titre: 'TLA faire la cuisine', cols: 6, lignes: 5 }),
           contenu: [
-            { label: 'quoi',                  cat: 'question', recherche: 'quoi',           picto: 38229 },
-            { label: 'ne... pas / plus',      cat: 'negation', recherche: 'non',            picto: 5526 },
-            { label: 'couper',                cat: 'verbe',    recherche: 'couper',         picto: 5975 },
-            { label: 'encore',                cat: 'divers',   recherche: 'encore',         picto: 37163 },
-            { label: 'la recette',            cat: 'nom',      recherche: 'recette',        picto: 7805 },
-            { label: 'où',                    cat: 'question', recherche: 'où',             picto: 11603 },
-            { label: 'vouloir',               cat: 'verbe',    recherche: 'vouloir',        picto: 5441 },
-            { label: 'mélanger',              cat: 'verbe',    recherche: 'mélanger',       picto: 5515 },
-            { label: 'fini',                  cat: 'divers',   recherche: 'fin',            picto: 5358 },
-            { label: 'les ingrédients',       cat: 'nom',      recherche: 'ingrédients',    picto: 24119 },
-            { label: 'Je, moi, mon, le mien', cat: 'pronom',   recherche: 'je',             picto: 6632 },
-            { label: 'montrer',               cat: 'verbe',    recherche: 'montrer',        picto: 16823 },
-            { label: 'verser',                cat: 'verbe',    recherche: 'verser',         picto: 7298 },
-            { label: 'mon tour',              cat: 'divers',   recherche: 'mon tour',       picto: 7158 },
-            { label: 'le four',               cat: 'nom',      recherche: 'four',           picto: 2426 },
-            { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
-            { label: 'aider',                 cat: 'verbe',    recherche: 'aider',          picto: 32648 },
-            { label: 'goûter',                cat: 'verbe',    recherche: 'goûter',         picto: 28205 },
-            { label: 'c’est chaud',           cat: 'adjectif', recherche: 'chaud',          picto: 2300 },
-            { label: 'miam, délicieux',       cat: 'social',   recherche: 'bon',            picto: 4581 }
+            { label: 'quoi',                  cat: 'question', recherche: 'quoi',               picto: 38229 },
+            { label: 'ne... pas / plus',      cat: 'negation', recherche: 'non',                picto: 5526 },
+            { label: 'se laver les mains',    cat: 'verbe',    recherche: 'se laver les mains', picto: 2443 },
+            { label: 'sentir',                cat: 'verbe',    recherche: 'sentir',             picto: 25275 },
+            { label: 'encore',                cat: 'divers',   recherche: 'encore',             picto: 37163 },
+            { label: 'la recette',            cat: 'nom',      recherche: 'recette',            picto: 7805 },
+
+            { label: 'où',                    cat: 'question', recherche: 'où',                 picto: 11603 },
+            { label: 'vouloir',               cat: 'verbe',    recherche: 'vouloir',            picto: 5441 },
+            { label: 'couper',                cat: 'verbe',    recherche: 'couper',             picto: 5975 },
+            { label: 'goûter',                cat: 'verbe',    recherche: 'goûter',             picto: 28205 },
+            { label: 'fini',                  cat: 'divers',   recherche: 'fin',                picto: 5358 },
+            { label: 'les ingrédients',       cat: 'nom',      recherche: 'ingrédients',        picto: 24119 },
+
+            { label: 'c’est prêt ?',          cat: 'question', recherche: 'préparer le repas',  picto: 38944 },
+            { label: 'montrer',               cat: 'verbe',    recherche: 'montrer',            picto: 16823 },
+            { label: 'éplucher',              cat: 'verbe',    recherche: 'éplucher',           picto: 5537 },
+            { label: 'manger',                cat: 'verbe',    recherche: 'manger',             picto: 6456 },
+            { label: 'mon tour',              cat: 'divers',   recherche: 'mon tour',           picto: 7158 },
+            { label: 'le four',               cat: 'nom',      recherche: 'four',               picto: 2426 },
+
+            { label: 'Je, moi, mon, le mien', cat: 'pronom',   recherche: 'je',                 picto: 6632 },
+            { label: 'aider',                 cat: 'verbe',    recherche: 'aider',              picto: 32648 },
+            /* le fouet dans la casserole, et la pâte versée dans le moule */
+            { label: 'mélanger',              cat: 'verbe',    recherche: 'fouetter',           picto: 25738 },
+            { label: 'nettoyer',              cat: 'verbe',    recherche: 'nettoyer la table',  picto: 5558 },
+            { label: 'c’est chaud',           cat: 'adjectif', recherche: 'chaud',              picto: 2300 },
+            { label: 'miam, délicieux',       cat: 'social',   recherche: 'délicieux',          picto: 32340 },
+
+            { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',             picto: 6625 },
+            { label: 'attendre',              cat: 'verbe',    recherche: 'attendre',           picto: 36914 },
+            { label: 'verser',                cat: 'verbe',    recherche: 'verser dans le moule', picto: 15347 },
+            { label: 'ranger',                cat: 'verbe',    recherche: 'ranger',             picto: 2872 },
+            { label: 'c’est froid',           cat: 'adjectif', recherche: 'froid',              picto: 35557 },
+            { label: 'beurk, je n’aime pas',  cat: 'social',   recherche: 'dégoût',             picto: 30964 }
           ]
         },
         {

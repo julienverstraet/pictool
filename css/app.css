@@ -804,9 +804,10 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  /* Au-delà d'une demi-douzaine d'entrées, la liste défile au lieu de
-     pousser le bouton Annuler hors de l'écran d'un téléphone. */
-  max-height: min(56vh, 420px);
+  /* La liste défile plutôt que de pousser le bouton Annuler hors de l'écran
+     d'un téléphone. Le plafond tient une douzaine d'entrées : en deçà, la
+     dernière était coupée en deux et semblait passer sous le bouton. */
+  max-height: min(68vh, 600px);
   overflow-y: auto;
 }
 .choix-item {
