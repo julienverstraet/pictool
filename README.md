@@ -488,6 +488,12 @@ main / (root)*. L'adresse `https://votre-compte.github.io/pictool/` est en
 ligne au bout d'une minute. Les mises à jour suivantes :
 `git add . && git commit -m "..." && git push`.
 
+**Avant chaque mise en ligne, incrémentez le numéro de version** dans
+`index.html` : il apparaît sur la feuille de style et sur chaque script, sous
+la forme `?v=2`, et doit porter partout le même numéro. Sans cela, un
+navigateur qui connaît déjà le site peut servir l'ancienne version pendant une
+dizaine de minutes, et le site paraît ne pas s'être mis à jour.
+
 ### Ce qu'il vaut mieux ne pas publier
 
 Rien n'est sensible dans le dossier, mais trois éléments ne servent qu'ici :
