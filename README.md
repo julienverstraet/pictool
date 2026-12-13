@@ -62,7 +62,7 @@ apparaît en haut de l'accueil tant que vous n'avez rien choisi d'autre.
 | Support | Exemple fourni |
 |---|---|
 | Séquentiel | huit au choix : les mains, les dents, les toilettes, la douche, s'habiller, le pyjama, mettre la table, une journée |
-| Cartes | une activité répétée quatre fois, bandeau rouge |
+| Cartes | quatre au choix : une activité répétée quatre fois, les aliments, les boissons, les couleurs |
 | TLA | neuf au choix : le tableau de base, l'interaction générale, le bain, le ballon, le repas, le parc, le trajet en voiture, la cuisine, le coloriage |
 | Planning | une semaine type, matin et après-midi |
 | Calendrier | un mois avec quelques repères |

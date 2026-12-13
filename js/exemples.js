@@ -116,6 +116,21 @@
     };
   }
 
+  /* Réglages d'une planche de cartes à découper. `repete` à vrai met le même
+     pictogramme sur toutes les cartes ; à faux, chaque case a le sien, ce qui
+     sert à fabriquer une liste de vocabulaire. */
+  function cartes(o) {
+    return function () {
+      Store.setCards({ cardCols: o.cols || 2, cardRows: o.lignes || 2 });
+      Store.patch({
+        title: o.titre || '', subtitle: o.sous || '',
+        repeat: o.repete === true, band: o.bandeau || 'none',
+        format: 'A4', paper: o.paper || 'portrait',
+        uppercase: o.capitales !== false, textSize: o.taille || 'l'
+      });
+    };
+  }
+
   /* ─────────────── les exemples ─────────────── */
 
   var EXEMPLES = {
@@ -282,14 +297,86 @@
           id: 'activite',
           nom: 'Carte d’activité',
           detail: '4 cartes identiques — A4 portrait',
-          reglages: function () {
-            Store.setCards({ cardCols: 2, cardRows: 2 });
-            Store.patch({
-              title: '', subtitle: '', repeat: true, band: 'red',
-              format: 'A4', paper: 'portrait', uppercase: true, textSize: 'l'
-            });
-          },
+          reglages: cartes({ cols: 2, lignes: 2, repete: true, bandeau: 'red' }),
           contenu: [{ label: 'piscine' }]
+        },
+
+        /* Les trois planches qui suivent sont les listes auxquelles renvoient
+           les cases « (voir liste) » des tableaux de langage : on découpe, on
+           range dans une pochette, et le jeune désigne dans la liste ce que la
+           case du tableau ne pouvait pas contenir. Pas de bandeau de couleur :
+           ce sont des mots de vocabulaire, pas des activités. */
+        {
+          id: 'aliments',
+          nom: 'Les aliments',
+          detail: '16 cartes — la liste du tableau « repas »',
+          reglages: cartes({
+            cols: 4, lignes: 4, titre: 'Les aliments',
+            sous: 'à découper, pour la case « nourriture (voir liste) »'
+          }),
+          contenu: [
+            { label: 'pain',    recherche: 'pain',            picto: 2494 },
+            { label: 'soupe',   recherche: 'soupe',           picto: 2573 },
+            { label: 'salade',  recherche: 'salade',          picto: 2377 },
+            { label: 'pâtes',   recherche: 'pâtes',           picto: 8652 },
+            { label: 'riz',     recherche: 'assiette de riz', picto: 36169 },
+            { label: 'purée',   recherche: 'purée',           picto: 2539 },
+            { label: 'frites',  recherche: 'frites',          picto: 2505 },
+            { label: 'légumes', recherche: 'légumes',         picto: 29131 },
+            { label: 'poulet',  recherche: 'poulet',          picto: 4952 },
+            { label: 'poisson', recherche: 'poisson à manger', picto: 38324 },
+            { label: 'viande',  recherche: 'viande',          picto: 2316 },
+            { label: 'œuf',     recherche: 'œuf',             picto: 2427 },
+            { label: 'fromage', recherche: 'fromage',         picto: 2541 },
+            { label: 'yaourt',  recherche: 'yaourt',          picto: 2618 },
+            { label: 'pomme',   recherche: 'pomme',           picto: 2482 },
+            { label: 'compote', recherche: 'compote',         picto: 34012 }
+          ]
+        },
+        {
+          id: 'boissons',
+          nom: 'Les boissons',
+          detail: '9 cartes — la liste du tableau « repas »',
+          reglages: cartes({
+            cols: 3, lignes: 3, titre: 'Les boissons',
+            sous: 'à découper, pour la case « boire, boisson (voir liste) »'
+          }),
+          contenu: [
+            { label: 'eau',             recherche: 'verre',          picto: 4768 },
+            { label: 'eau pétillante',  recherche: 'eau gazeuse',    picto: 6510 },
+            { label: 'jus de fruit',    recherche: 'jus de fruit',   picto: 2625 },
+            { label: 'lait',            recherche: 'lait',           picto: 2445 },
+            { label: 'chocolat chaud',  recherche: 'chocolat chaud', picto: 6448 },
+            { label: 'soda',            recherche: 'soda',           picto: 4732 },
+            { label: 'limonade',        recherche: 'limonade',       picto: 6551 },
+            { label: 'thé',             recherche: 'thé',            picto: 29802 },
+            { label: 'café',            recherche: 'tasse de café',  picto: 2581 }
+          ]
+        },
+        {
+          id: 'couleurs',
+          nom: 'Les couleurs',
+          detail: '12 cartes — la liste du tableau « coloriage »',
+          /* Toutes de la même série ARASAAC : une tache de peinture, ce qui
+             évite qu'un objet coloré vienne parasiter la couleur elle-même. */
+          reglages: cartes({
+            cols: 4, lignes: 3, titre: 'Les couleurs',
+            sous: 'à découper, pour la case « une autre couleur (voir liste) »'
+          }),
+          contenu: [
+            { label: 'rouge',  recherche: 'rouge',  picto: 2808 },
+            { label: 'orange', recherche: 'orange', picto: 2888 },
+            { label: 'jaune',  recherche: 'jaune',  picto: 2648 },
+            { label: 'vert',   recherche: 'vert',   picto: 4887 },
+            { label: 'bleu',   recherche: 'bleu',   picto: 4869 },
+            { label: 'violet', recherche: 'violet', picto: 2907 },
+            { label: 'rose',   recherche: 'rose',   picto: 2807 },
+            { label: 'marron', recherche: 'marron', picto: 2923 },
+            { label: 'beige',  recherche: 'beige',  picto: 9093 },
+            { label: 'gris',   recherche: 'gris',   picto: 3340 },
+            { label: 'noir',   recherche: 'noir',   picto: 2886 },
+            { label: 'blanc',  recherche: 'blanc',  picto: 8043 }
+          ]
         }
       ]
     },
@@ -565,7 +652,7 @@
             { label: 'Je, moi, mon, le mien', cat: 'pronom',   recherche: 'je',             picto: 6632 },
             { label: 'montrer',               cat: 'verbe',    recherche: 'montrer',        picto: 16823 },
             { label: 'choisir',               cat: 'verbe',    recherche: 'choisir',        picto: 30510 },
-            { label: 'une autre couleur',     cat: 'divers',   recherche: 'couleurs',       picto: 7075 },
+            { label: 'une autre couleur (voir liste)', cat: 'divers', recherche: 'couleurs', picto: 7075 },
             { label: 'les feutres',           cat: 'nom',      recherche: 'marqueur',       picto: 36721 },
             { label: 'tu, toi, ton, le tien, vous', cat: 'pronom', recherche: 'tu',         picto: 6625 },
             { label: 'aider',                 cat: 'verbe',    recherche: 'aider',          picto: 32648 },
