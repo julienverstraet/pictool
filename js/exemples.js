@@ -360,7 +360,7 @@
           /* Toutes de la même série ARASAAC : une tache de peinture, ce qui
              évite qu'un objet coloré vienne parasiter la couleur elle-même. */
           reglages: cartes({
-            cols: 4, lignes: 3, titre: 'Les couleurs',
+            cols: 3, lignes: 4, titre: 'Les couleurs',
             sous: 'à découper, pour la case « une autre couleur (voir liste) »'
           }),
           contenu: [
@@ -376,6 +376,136 @@
             { label: 'gris',   recherche: 'gris',   picto: 3340 },
             { label: 'noir',   recherche: 'noir',   picto: 2886 },
             { label: 'blanc',  recherche: 'blanc',  picto: 8043 }
+          ]
+        },
+        {
+          id: 'vetements',
+          nom: 'Les vêtements',
+          detail: '16 cartes — pour choisir ce qu’on met',
+          reglages: cartes({
+            cols: 4, lignes: 4, titre: 'Les vêtements',
+            sous: 'à découper, pour les séquentiels « s’habiller » et « se mettre en pyjama »'
+          }),
+          contenu: [
+            { label: 'slip',        recherche: 'slip',        picto: 2303 },
+            { label: 'tee-shirt',   recherche: 'tee-shirt',   picto: 2309 },
+            { label: 'chemise',     recherche: 'chemise',     picto: 13640 },
+            { label: 'pull',        recherche: 'pull',        picto: 2436 },
+            { label: 'gilet',       recherche: 'gilet',       picto: 4872 },
+            { label: 'pantalon',    recherche: 'pantalon',    picto: 7193 },
+            { label: 'short',       recherche: 'short',       picto: 13638 },
+            { label: 'jupe',        recherche: 'jupe',        picto: 2391 },
+            { label: 'robe',        recherche: 'robe',        picto: 2613 },
+            { label: 'chaussettes', recherche: 'chaussettes', picto: 2298 },
+            /* la paire marron : « chaussures » renvoie d'abord des escarpins */
+            { label: 'chaussures',  recherche: 'chaussures',  picto: 2622 },
+            { label: 'bottes',      recherche: 'bottes',      picto: 2287 },
+            { label: 'manteau',     recherche: 'manteau',     picto: 2242 },
+            { label: 'bonnet',      recherche: 'bonnet',      picto: 39395 },
+            { label: 'écharpe',     recherche: 'écharpe',     picto: 2290 },
+            { label: 'gants',       recherche: 'gants',       picto: 2415 }
+          ]
+        },
+        {
+          id: 'ingredients',
+          nom: 'Les ingrédients',
+          detail: '16 cartes — la liste du tableau « cuisine »',
+          reglages: cartes({
+            cols: 4, lignes: 4, titre: 'Les ingrédients',
+            sous: 'à découper, pour la case « les ingrédients (voir liste) »'
+          }),
+          contenu: [
+            { label: 'farine',      recherche: 'farine',          picto: 8600 },
+            { label: 'sucre',       recherche: 'sucre',           picto: 25560 },
+            { label: 'sel',         recherche: 'sel',             picto: 25576 },
+            { label: 'beurre',      recherche: 'beurre',          picto: 2461 },
+            { label: 'huile',       recherche: 'huile',           picto: 2246 },
+            { label: 'levure',      recherche: 'levure',          picto: 9052 },
+            { label: 'lait',        recherche: 'lait',            picto: 2445 },
+            { label: 'œufs',        recherche: 'œuf',             picto: 2427 },
+            { label: 'chocolat',    recherche: 'chocolat',        picto: 25940 },
+            { label: 'vanille',     recherche: 'vanille',         picto: 28679 },
+            { label: 'pomme',       recherche: 'pomme',           picto: 2482 },
+            { label: 'banane',      recherche: 'banane',          picto: 2530 },
+            { label: 'citron',      recherche: 'citron',          picto: 3022 },
+            { label: 'carotte',     recherche: 'carotte',         picto: 2619 },
+            { label: 'tomate',      recherche: 'tomate',          picto: 2594 },
+            { label: 'pommes de terre', recherche: 'pomme de terre', picto: 2503 }
+          ]
+        },
+        {
+          id: 'emotions',
+          nom: 'Les émotions',
+          detail: '12 cartes — pour dire comment on se sent',
+          /* Dix visages ronds d'une même série ARASAAC : c'est l'expression
+             qui change d'une carte à l'autre, rien d'autre. */
+          reglages: cartes({
+            cols: 3, lignes: 4, titre: 'Les émotions',
+            sous: 'à découper, pour dire comment on se sent'
+          }),
+          contenu: [
+            { label: 'content',   recherche: 'content',    picto: 35547 },
+            { label: 'triste',    recherche: 'triste',     picto: 35545 },
+            { label: 'en colère', recherche: 'en colère',  picto: 35539 },
+            { label: 'peur',      recherche: 'peur',       picto: 35571 },
+            { label: 'fatigué',   recherche: 'fatigué',    picto: 35537 },
+            { label: 'surpris',   recherche: 'surpris',    picto: 35529 },
+            { label: 'ennuyé',    recherche: 'ennui',      picto: 35553 },
+            { label: 'inquiet',   recherche: 'inquiet',    picto: 30391 },
+            { label: 'calme',     recherche: 'calme',      picto: 31310 },
+            { label: 'timide',    recherche: 'timide',     picto: 37791 },
+            { label: 'dégoûté',   recherche: 'dégoût',     picto: 30964 },
+            { label: 'seul',      recherche: 'seul',       picto: 7253 }
+          ]
+        },
+        {
+          id: 'jouets',
+          nom: 'Les jouets',
+          detail: '12 cartes — pour choisir à quoi jouer',
+          reglages: cartes({
+            cols: 3, lignes: 4, titre: 'Les jouets',
+            sous: 'à découper, pour la case « jouets » du tableau du bain'
+          }),
+          contenu: [
+            { label: 'ballon',          recherche: 'ballon',          picto: 3241 },
+            { label: 'poupée',          recherche: 'poupée',          picto: 26238 },
+            { label: 'cubes',           recherche: 'cubes',           picto: 8308 },
+            { label: 'puzzle',          recherche: 'puzzle',          picto: 2540 },
+            { label: 'livre',           recherche: 'livre',           picto: 25191 },
+            { label: 'ours en peluche', recherche: 'ours en peluche', picto: 4945 },
+            { label: 'voiture',         recherche: 'voiture',         picto: 2339 },
+            { label: 'vélo',            recherche: 'vélo',            picto: 6935 },
+            { label: 'trottinette',     recherche: 'trottinette',     picto: 2508 },
+            { label: 'pâte à modeler',  recherche: 'pâte à modeler',  picto: 2529 },
+            { label: 'tambour',         recherche: 'tambour',         picto: 2578 },
+            { label: 'jeu de société',  recherche: 'jeu de société',  picto: 32580 }
+          ]
+        },
+        {
+          id: 'corps',
+          nom: 'Les parties du corps',
+          detail: '16 cartes — pour montrer où on a mal',
+          reglages: cartes({
+            cols: 4, lignes: 4, titre: 'Les parties du corps',
+            sous: 'à découper, pour montrer où on a mal'
+          }),
+          contenu: [
+            { label: 'la tête',      recherche: 'tête',     picto: 2673 },
+            { label: 'les cheveux',  recherche: 'cheveux',  picto: 2851 },
+            { label: 'les yeux',     recherche: 'yeux',     picto: 2876 },
+            { label: 'les oreilles', recherche: 'oreille',  picto: 2871 },
+            { label: 'le nez',       recherche: 'nez',      picto: 2887 },
+            { label: 'la bouche',    recherche: 'bouche',   picto: 2663 },
+            { label: 'les dents',    recherche: 'dents',    picto: 2737 },
+            { label: 'le cou',       recherche: 'cou',      picto: 2727 },
+            { label: 'le bras',      recherche: 'bras',     picto: 2669 },
+            { label: 'la main',      recherche: 'main',     picto: 2928 },
+            { label: 'le doigt',     recherche: 'doigt',    picto: 3298 },
+            { label: 'le ventre',    recherche: 'ventre',   picto: 2786 },
+            { label: 'le dos',       recherche: 'dos',      picto: 2748 },
+            { label: 'la jambe',     recherche: 'jambe',    picto: 6666 },
+            { label: 'le genou',     recherche: 'genou',    picto: 2810 },
+            { label: 'le pied',      recherche: 'pied',     picto: 25327 }
           ]
         }
       ]
@@ -608,7 +738,7 @@
             { label: 'couper',                cat: 'verbe',    recherche: 'couper',             picto: 5975 },
             { label: 'goûter',                cat: 'verbe',    recherche: 'goûter',             picto: 28205 },
             { label: 'fini',                  cat: 'divers',   recherche: 'fin',                picto: 5358 },
-            { label: 'les ingrédients',       cat: 'nom',      recherche: 'ingrédients',        picto: 24119 },
+            { label: 'les ingrédients (voir liste)', cat: 'nom', recherche: 'ingrédients',    picto: 24119 },
 
             { label: 'c’est prêt ?',          cat: 'question', recherche: 'préparer le repas',  picto: 38944 },
             { label: 'montrer',               cat: 'verbe',    recherche: 'montrer',            picto: 16823 },
