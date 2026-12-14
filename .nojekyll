@@ -1,0 +1,6 @@
+Ce fichier vide demande à GitHub Pages de publier le dossier tel quel, sans
+passer par Jekyll, son générateur de sites par défaut.
+
+Pictool est un site statique : il n'y a rien à générer, chaque fichier doit
+arriver en ligne à l'identique. Sans ce fichier, une mise en ligne a publié un
+js/fonts.js de zéro octet, et l'application ne démarrait plus du tout.

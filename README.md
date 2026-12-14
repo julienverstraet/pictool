@@ -488,6 +488,9 @@ main / (root)*. L'adresse `https://votre-compte.github.io/pictool/` est en
 ligne au bout d'une minute. Les mises à jour suivantes :
 `git add . && git commit -m "..." && git push`.
 
+Le dossier contient un fichier vide nommé `.nojekyll` : il demande à GitHub
+Pages de publier les fichiers tels quels. Ne le supprimez pas.
+
 **Avant chaque mise en ligne, incrémentez le numéro de version** dans
 `index.html` : il apparaît sur la feuille de style et sur chaque script, sous
 la forme `?v=2`, et doit porter partout le même numéro. Sans cela, un
