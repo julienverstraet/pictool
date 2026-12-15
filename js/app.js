@@ -120,6 +120,57 @@
     });
   }
 
+  /* Sur téléphone, la planche n'est pas à l'écran pendant qu'on enchaîne les
+     recherches : ce bandeau dit où ira le prochain pictogramme choisi et
+     montre ce que l'étape contient déjà. Il complète le message de
+     confirmation, qui lui s'efface au bout de quelques secondes. */
+  function syncEtapeCourante(doc) {
+    var zone = $('mini-planche');
+    if (!zone || !doc || !doc.steps) return;
+    var selected = Editor.getSelected();
+
+    /* Les cases sont réutilisées d'un appel à l'autre : on n'en recrée que
+       s'il en manque, sinon le défilement sauterait à chaque pictogramme posé. */
+    while (zone.children.length > doc.steps.length) zone.removeChild(zone.lastChild);
+    while (zone.children.length < doc.steps.length) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mini-case';
+      btn.innerHTML = '<span class="mini-num"></span><img alt="" hidden>';
+      zone.appendChild(btn);
+    }
+
+    doc.steps.forEach(function (step, i) {
+      var cse = zone.children[i];
+      var img = cse.querySelector('img');
+      var src = '';
+      if (step.photo) src = step.photo;
+      else if (step.pictoId) src = Arasaac.imageUrl(step.pictoId, 500, doc.nocolor);
+
+      cse.dataset.index = i;
+      cse.classList.toggle('is-selected', i === selected);
+      if (i === selected) cse.setAttribute('aria-current', 'true');
+      else cse.removeAttribute('aria-current');
+      cse.querySelector('.mini-num').textContent = String(i + 1);
+      cse.setAttribute('aria-label',
+        'Étape ' + (i + 1) + ', ' + (step.label || step.pictoKeyword || 'vide'));
+
+      if (src) {
+        if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+        img.hidden = false;
+      } else {
+        img.hidden = true;
+        img.removeAttribute('src');
+      }
+    });
+
+    /* L'étape visée reste à l'écran même quand la bande défile. */
+    var active = zone.children[selected];
+    if (active && active.scrollIntoView) {
+      active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
   /* Onglets de navigation (petit écran) : un panneau à la fois. */
   function bindViewTabs() {
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.viewtab'));
@@ -136,6 +187,13 @@
 
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () { setView(tab.dataset.view); });
+    });
+    $('etape-voir').addEventListener('click', function () { setView('stage'); });
+
+    /* Viser une autre étape depuis l'onglet des pictogrammes, sans aller-retour. */
+    $('mini-planche').addEventListener('click', function (ev) {
+      var cse = ev.target.closest('.mini-case');
+      if (cse) Editor.select(parseInt(cse.dataset.index, 10));
     });
     setView(document.body.dataset.view || 'stage');
   }
@@ -992,7 +1050,7 @@
     Editor.init({
       requestPhoto: requestPhoto,
       toast: toast,
-      onSelect: function () { syncTouchbar(Store.get()); syncTlaCategory(); },
+      onSelect: function () { syncTouchbar(Store.get()); syncTlaCategory(); syncEtapeCourante(Store.get()); },
       dropPhoto: dropPhoto
     });
     Store.onError(function (msg) { toast(msg, 'error'); });
@@ -1000,6 +1058,7 @@
       Editor.render(doc);
       syncControls(doc);
       syncTouchbar(doc);
+      syncEtapeCourante(doc);
     });
 
     bindTheme();

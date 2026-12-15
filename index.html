@@ -16,7 +16,7 @@
      Il porte le même numéro sur la feuille de style et sur tous les scripts,
      en bas de page : à incrémenter partout d'un coup à chaque mise en ligne,
      comme dans Com'On. -->
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body data-view="stage">
 
@@ -103,6 +103,16 @@
         <input id="opt-nocolor" type="checkbox">
         <span>Version noir &amp; blanc</span>
       </label>
+    </div>
+
+    <!-- Sur téléphone, la planche vit sur un autre onglet : on enchaîne les
+         recherches sans voir ce qu'on construit. Cette mini-planche montre les
+         étapes en vignettes, cerne celle que le prochain pictogramme remplira,
+         et permet d'en viser une autre sans changer d'onglet. Elle ne s'affiche
+         pas sur grand écran, où la planche est déjà sous les yeux. -->
+    <div class="etape-courante">
+      <div id="mini-planche" class="mini-planche" role="group" aria-label="Étapes du support"></div>
+      <button id="etape-voir" class="btn btn-ghost" type="button" aria-label="Voir la planche">Voir</button>
     </div>
 
     <div id="search-status" class="search-status" role="status" aria-live="polite"></div>
@@ -586,17 +596,17 @@
 <!-- Même numéro de version que la feuille de style, en haut de page : il est
      à incrémenter partout d'un coup à chaque mise en ligne. -->
 <script src="lib/jspdf.umd.min.js"></script>
-<script src="js/layout.js?v=5"></script>
-<script src="js/fonts.js?v=5"></script>
-<script src="js/exemples.js?v=5"></script>
-<script src="js/type-cards.js?v=5"></script>
-<script src="js/type-tla.js?v=5"></script>
-<script src="js/type-week.js?v=5"></script>
-<script src="js/type-month.js?v=5"></script>
-<script src="js/arasaac.js?v=5"></script>
-<script src="js/store.js?v=5"></script>
-<script src="js/editor.js?v=5"></script>
-<script src="js/pdfexport.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/layout.js?v=6"></script>
+<script src="js/fonts.js?v=6"></script>
+<script src="js/exemples.js?v=6"></script>
+<script src="js/type-cards.js?v=6"></script>
+<script src="js/type-tla.js?v=6"></script>
+<script src="js/type-week.js?v=6"></script>
+<script src="js/type-month.js?v=6"></script>
+<script src="js/arasaac.js?v=6"></script>
+<script src="js/store.js?v=6"></script>
+<script src="js/editor.js?v=6"></script>
+<script src="js/pdfexport.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

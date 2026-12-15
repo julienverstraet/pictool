@@ -407,6 +407,80 @@ body {
 .panel-search { border-right: 1px solid var(--border); }
 .panel-options { border-left: 1px solid var(--border); }
 
+/* Mini-planche, au-dessus des résultats de recherche. Sur grand écran la
+   planche est à côté : elle n'apprendrait rien et reste cachée. Sur téléphone,
+   où la planche est sur un autre onglet, elle montre l'avancement et évite d'y
+   retourner rien que pour viser une autre étape. */
+.etape-courante { display: none; }
+
+@media (max-width: 900px) {
+  .etape-courante {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--champ-fond);
+  }
+
+  /* Les vignettes défilent latéralement plutôt que de rétrécir : à vingt
+     étapes, des cases de 8 px ne montreraient plus rien. */
+  .mini-planche {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px;
+    scrollbar-width: thin;
+  }
+
+  .mini-case {
+    flex: 0 0 auto;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--muted);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .mini-case img { max-width: 100%; max-height: 100%; }
+  .mini-case.is-selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .mini-case:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  /* Le numéro reste lisible par-dessus le pictogramme, qui est clair. */
+  .mini-num {
+    position: absolute;
+    top: 0;
+    left: 0;
+    min-width: 14px;
+    padding: 0 3px;
+    border-bottom-right-radius: 6px;
+    background: var(--barre);
+    color: var(--ink-soft);
+    font-size: 10px;
+    line-height: 14px;
+    text-align: center;
+  }
+  .mini-case.is-selected .mini-num { background: var(--accent); color: var(--sur-accent); }
+
+  .etape-courante .btn { flex: 0 0 auto; }
+}
+
 .panel-title {
   margin: 0;
   font-size: 12px;
