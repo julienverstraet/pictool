@@ -202,6 +202,8 @@
 
   function drawHeader(pdf, doc, W, M, headH, pt) {
     if (!headH) return;
+    /* L'encadré d'abord : le titre et la photo se posent par-dessus. */
+    var encre = PdfExport.drawTitleBox(pdf, doc, M, M, W - 2 * M, headH);
     var centre = W / 2;
     var photoW = 0;
 
@@ -216,7 +218,8 @@
     var x = centre - totalW / 2;
 
     if (doc.title) {
-      pdf.setTextColor(0, 0, 0);
+      if (encre) pdf.setTextColor(encre[0], encre[1], encre[2]);
+      else pdf.setTextColor(0, 0, 0);
       pdf.text(doc.title, x, M + headH / 2, { align: 'left', baseline: 'middle' });
     }
     if (doc.photo) {

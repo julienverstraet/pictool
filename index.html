@@ -16,7 +16,7 @@
      Il porte le même numéro sur la feuille de style et sur tous les scripts,
      en bas de page : à incrémenter partout d'un coup à chaque mise en ligne,
      comme dans Com'On. -->
-<link rel="stylesheet" href="css/app.css?v=4">
+<link rel="stylesheet" href="css/app.css?v=5">
 </head>
 <body data-view="stage">
 
@@ -297,12 +297,10 @@
 
       <div class="opt">
         <span class="opt-label">Bandeau sous le pictogramme</span>
-        <div class="segmented segmented-wrap" role="radiogroup" aria-label="Bandeau sous le pictogramme">
-          <button class="seg" type="button" data-opt="band" data-value="none" role="radio">Aucun</button>
-          <button class="seg" type="button" data-opt="band" data-value="red" role="radio">Rouge — activité</button>
-          <button class="seg" type="button" data-opt="band" data-value="grey" role="radio">Gris — quotidien</button>
-          <button class="seg" type="button" data-opt="band" data-value="green" role="radio">Vert — prénom</button>
-        </div>
+        <!-- Les pastilles sont fabriquées depuis Layout.PALETTE au démarrage :
+             une couleur ajoutée à la palette apparaît ici sans toucher au HTML. -->
+        <div class="pastilles" data-couleur="band" data-aucune="Aucun"
+             role="radiogroup" aria-label="Couleur du bandeau"></div>
       </div>
 
       <details class="more">
@@ -523,6 +521,16 @@
       </div>
     </div>
 
+    <div class="opt">
+      <span class="opt-label">Couleur du titre</span>
+      <div class="pastilles" data-couleur="titleColor" data-aucune="Aucune"
+           role="radiogroup" aria-label="Couleur du titre"></div>
+      <span class="opt-hint">
+        Le titre s'affiche dans un encadré de cette couleur, sur les cinq types
+        de support. À vous de décider ce que chaque couleur veut dire.
+      </span>
+    </div>
+
     <div class="opt opt-checks">
       <label class="check">
         <input id="opt-uppercase" type="checkbox">
@@ -578,17 +586,17 @@
 <!-- Même numéro de version que la feuille de style, en haut de page : il est
      à incrémenter partout d'un coup à chaque mise en ligne. -->
 <script src="lib/jspdf.umd.min.js"></script>
-<script src="js/layout.js?v=4"></script>
-<script src="js/fonts.js?v=4"></script>
-<script src="js/exemples.js?v=4"></script>
-<script src="js/type-cards.js?v=4"></script>
-<script src="js/type-tla.js?v=4"></script>
-<script src="js/type-week.js?v=4"></script>
-<script src="js/type-month.js?v=4"></script>
-<script src="js/arasaac.js?v=4"></script>
-<script src="js/store.js?v=4"></script>
-<script src="js/editor.js?v=4"></script>
-<script src="js/pdfexport.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/layout.js?v=5"></script>
+<script src="js/fonts.js?v=5"></script>
+<script src="js/exemples.js?v=5"></script>
+<script src="js/type-cards.js?v=5"></script>
+<script src="js/type-tla.js?v=5"></script>
+<script src="js/type-week.js?v=5"></script>
+<script src="js/type-month.js?v=5"></script>
+<script src="js/arasaac.js?v=5"></script>
+<script src="js/store.js?v=5"></script>
+<script src="js/editor.js?v=5"></script>
+<script src="js/pdfexport.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>

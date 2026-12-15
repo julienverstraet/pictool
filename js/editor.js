@@ -202,6 +202,12 @@
     sheet.style.setProperty('--subtitle-pt', pt.subtitle);
     sheet.dataset.uppercase = String(!!doc.uppercase);
     sheet.dataset.borders = String(!!doc.borders);
+    /* Couleur de l'encadré du titre, commune aux cinq supports : la teinte et
+       son encre passent par deux variables, le reste est dans la feuille. */
+    var teinte = Layout.couleur(doc.titleColor);
+    sheet.dataset.titrecouleur = teinte ? 'true' : 'false';
+    sheet.style.setProperty('--titre-fond', teinte ? teinte.fill : 'transparent');
+    sheet.style.setProperty('--titre-encre', teinte ? teinte.ink : 'inherit');
     sheet.classList.toggle('is-untitled', !doc.title && !doc.subtitle && !doc.photo);
 
     titleEl.textContent = doc.title || '';

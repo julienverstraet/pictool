@@ -175,9 +175,21 @@
     return cell._cardParts;
   }
 
+  /* Le bandeau n'a plus de couleurs écrites dans la feuille de style : la
+     teinte choisie et son encre passent par des variables, si bien qu'ajouter
+     une couleur à la palette ne demande plus de toucher au CSS. */
+  function peindreBandeau(el, doc) {
+    var band = Layout.couleur(doc.band);
+    el.style.setProperty('--band-fill', band ? band.fill : 'transparent');
+    el.style.setProperty('--band-ink', band ? band.ink : '#000000');
+    el.style.setProperty('--band-ph', band && band.ink === '#ffffff'
+      ? 'rgba(255, 255, 255, .72)' : 'rgba(0, 0, 0, .45)');
+  }
+
   function decorate(cell, doc, step) {
     var parts = ensureParts(cell);
     cell.dataset.band = doc.band;
+    peindreBandeau(cell, doc);
     cell.dataset.day = String(!!doc.showDay);
     cell.dataset.time = String(!!doc.showTime);
 
@@ -235,6 +247,7 @@
     var p = echo._parts;
 
     echo.dataset.band = doc.band;
+    peindreBandeau(echo, doc);
     echo.dataset.day = String(!!doc.showDay);
     echo.dataset.time = String(!!doc.showTime);
 
@@ -314,7 +327,7 @@
     }
     if (onProgress) onProgress(sources, sources);
 
-    drawHeader(pdf, W, M, pt, titleLines, subLines);
+    drawHeader(pdf, doc, W, M, pt, titleLines, subLines, headH);
 
     /* Le bloc de cartes est centré dans la place restante. */
     var x0 = SIDE + (cardsW - g.gridW) / 2;
@@ -331,10 +344,13 @@
     return { pdf: pdf, cellW: g.cardW, cellH: g.cardH, loadErrors: loadErrors };
   }
 
-  function drawHeader(pdf, W, M, pt, titleLines, subLines) {
+  function drawHeader(pdf, doc, W, M, pt, titleLines, subLines, headH) {
     var mm = 0.352778;
     var y = M;
-    pdf.setTextColor(0, 0, 0);
+    /* L'encadré déborde un peu du texte, sinon la couleur colle aux lettres. */
+    var encre = PdfExport.drawTitleBox(pdf, doc, M, M - 2, W - 2 * M, headH + 4);
+    if (encre) pdf.setTextColor(encre[0], encre[1], encre[2]);
+    else pdf.setTextColor(0, 0, 0);
 
     if (titleLines.length) {
       pdf.setFont(Layout.pdfFontName(), 'bold');
@@ -362,7 +378,7 @@
     pdf.setFillColor(255, 255, 255);
     pdf.roundedRect(x, y, g.cardW, g.cardH, RADIUS, RADIUS, 'F');
 
-    var band = Layout.CARD_BANDS[doc.band];
+    var band = Layout.couleur(doc.band);
     if (g.bandH && band) {
       var fill = Layout.hexToRgb(band.fill);
       var by = y + g.cardH - g.bandH;

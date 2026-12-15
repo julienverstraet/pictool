@@ -100,6 +100,7 @@ Charger un exemple par-dessus un support en cours demande confirmation.
 | Colonnes | « Automatique » équilibre les lignes ; forcez une valeur pour obtenir une vraie bande séquentielle sur une seule ligne. |
 | Position du texte | *Dessous* pour une bande horizontale, *Texte à gauche* pour une séquence verticale affichée au mur (l'image est alors à droite, dans son propre cadre). |
 | Taille du texte | S à XL, selon le niveau de lecture du jeune. |
+| Couleur du titre | Une teinte de la palette derrière le titre, sur les cinq types de support. Sert à repérer un support d'un coup d'œil sur un mur ; à vous d'en décider le sens. |
 | Texte en majuscules | Pour les jeunes qui déchiffrent mieux les capitales. |
 | Cadre autour des étapes / du titre | Les cadres noirs épais renforcent le contraste ; à décocher pour un rendu plus épuré. |
 | Terminer par « C'est fini ! » | Encadré vert de fin de tâche, à décocher si la séquence s'enchaîne sur autre chose. |
@@ -153,14 +154,20 @@ clics. Les suivants servent à des usages plus précis.
 
 ### Le bandeau sous le pictogramme
 
-Le bandeau reprend le code des cartes déjà utilisées à l'IME :
+Le bandeau prend l'une des dix couleurs de la palette, ou aucune. **C'est vous
+qui décidez de ce que chaque couleur veut dire** : l'application ne propose que
+les teintes. Sans bandeau, le pictogramme occupe toute la carte.
 
-| Bandeau | Usage |
+À titre d'exemple, le code en usage à l'IME où Pictool a été écrit :
+
+| Couleur | Usage sur place |
 |---|---|
-| Aucun | Planche de pictogrammes simple, le picto occupe toute la carte. |
 | Rouge | Activité (atelier, piscine, sortie). |
 | Gris | Vie quotidienne (repas, toilette, transport). |
 | Vert | Prénom du jeune, pour une planche de 4 photos identiques. |
+
+Rien n'oblige à le reprendre : sept autres couleurs attendent le code qui vous
+convient.
 
 Le libellé s'écrit dans le bandeau, en capitales. Avec un bandeau, le
 pictogramme perd un peu de place : la carte reste carrée, et le bandeau est

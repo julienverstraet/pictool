@@ -122,17 +122,45 @@
     return (DAYS[index] || DAYS[0]).nom.slice(0, 2);
   }
 
-  /* ───────── Cartes à découper ─────────
-     Bandeau bas, repris des cartes de planning journalier de l'IME :
-     rouge = activité, gris = vie quotidienne, vert = prénom du jeune
-     (planches de pictogrammes « jeunes »). */
+  /* ───────── Palette partagée ─────────
+     Dix couleurs franches, les mêmes partout : bandeau des cartes, encadré du
+     titre, et tout ce qui viendra ensuite. Chacune porte l'encre à écrire
+     par-dessus, pour que le texte reste lisible sans avoir à y penser.
 
-  var CARD_BANDS = {
-    none:  null,
-    red:   { fill: '#c92a2a', ink: '#ffffff' },
-    grey:  { fill: '#dcdcdc', ink: '#000000' },
-    green: { fill: '#1f7a3d', ink: '#ffffff' }
-  };
+     Le sens des couleurs appartient à celui qui fabrique le support. À l'IME,
+     le rouge dit « activité », le gris « vie quotidienne » et le vert
+     « prénom » : ces trois teintes sont celles des cartes déjà en service et
+     n'ont pas bougé. Ailleurs, ce sera autre chose — l'application ne propose
+     que les couleurs, jamais leur signification. */
+
+  var PALETTE = [
+    { id: 'rouge',     nom: 'Rouge',     fill: '#c92a2a', ink: '#ffffff' },
+    { id: 'orange',    nom: 'Orange',    fill: '#e2711d', ink: '#ffffff' },
+    { id: 'jaune',     nom: 'Jaune',     fill: '#f5c518', ink: '#000000' },
+    { id: 'vert',      nom: 'Vert',      fill: '#1f7a3d', ink: '#ffffff' },
+    { id: 'turquoise', nom: 'Turquoise', fill: '#0f8b8d', ink: '#ffffff' },
+    { id: 'bleu',      nom: 'Bleu',      fill: '#2a6fd4', ink: '#ffffff' },
+    { id: 'violet',    nom: 'Violet',    fill: '#7b4fc0', ink: '#ffffff' },
+    { id: 'rose',      nom: 'Rose',      fill: '#c2528a', ink: '#ffffff' },
+    { id: 'marron',    nom: 'Marron',    fill: '#8a5a2b', ink: '#ffffff' },
+    { id: 'gris',      nom: 'Gris',      fill: '#dcdcdc', ink: '#000000' }
+  ];
+
+  function couleur(id) {
+    for (var i = 0; i < PALETTE.length; i++) {
+      if (PALETTE[i].id === id) return PALETTE[i];
+    }
+    return null;
+  }
+
+  /* Les supports enregistrés avant la palette nommaient le bandeau en anglais.
+     Ils continuent de s'ouvrir, et sur exactement la même couleur. */
+  var COULEURS_ANCIENNES = { red: 'rouge', grey: 'gris', green: 'vert' };
+
+  function couleurNormalisee(id) {
+    if (COULEURS_ANCIENNES[id]) id = COULEURS_ANCIENNES[id];
+    return couleur(id) ? id : '';
+  }
 
   function daysInMonth(year, month) {
     return new Date(year, month, 0).getDate();      // month : 1 à 12
@@ -513,7 +541,9 @@
     tlaLayout: tlaLayout,
     tlaVocabulary: tlaVocabulary,
     tlaSearchTerm: tlaSearchTerm,
-    CARD_BANDS: CARD_BANDS,
+    PALETTE: PALETTE,
+    couleur: couleur,
+    couleurNormalisee: couleurNormalisee,
     daysInMonth: daysInMonth,
     firstWeekday: firstWeekday,
     weeksInMonth: weeksInMonth,

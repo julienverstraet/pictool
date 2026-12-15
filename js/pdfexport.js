@@ -160,6 +160,19 @@
     return pdf.splitTextToSize(Layout.LICENCE, bodyW).length * lineHeight(LICENCE_PT) + 3;
   }
 
+  /* Encadré du titre, commun aux cinq supports : rempli de la couleur choisie
+     s'il y en a une. Rend l'encre à écrire par-dessus, pour qu'aucun type
+     n'ait à connaître la palette ; rend null quand aucune couleur n'est
+     demandée, et dans ce cas rien n'est dessiné. */
+  function drawTitleBox(pdf, doc, x, y, w, h) {
+    var c = Layout.couleur(doc.titleColor);
+    if (!c || !(w > 0) || !(h > 0)) return null;
+    var fond = Layout.hexToRgb(c.fill);
+    pdf.setFillColor(fond[0], fond[1], fond[2]);
+    pdf.roundedRect(x, y, w, h, 3, 3, 'F');
+    return Layout.hexToRgb(c.ink);
+  }
+
   function drawFooter(pdf, W, H, M) {
     var bodyW = W - 2 * M;
     pdf.setFont(Layout.pdfFontName(), 'normal');
@@ -211,9 +224,12 @@
     var M = Layout.MARGIN_MM;
     var bodyW = W - 2 * M;
 
-    /* ── en-tête, éventuellement encadré ── */
-    var padV = doc.titleBox ? 2.5 : 0;
-    var padH = doc.titleBox ? 4 : 0;
+    /* ── en-tête, éventuellement encadré ──
+       Une couleur de titre vaut encadré : le texte a besoin de respirer
+       dans son bandeau, que le cadre noir soit demandé ou non. */
+    var encadre = doc.titleBox || !!Layout.couleur(doc.titleColor);
+    var padV = encadre ? 2.5 : 0;
+    var padH = encadre ? 4 : 0;
     var headTextW = bodyW - 2 * padH;
 
     var titleLines = [];
@@ -276,13 +292,15 @@
 
     /* ── en-tête ── */
     if (headH) {
+      var encre = drawTitleBox(pdf, doc, M, M, bodyW, headH);
       if (doc.titleBox) {
         pdf.setDrawColor(COLOR.border[0], COLOR.border[1], COLOR.border[2]);
         pdf.setLineWidth(BORDER_W);
         pdf.roundedRect(M, M, bodyW, headH, 3, 3, 'S');
       }
       var y = M + padV;
-      pdf.setTextColor(COLOR.ink[0], COLOR.ink[1], COLOR.ink[2]);
+      if (encre) pdf.setTextColor(encre[0], encre[1], encre[2]);
+      else pdf.setTextColor(COLOR.ink[0], COLOR.ink[1], COLOR.ink[2]);
       if (titleLines.length) {
         pdf.setFont(Layout.pdfFontName(), 'bold');
         pdf.setFontSize(pt.title);
@@ -393,6 +411,7 @@
     newDocument: newDocument,
     build: build,
     footerHeight: footerHeight,
-    drawFooter: drawFooter
+    drawFooter: drawFooter,
+    drawTitleBox: drawTitleBox
   };
 })(window);

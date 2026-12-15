@@ -186,6 +186,9 @@
   }
 
   function drawHeader(pdf, doc, W, M, headH, pt) {
+    /* L'encadré d'abord : la photo et le titre se posent par-dessus. */
+    var encre = PdfExport.drawTitleBox(pdf, doc, M, M, W - 2 * M, headH);
+
     if (doc.photo) {
       var pw = PHOTO_H * 0.8;
       try {
@@ -199,7 +202,9 @@
     var titre = doc.title || Layout.monthTitle(doc.year, doc.month);
     pdf.setFont(Layout.pdfFontName(), 'bold');
     pdf.setFontSize(pt.title);
-    pdf.setTextColor(167, 58, 100);          // framboise Cognacq-Jay
+    /* Framboise par défaut ; l'encre de la couleur choisie l'emporte. */
+    if (encre) pdf.setTextColor(encre[0], encre[1], encre[2]);
+    else pdf.setTextColor(167, 58, 100);     // framboise Cognacq-Jay
     pdf.text(titre, W / 2, M + headH / 2, { align: 'center', baseline: 'middle' });
 
     if (doc.subtitle) {

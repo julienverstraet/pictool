@@ -50,6 +50,7 @@
       kind: 'sequence',
       title: '',
       subtitle: '',
+      titleColor: '',
       orientation: 'horizontal',
       format: 'A4',
       paper: 'landscape',
@@ -79,6 +80,7 @@
       kind: 'week',
       title: '',
       subtitle: '',
+      titleColor: '',
       format: 'A4',
       paper: 'landscape',
       textSize: 'm',
@@ -105,6 +107,7 @@
       kind: 'month',
       title: '',
       subtitle: '',
+      titleColor: '',
       format: 'A4',
       paper: 'portrait',
       textSize: 's',
@@ -132,6 +135,7 @@
       kind: 'cards',
       title: '',
       subtitle: '',
+      titleColor: '',
       format: 'A4',
       paper: 'portrait',
       textSize: 'l',
@@ -164,6 +168,7 @@
       kind: 'tla',
       title: '',
       subtitle: '',
+      titleColor: '',
       format: 'A4',
       paper: 'landscape',
       textSize: 's',
@@ -263,6 +268,9 @@
     if (base.paper !== 'portrait') base.paper = 'landscape';
     if (['s', 'm', 'l', 'xl'].indexOf(base.textSize) < 0) base.textSize = 'm';
     if (!Layout.FONTS[base.font]) base.font = 'arial';
+    /* Couleur de l'encadré du titre : une teinte de la palette, ou rien.
+       Commune aux cinq types de support. */
+    base.titleColor = Layout.couleurNormalisee(base.titleColor);
 
     if (base.kind === 'tla') {
       base.tlaCols = clampInt(base.tlaCols, 2, 8, 6);
@@ -281,7 +289,9 @@
       base.cardCols = clampInt(base.cardCols, 1, 4, 2);
       base.cardRows = clampInt(base.cardRows, 1, 4, 2);
       base.dayIndex = clampInt(base.dayIndex, 0, 6, 0);
-      if (['none', 'red', 'grey', 'green'].indexOf(base.band) < 0) base.band = 'none';
+      /* Le bandeau prend une couleur de la palette, ou rien. Les anciens noms
+         anglais sont convertis au passage. */
+      base.band = Layout.couleurNormalisee(base.band) || 'none';
       base.repeat = !!base.repeat;
       fitCardSteps(base);
       return base;

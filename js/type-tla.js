@@ -240,9 +240,12 @@
     if (onProgress) onProgress(n, n);
 
     if (titleLines.length) {
+      /* L'encadré déborde un peu du texte, sinon la couleur colle aux lettres. */
+      var encre = PdfExport.drawTitleBox(pdf, doc, M, M - 2, bodyW, headH + 4);
       pdf.setFont(Layout.pdfFontName(), 'bold');
       pdf.setFontSize(pt.title);
-      pdf.setTextColor(0, 0, 0);
+      if (encre) pdf.setTextColor(encre[0], encre[1], encre[2]);
+      else pdf.setTextColor(0, 0, 0);
       for (var t = 0; t < titleLines.length; t++) {
         pdf.text(titleLines[t], W / 2, M + pt.title * mm * 1.2 * (t + 0.5),
           { align: 'center', baseline: 'middle' });

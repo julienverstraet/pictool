@@ -142,7 +142,61 @@
 
   /* ─────────────── réglages ─────────────── */
 
+  /* ─────────────── pastilles de couleur ───────────────
+     Une rangée par réglage de couleur, fabriquée à partir de Layout.PALETTE.
+     Le champ du document à écrire est donné par `data-couleur`, et
+     `data-aucune` ajoute en tête un choix « sans couleur ». */
+
+  function construirePastilles() {
+    document.querySelectorAll('.pastilles[data-couleur]').forEach(function (rangee) {
+      var champ = rangee.dataset.couleur;
+      var vide = champ === 'band' ? 'none' : '';
+      rangee.innerHTML = '';
+
+      if (rangee.dataset.aucune) {
+        var sans = document.createElement('button');
+        sans.type = 'button';
+        sans.className = 'pastille pastille-aucune';
+        sans.dataset.valeur = vide;
+        sans.setAttribute('role', 'radio');
+        sans.title = rangee.dataset.aucune;
+        sans.setAttribute('aria-label', rangee.dataset.aucune);
+        rangee.appendChild(sans);
+      }
+
+      Layout.PALETTE.forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pastille';
+        b.dataset.valeur = c.id;
+        b.style.setProperty('--teinte', c.fill);
+        b.setAttribute('role', 'radio');
+        b.title = c.nom;
+        b.setAttribute('aria-label', c.nom);
+        rangee.appendChild(b);
+      });
+
+      rangee.addEventListener('click', function (ev) {
+        var b = ev.target.closest('.pastille');
+        if (!b) return;
+        var patch = {};
+        patch[champ] = b.dataset.valeur;
+        Store.patch(patch);
+      });
+    });
+  }
+
+  function syncPastilles(doc) {
+    document.querySelectorAll('.pastilles[data-couleur]').forEach(function (rangee) {
+      var valeur = String(doc[rangee.dataset.couleur] || (rangee.dataset.couleur === 'band' ? 'none' : ''));
+      rangee.querySelectorAll('.pastille').forEach(function (b) {
+        b.setAttribute('aria-checked', b.dataset.valeur === valeur ? 'true' : 'false');
+      });
+    });
+  }
+
   function bindOptions() {
+    construirePastilles();
     document.querySelectorAll('.seg[data-opt]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var opt = btn.dataset.opt;
@@ -317,6 +371,7 @@
       var active = String(doc[btn.dataset.week]) === btn.dataset.value;
       btn.setAttribute('aria-checked', active ? 'true' : 'false');
     });
+    syncPastilles(doc);
     document.querySelectorAll('.seg[data-grid]').forEach(function (btn) {
       var active = btn.dataset.grid === doc.cardCols + 'x' + doc.cardRows;
       btn.setAttribute('aria-checked', active ? 'true' : 'false');
