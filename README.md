@@ -594,11 +594,13 @@ modifier et le redistribuer, sans rien demander ni rien devoir. En contrepartie
 l'outil est fourni **sans garantie** — c'est ce que dit le texte en majuscules
 de la licence, et c'est ce qui protège l'auteur.
 
-Deux obligations seulement pour qui réutilise le code :
+Trois obligations seulement pour qui réutilise le code :
 
 - conserver le fichier `LICENSE` et la mention de copyright ;
 - conserver la mention de copyright de **jsPDF** (`lib/jspdf.umd.min.js`), la
-  bibliothèque PDF embarquée, elle aussi sous licence MIT.
+  bibliothèque PDF embarquée, elle aussi sous licence MIT ;
+- conserver la mention de copyright de la police **Luciole**
+  (`lib/luciole.js`), sous CC BY 4.0 — voir la section plus haut.
 
 À savoir : la licence MIT autorise aussi un usage commercial. Pour le code ce
 n'est pas gênant, mais les **pictogrammes** restent en CC BY-NC-SA : un produit

@@ -19,23 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Cette licence porte sur le code de Pictool.
-
-Les pictogrammes affichés par l'application proviennent d'ARASAAC
-(https://arasaac.org) et restent soumis à leur propre licence, Creative
-Commons BY-NC-SA : usage non commercial, attribution obligatoire, partage
-dans les mêmes conditions. L'application ne contient aucun pictogramme ; elle
-les télécharge au moment de la recherche.
-
-Deux éléments tiers sont embarqués dans ce dépôt et portent leur propre
-copyright :
-
-- la bibliothèque jsPDF (lib/jspdf.umd.min.js), également sous licence MIT ;
-- la police Luciole (lib/luciole.js), par Laurent Bourcellier et Jonathan
-  Perez, sous Creative Commons Attribution 4.0 International (CC BY 4.0).
-
-Leurs mentions de copyright sont conservées en tête de chacun de ces deux
-fichiers et doivent l'être en cas de redistribution.
