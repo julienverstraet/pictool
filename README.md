@@ -1,7 +1,7 @@
 # Pictool — supports visuels
 
-Application web locale pour fabriquer des supports visuels destinés aux jeunes
-de l'IME : recherche de pictogrammes ARASAAC par mot, grille modifiable, ajout
+Application web locale pour fabriquer des supports visuels de communication
+(CAA) : recherche de pictogrammes ARASAAC par mot, grille modifiable, ajout
 de photos et de texte, export PDF en A4 ou A3.
 
 Cinq types de support sont disponibles, au choix en haut du panneau de droite :
@@ -99,9 +99,9 @@ Charger un exemple par-dessus un support en cours demande confirmation.
 |---|---|
 | Colonnes | « Automatique » équilibre les lignes ; forcez une valeur pour obtenir une vraie bande séquentielle sur une seule ligne. |
 | Position du texte | *Dessous* pour une bande horizontale, *Texte à gauche* pour une séquence verticale affichée au mur (l'image est alors à droite, dans son propre cadre). |
-| Taille du texte | S à XL, selon le niveau de lecture du jeune. |
+| Taille du texte | S à XL, selon le niveau de lecture. |
 | Couleur du titre | Une teinte de la palette derrière le titre, sur les cinq types de support. Sert à repérer un support d'un coup d'œil sur un mur ; à vous d'en décider le sens. |
-| Texte en majuscules | Pour les jeunes qui déchiffrent mieux les capitales. |
+| Texte en majuscules | Quand les capitales se déchiffrent mieux que les minuscules. |
 | Cadre autour des étapes / du titre | Les cadres noirs épais renforcent le contraste ; à décocher pour un rendu plus épuré. |
 | Terminer par « C'est fini ! » | Encadré vert de fin de tâche, à décocher si la séquence s'enchaîne sur autre chose. |
 | Version noir & blanc | Pictogrammes en contour, pour économiser l'encre ou faire colorier. |
@@ -116,8 +116,9 @@ Le contraste prime sur la couleur : cadres et flèches sont en noir épais, les
 numéros en pastilles noires. Les couleurs Cognacq-Jay habillent l'application,
 pas le support imprimé — ce qui compte sur la planche, c'est la lisibilité.
 
-Le niveau de détail dépend du jeune : une même tâche peut mériter 4 étapes pour
-l'un et 8 pour l'autre. Dupliquez un support avec « Enregistrer » puis ajustez.
+Le niveau de détail dépend de qui s'en sert : une même tâche peut mériter
+4 étapes ici et 8 ailleurs. Dupliquez un support avec « Enregistrer » puis
+ajustez.
 
 ---
 
@@ -164,7 +165,7 @@ les teintes. Sans bandeau, le pictogramme occupe toute la carte.
 |---|---|
 | Rouge | Activité (atelier, piscine, sortie). |
 | Gris | Vie quotidienne (repas, toilette, transport). |
-| Vert | Prénom du jeune, pour une planche de 4 photos identiques. |
+| Vert | Un prénom, pour une planche de 4 photos identiques. |
 
 Rien n'oblige à le reprendre : sept autres couleurs attendent le code qui vous
 convient.
@@ -200,7 +201,7 @@ de 12) pour atteindre exactement 9,5 cm en 2 × 2 sur A4.
 
 ## Fabriquer un TLA (tableau de langage assisté)
 
-Un TLA est un tableau de mots du quotidien : le jeune compose une phrase en
+Un TLA est un tableau de mots du quotidien : on y compose une phrase en
 pointant les cases, de gauche à droite. C'est le support le plus cadré de
 l'application — l'agencement et les couleurs sont proposés d'office, pour
 qu'une personne non formée à la CAA obtienne un tableau juste.
@@ -209,17 +210,15 @@ qu'une personne non formée à la CAA obtienne un tableau juste.
 2. Cliquez **« Proposer un tableau de base »**. En une trentaine de secondes,
    toutes les cases sont remplies avec le vocabulaire du quotidien et leurs
    pictogrammes. **Commencez toujours par là**, puis ajustez.
-3. Réglez le nombre de **colonnes** et de **lignes** selon le niveau du jeune :
-   3 × 2 pour débuter, 6 × 4 pour un usage courant, 8 × 6 pour un vocabulaire
-   large.
+3. Réglez le nombre de **colonnes** et de **lignes** : 3 × 2 pour débuter,
+   6 × 4 pour un usage courant, 8 × 6 pour un vocabulaire large.
 4. Pour changer un mot : touchez la case, cherchez le mot à gauche, cliquez le
    pictogramme.
 
 ### Le code couleur
 
 Les couleurs suivent la **clé de Fitzgerald**, la convention que suivent
-TD Snap et ARASAAC. Un jeune habitué à TD Snap retrouve donc les mêmes
-repères :
+TD Snap et ARASAAC. Les repères appris dans TD Snap valent donc ici aussi :
 
 | Couleur | Catégorie | Exemples |
 |---|---|---|
@@ -263,8 +262,8 @@ renvoyait « pendant ». Trois garde-fous sont en place :
 
 Sur 68 mots du vocabulaire de base, 64 obtiennent une correspondance exacte.
 
-S'il manque vraiment un pictogramme, ou si celui d'ARASAAC ne convient pas à
-un jeune, deux solutions : chercher un synonyme (« content » plutôt que
+S'il manque vraiment un pictogramme, ou si celui d'ARASAAC ne convient pas,
+deux solutions : chercher un synonyme (« content » plutôt que
 « heureux »), ou utiliser le **bouton photo** de la case pour mettre votre
 propre image. C'est souvent le meilleur choix pour les mots abstraits et pour
 ce qui est propre à l'établissement.
@@ -296,14 +295,14 @@ réellement chez ARASAAC : mettez alors votre propre photo sur la case.
 
 ### Deux réglages à connaître
 
-- **Bande de phrase en haut** : l'espace où le jeune pose ou pointe les mots
-  qu'il assemble. À garder dans presque tous les cas.
+- **Bande de phrase en haut** : l'espace où se posent, ou se pointent, les mots
+  que l'on assemble. À garder dans presque tous les cas.
 - **Rappel des couleurs en bas** : la légende, utile à l'adulte qui
   accompagne. À décocher pour gagner de la place sur un petit tableau.
 
 ### Ce qui ne bouge pas
 
-Dans un TLA, **la position d'un mot ne doit jamais changer** : le jeune la
+Dans un TLA, **la position d'un mot ne doit jamais changer** : elle se
 mémorise, comme on mémorise les touches d'un clavier. Les boutons de
 déplacement sont donc volontairement désactivés pour ce support.
 
@@ -314,8 +313,8 @@ conservé.
 ## Fabriquer un planning de la semaine
 
 1. Choisissez **Planning** en haut du panneau de droite.
-2. Mettez le prénom du jeune en titre, et ajoutez sa **photo** avec
-   « Photo du jeune… » : elle s'affiche à côté du titre.
+2. Mettez un prénom en titre, et ajoutez une **photo** avec
+   « Ajouter une photo… » : elle s'affiche à côté du titre.
 3. Réglez les **jours affichés** (lundi–vendredi, +samedi, ou 7 jours) et le
    nombre d'**activités le matin** et **l'après-midi**.
 4. La **ligne « repas »** sépare matin et après-midi ; décochez-la si elle ne
@@ -335,7 +334,7 @@ remplace le contenu : enregistrez avant de basculer si besoin.
 1. Choisissez **Calendrier** en haut du panneau de droite.
 2. Réglez le **mois** et l'**année** : le titre (« Novembre 2026 ») se met à
    jour tout seul, et la grille s'adapte au nombre de jours.
-3. Ajoutez la **photo du jeune** si besoin : elle se place en haut à gauche.
+3. Ajoutez une **photo** si besoin : elle se place en haut à gauche.
 4. Cliquez une case, puis un pictogramme. L'étiquette se pré-remplit.
 
 Les cases avant le 1er et après le dernier jour restent grisées. Les noms de
@@ -356,8 +355,8 @@ format PDF, et n'a donc pas besoin d'y être embarquée.
 **Luciole** — une police **conçue pour les personnes déficientes visuelles**,
 née de deux ans de collaboration entre le Centre Technique Régional pour la
 Déficience Visuelle et le studio typographies.fr. Lettres plus ouvertes,
-formes mieux différenciées, empattements supprimés là où ils gênent. Pour un
-jeune qui déchiffre, le gain est réel.
+formes mieux différenciées, empattements supprimés là où ils gênent. Pour qui
+déchiffre encore, le gain est réel.
 
 Elle alourdit le PDF d'environ **25 Ko** : la bibliothèque n'y place que les
 caractères réellement utilisés. Et son fichier n'est téléchargé par
