@@ -16,9 +16,159 @@
      Il porte le même numéro sur la feuille de style et sur tous les scripts,
      en bas de page : à incrémenter partout d'un coup à chaque mise en ligne,
      comme dans Com'On. -->
-<link rel="stylesheet" href="css/app.css?v=6">
+<link rel="stylesheet" href="css/app.css?v=7">
 </head>
 <body data-view="stage">
+
+<!-- ===== Les icônes des boutons, une fois pour toutes =====
+     Chaque bouton porte une image autant qu'un mot : un libellé seul se lit,
+     une image se reconnaît — y compris par quelqu'un qui ne lit pas. Les
+     symboles sont définis ici et repris par <use> partout où il en faut un.
+     Rien n'est téléchargé : c'est du SVG en ligne, comme le favicon.
+
+     Les choix dont l'étiquette est déjà un symbole — un nombre de colonnes,
+     A4, S/M/L/XL — n'en reçoivent pas : il n'y a rien à y reconnaître de
+     plus, et une image inventée ne ferait qu'encombrer. -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-nouveau" viewBox="0 0 24 24">
+    <path d="M13.4 3.2H6.2v17.6h11.6V7.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+    <path d="M13.4 3.2v4.4h4.4M12 11.4v5.6M9.2 14.2h5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-ouvrir" viewBox="0 0 24 24">
+    <path d="M3 19V5.6h6.2l1.8 2.4h10V19z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-enregistrer" viewBox="0 0 24 24">
+    <path d="M4.2 4.4h12.3L19.8 7.7v11.9H4.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+    <path d="M8 4.4v5h8v-5M7.4 19.6v-6.2h9.2v6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24">
+    <path d="M13.4 3.2H6.2v17.6h11.6V7.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+    <path d="M13.4 3.2v4.4h4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+    <path d="M12 11v6M9.4 14.4L12 17l2.6-2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-chercher" viewBox="0 0 24 24">
+    <circle cx="10.6" cy="10.6" r="5.8" fill="none" stroke="currentColor" stroke-width="2.1"/>
+    <path d="M14.9 14.9L20 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-planche" viewBox="0 0 24 24">
+    <rect x="3.2" y="4.4" width="17.6" height="15.2" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/>
+    <path d="M3.2 12h17.6M12 4.4v15.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+  </symbol>
+  <symbol id="i-reglage" viewBox="0 0 24 24">
+    <path d="M3.4 7.5h8.2M16.8 7.5h3.8M3.4 16.5h3.8M12.4 16.5h8.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="14.2" cy="7.5" r="2.6" fill="currentColor"/>
+    <circle cx="9.8" cy="16.5" r="2.6" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-voir" viewBox="0 0 24 24">
+    <path d="M2.4 12S6 5.8 12 5.8 21.6 12 21.6 12 18 18.2 12 18.2 2.4 12 2.4 12z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+    <circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24">
+    <path d="M3.4 7.8h3.9l1.5-2.4h6.4l1.5 2.4h3.9v10.8H3.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+    <circle cx="12" cy="13" r="3.3" fill="none" stroke="currentColor" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="i-photo-non" viewBox="0 0 24 24">
+    <path d="M3.4 7.8h3.9l1.5-2.4h6.4l1.5 2.4h3.9v10.8H3.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+    <path d="M4.6 4.6l14.8 14.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-vider" viewBox="0 0 24 24">
+    <rect x="3.6" y="4.8" width="16.8" height="14.4" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/>
+    <path d="M9 9.4l6 5.2M15 9.4l-6 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-supprimer" viewBox="0 0 24 24">
+    <path d="M4.5 6.8h15M9.6 6.8V4.6h4.8v2.2M6.8 6.8l1 12.6h8.4l1-12.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24">
+    <path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-annuler" viewBox="0 0 24 24">
+    <path d="M4.6 10.5h9.4a4.7 4.7 0 0 1 0 9.4H8.4M8.6 6l-4.4 4.5 4.4 4.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-proposer" viewBox="0 0 24 24">
+    <path d="M5 19l9.4-9.4M12.6 7.2l4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <path d="M17.4 3.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM7.4 4.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor"/>
+  </symbol>
+
+  <!-- Les cinq types de support : chacun montre sa propre mise en page. -->
+  <symbol id="i-sequence" viewBox="0 0 24 24">
+    <rect x="1.8" y="8" width="5.6" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <rect x="9.2" y="8" width="5.6" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <rect x="16.6" y="8" width="5.6" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="i-cartes" viewBox="0 0 24 24">
+    <rect x="2.6" y="2.6" width="8.4" height="8.4" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <rect x="13" y="2.6" width="8.4" height="8.4" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <rect x="2.6" y="13" width="8.4" height="8.4" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <rect x="13" y="13" width="8.4" height="8.4" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="i-tla" viewBox="0 0 24 24">
+    <rect x="2.4" y="3.4" width="19.2" height="17.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M2.4 9.1h19.2M2.4 14.9h19.2M8.8 3.4v17.2M15.2 3.4v17.2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="i-planning" viewBox="0 0 24 24">
+    <rect x="2.4" y="3.4" width="19.2" height="17.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M2.4 8.2h19.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M7.2 8.2v12.4M12 8.2v12.4M16.8 8.2v12.4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="i-calendrier" viewBox="0 0 24 24">
+    <rect x="2.6" y="4.6" width="18.8" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M2.6 9.4h18.8M7.4 2.8v3.6M16.6 2.8v3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="8" cy="13" r="1.2" fill="currentColor"/>
+    <circle cx="12" cy="13" r="1.2" fill="currentColor"/>
+    <circle cx="16" cy="13" r="1.2" fill="currentColor"/>
+    <circle cx="8" cy="17" r="1.2" fill="currentColor"/>
+    <circle cx="12" cy="17" r="1.2" fill="currentColor"/>
+  </symbol>
+
+  <!-- Sens de lecture et place du texte : l'image dit ce que le mot décrit. -->
+  <symbol id="i-horizontale" viewBox="0 0 24 24">
+    <rect x="2" y="9" width="5.4" height="6" rx="1.1" fill="currentColor"/>
+    <rect x="9.3" y="9" width="5.4" height="6" rx="1.1" fill="currentColor"/>
+    <rect x="16.6" y="9" width="5.4" height="6" rx="1.1" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-verticale" viewBox="0 0 24 24">
+    <rect x="9" y="2" width="6" height="5.4" rx="1.1" fill="currentColor"/>
+    <rect x="9" y="9.3" width="6" height="5.4" rx="1.1" fill="currentColor"/>
+    <rect x="9" y="16.6" width="6" height="5.4" rx="1.1" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-texte-dessous" viewBox="0 0 24 24">
+    <rect x="4.6" y="3.6" width="14.8" height="11.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M6.4 18.8h11.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-texte-dessus" viewBox="0 0 24 24">
+    <path d="M6.4 5.2h11.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="4.6" y="9" width="14.8" height="11.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="i-texte-gauche" viewBox="0 0 24 24">
+    <path d="M4.2 12h5.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="11.4" y="5.4" width="9.2" height="13.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="i-texte-droite" viewBox="0 0 24 24">
+    <rect x="3.4" y="5.4" width="9.2" height="13.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M14.6 12h5.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-texte-aucun" viewBox="0 0 24 24">
+    <rect x="4.6" y="4.6" width="14.8" height="14.8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="i-meme" viewBox="0 0 24 24">
+    <circle cx="8" cy="8" r="3.4" fill="currentColor"/>
+    <circle cx="16" cy="8" r="3.4" fill="currentColor"/>
+    <circle cx="8" cy="16" r="3.4" fill="currentColor"/>
+    <circle cx="16" cy="16" r="3.4" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-differentes" viewBox="0 0 24 24">
+    <circle cx="8" cy="8" r="3.4" fill="currentColor"/>
+    <rect x="12.6" y="4.6" width="6.8" height="6.8" rx="1.4" fill="currentColor"/>
+    <path d="M8 12.6l3.6 6.8H4.4z" fill="currentColor"/>
+    <path d="M16 12.6l3.4 3.4-3.4 3.4-3.4-3.4z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-portrait" viewBox="0 0 24 24">
+    <rect x="6.2" y="2.8" width="11.6" height="18.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+  </symbol>
+  <symbol id="i-paysage" viewBox="0 0 24 24">
+    <rect x="2.8" y="6.2" width="18.4" height="11.6" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+  </symbol>
+</svg>
 
 <header class="topbar">
   <!-- Le logo ramène à l'accueil, comme sur un site. -->
@@ -67,18 +217,18 @@
     </button>
 
   <div class="topbar-actions">
-    <button id="btn-new" class="btn btn-ghost" type="button">Nouveau</button>
-    <button id="btn-open" class="btn btn-ghost" type="button">Ouvrir…</button>
-    <button id="btn-save" class="btn btn-ghost" type="button">Enregistrer</button>
-    <button id="btn-pdf" class="btn btn-primary" type="button">Exporter en PDF</button>
+    <button id="btn-new" class="btn btn-ghost" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-nouveau"></use></svg>Nouveau</button>
+    <button id="btn-open" class="btn btn-ghost" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-ouvrir"></use></svg>Ouvrir…</button>
+    <button id="btn-save" class="btn btn-ghost" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-enregistrer"></use></svg>Enregistrer</button>
+    <button id="btn-pdf" class="btn btn-primary" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pdf"></use></svg>Exporter en PDF</button>
   </div>
 </header>
 
 <!-- Navigation par onglets : visible uniquement sur petit écran (téléphone). -->
 <nav class="viewtabs" aria-label="Affichage">
-  <button class="viewtab" type="button" data-view="search">Pictogrammes</button>
-  <button class="viewtab" type="button" data-view="stage">Planche</button>
-  <button class="viewtab" type="button" data-view="options">Réglages</button>
+  <button class="viewtab" type="button" data-view="search"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chercher"></use></svg>Pictogrammes</button>
+  <button class="viewtab" type="button" data-view="stage"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-planche"></use></svg>Planche</button>
+  <button class="viewtab" type="button" data-view="options"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reglage"></use></svg>Réglages</button>
 </nav>
 
 <main class="layout">
@@ -90,7 +240,7 @@
     <form id="search-form" class="search-form" role="search">
       <input id="search-input" class="search-input" type="search" autocomplete="off"
              placeholder="Chercher un mot…" aria-label="Chercher un pictogramme par mot">
-      <button class="btn btn-search" type="submit" aria-label="Rechercher">Chercher</button>
+      <button class="btn btn-search" type="submit" aria-label="Rechercher"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chercher"></use></svg>Chercher</button>
     </form>
 
     <p class="search-hint">
@@ -112,7 +262,7 @@
          pas sur grand écran, où la planche est déjà sous les yeux. -->
     <div class="etape-courante">
       <div id="mini-planche" class="mini-planche" role="group" aria-label="Étapes du support"></div>
-      <button id="etape-voir" class="btn btn-ghost" type="button" aria-label="Voir la planche">Voir</button>
+      <button id="etape-voir" class="btn btn-ghost" type="button" aria-label="Voir la planche"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-voir"></use></svg>Voir</button>
     </div>
 
     <div id="search-status" class="search-status" role="status" aria-live="polite"></div>
@@ -145,9 +295,9 @@
       <div class="touchbar-actions">
         <button id="tb-prev" class="tb" type="button" aria-label="Reculer la carte">◀</button>
         <button id="tb-next" class="tb" type="button" aria-label="Avancer la carte">▶</button>
-        <button id="tb-photo" class="tb" type="button">Photo</button>
-        <button id="tb-clear" class="tb" type="button">Vider</button>
-        <button id="tb-remove" class="tb tb-danger" type="button">Supprimer</button>
+        <button id="tb-photo" class="tb" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-photo"></use></svg>Photo</button>
+        <button id="tb-clear" class="tb" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-vider"></use></svg>Vider</button>
+        <button id="tb-remove" class="tb tb-danger" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-supprimer"></use></svg>Supprimer</button>
       </div>
     </div>
 
@@ -156,7 +306,7 @@
       <div id="accueil" class="accueil" hidden>
         <div class="accueil-dedans">
           <button id="accueil-retour" class="btn accueil-retour" type="button" hidden>
-            &larr;&nbsp;Revenir à mon support
+            <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retour"></use></svg>Revenir à mon support
           </button>
           <h2 class="accueil-titre">Que voulez-vous fabriquer&nbsp;?</h2>
           <p class="accueil-intro">
@@ -197,11 +347,11 @@
   <aside class="panel panel-options" aria-label="Réglages du support">
     <h2 class="panel-title">Type de support</h2>
     <div class="segmented segmented-wrap" role="radiogroup" aria-label="Type de support">
-      <button class="seg" type="button" data-opt="kind" data-value="sequence" role="radio">Séquentiel</button>
-      <button class="seg" type="button" data-opt="kind" data-value="cards" role="radio">Cartes</button>
-      <button class="seg" type="button" data-opt="kind" data-value="tla" role="radio">TLA</button>
-      <button class="seg" type="button" data-opt="kind" data-value="week" role="radio">Planning</button>
-      <button class="seg" type="button" data-opt="kind" data-value="month" role="radio">Calendrier</button>
+      <button class="seg seg-ico" type="button" data-opt="kind" data-value="sequence" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-sequence"></use></svg><span>Séquentiel</span></button>
+      <button class="seg seg-ico" type="button" data-opt="kind" data-value="cards" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-cartes"></use></svg><span>Cartes</span></button>
+      <button class="seg seg-ico" type="button" data-opt="kind" data-value="tla" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-tla"></use></svg><span>TLA</span></button>
+      <button class="seg seg-ico" type="button" data-opt="kind" data-value="week" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-planning"></use></svg><span>Planning</span></button>
+      <button class="seg seg-ico" type="button" data-opt="kind" data-value="month" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-calendrier"></use></svg><span>Calendrier</span></button>
     </div>
 
     <hr class="sep">
@@ -210,7 +360,7 @@
     <div data-kind-panel="sequence" class="kind-panel">
     <h2 class="panel-title">Séquentiel</h2>
     <div class="opt">
-      <button class="btn btn-exemple" type="button" data-exemple="sequence">Voir un exemple</button>
+      <button class="btn btn-exemple" type="button" data-exemple="sequence"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-voir"></use></svg>Voir un exemple</button>
     </div>
 
 
@@ -227,8 +377,8 @@
     <div class="opt">
       <span class="opt-label">Orientation de la séquence</span>
       <div class="segmented" role="radiogroup" aria-label="Orientation de la séquence">
-        <button class="seg" type="button" data-opt="orientation" data-value="horizontal" role="radio">Horizontale</button>
-        <button class="seg" type="button" data-opt="orientation" data-value="vertical" role="radio">Verticale</button>
+        <button class="seg seg-ico" type="button" data-opt="orientation" data-value="horizontal" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-horizontale"></use></svg><span>Horizontale</span></button>
+        <button class="seg seg-ico" type="button" data-opt="orientation" data-value="vertical" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-verticale"></use></svg><span>Verticale</span></button>
       </div>
     </div>
 
@@ -250,11 +400,11 @@
     <div class="opt">
       <span class="opt-label">Position du texte</span>
       <div class="segmented segmented-wrap" role="radiogroup" aria-label="Position du texte">
-        <button class="seg" type="button" data-opt="labelPosition" data-value="below" role="radio">Dessous</button>
-        <button class="seg" type="button" data-opt="labelPosition" data-value="above" role="radio">Dessus</button>
-        <button class="seg" type="button" data-opt="labelPosition" data-value="left" role="radio">Texte à gauche</button>
-        <button class="seg" type="button" data-opt="labelPosition" data-value="right" role="radio">Texte à droite</button>
-        <button class="seg" type="button" data-opt="labelPosition" data-value="none" role="radio">Aucun</button>
+        <button class="seg seg-ico" type="button" data-opt="labelPosition" data-value="below" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-texte-dessous"></use></svg><span>Dessous</span></button>
+        <button class="seg seg-ico" type="button" data-opt="labelPosition" data-value="above" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-texte-dessus"></use></svg><span>Dessus</span></button>
+        <button class="seg seg-ico" type="button" data-opt="labelPosition" data-value="left" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-texte-gauche"></use></svg><span>Texte à gauche</span></button>
+        <button class="seg seg-ico" type="button" data-opt="labelPosition" data-value="right" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-texte-droite"></use></svg><span>Texte à droite</span></button>
+        <button class="seg seg-ico" type="button" data-opt="labelPosition" data-value="none" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-texte-aucun"></use></svg><span>Aucun</span></button>
       </div>
     </div>
 
@@ -282,7 +432,7 @@
     <div data-kind-panel="cards" class="kind-panel">
       <h2 class="panel-title">Cartes à découper</h2>
     <div class="opt">
-      <button class="btn btn-exemple" type="button" data-exemple="cards">Voir un exemple</button>
+      <button class="btn btn-exemple" type="button" data-exemple="cards"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-voir"></use></svg>Voir un exemple</button>
     </div>
 
 
@@ -300,8 +450,8 @@
       <div class="opt">
         <span class="opt-label">Contenu</span>
         <div class="segmented" role="radiogroup" aria-label="Contenu des cartes">
-          <button class="seg" type="button" data-opt="repeat" data-value="true" role="radio">Le même picto</button>
-          <button class="seg" type="button" data-opt="repeat" data-value="false" role="radio">Toutes différentes</button>
+          <button class="seg seg-ico" type="button" data-opt="repeat" data-value="true" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-meme"></use></svg><span>Le même picto</span></button>
+          <button class="seg seg-ico" type="button" data-opt="repeat" data-value="false" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-differentes"></use></svg><span>Toutes différentes</span></button>
         </div>
       </div>
 
@@ -355,7 +505,7 @@
 
       <div class="opt">
         <button id="btn-tla-suggest" class="btn btn-primary btn-block" type="button">
-          Proposer un tableau de base
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-proposer"></use></svg>Proposer un tableau de base
         </button>
         <span class="opt-hint">
           Remplit toutes les cases avec le vocabulaire du quotidien et va chercher
@@ -410,7 +560,7 @@
     <div data-kind-panel="week" class="kind-panel">
       <h2 class="panel-title">Planning de la semaine</h2>
     <div class="opt">
-      <button class="btn btn-exemple" type="button" data-exemple="week">Voir un exemple</button>
+      <button class="btn btn-exemple" type="button" data-exemple="week"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-voir"></use></svg>Voir un exemple</button>
     </div>
 
 
@@ -451,8 +601,8 @@
       </div>
 
       <div class="opt">
-        <button id="btn-week-photo" class="btn" type="button">Photo du jeune…</button>
-        <button id="btn-week-photo-clear" class="btn btn-ghost" type="button">Retirer la photo</button>
+        <button id="btn-week-photo" class="btn" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-photo"></use></svg>Photo du jeune…</button>
+        <button id="btn-week-photo-clear" class="btn btn-ghost" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-photo-non"></use></svg>Retirer la photo</button>
       </div>
     </div><!-- /planning -->
 
@@ -460,7 +610,7 @@
     <div data-kind-panel="month" class="kind-panel">
       <h2 class="panel-title">Calendrier du mois</h2>
     <div class="opt">
-      <button class="btn btn-exemple" type="button" data-exemple="month">Voir un exemple</button>
+      <button class="btn btn-exemple" type="button" data-exemple="month"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-voir"></use></svg>Voir un exemple</button>
     </div>
 
 
@@ -480,8 +630,8 @@
       </div>
 
       <div class="opt">
-        <button id="btn-month-photo" class="btn" type="button">Photo du jeune…</button>
-        <button id="btn-month-photo-clear" class="btn btn-ghost" type="button">Retirer la photo</button>
+        <button id="btn-month-photo" class="btn" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-photo"></use></svg>Photo du jeune…</button>
+        <button id="btn-month-photo-clear" class="btn btn-ghost" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-photo-non"></use></svg>Retirer la photo</button>
       </div>
 
       <p class="panel-note">
@@ -503,8 +653,8 @@
     <div class="opt">
       <span class="opt-label">Sens du papier</span>
       <div class="segmented" role="radiogroup" aria-label="Sens du papier">
-        <button class="seg" type="button" data-opt="paper" data-value="portrait" role="radio">Portrait</button>
-        <button class="seg" type="button" data-opt="paper" data-value="landscape" role="radio">Paysage</button>
+        <button class="seg seg-ico" type="button" data-opt="paper" data-value="portrait" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-portrait"></use></svg><span>Portrait</span></button>
+        <button class="seg seg-ico" type="button" data-opt="paper" data-value="landscape" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-paysage"></use></svg><span>Paysage</span></button>
       </div>
     </div>
 
@@ -587,7 +737,7 @@
   <p class="choix-intro">Chacun s'ouvre rempli. Vous pourrez tout modifier ensuite.</p>
   <div id="choix-liste" class="choix-liste"></div>
   <form method="dialog" class="choix-pied">
-    <button class="btn" value="">Annuler</button>
+    <button class="btn" value=""><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-annuler"></use></svg>Annuler</button>
   </form>
 </dialog>
 
@@ -596,17 +746,17 @@
 <!-- Même numéro de version que la feuille de style, en haut de page : il est
      à incrémenter partout d'un coup à chaque mise en ligne. -->
 <script src="lib/jspdf.umd.min.js"></script>
-<script src="js/layout.js?v=6"></script>
-<script src="js/fonts.js?v=6"></script>
-<script src="js/exemples.js?v=6"></script>
-<script src="js/type-cards.js?v=6"></script>
-<script src="js/type-tla.js?v=6"></script>
-<script src="js/type-week.js?v=6"></script>
-<script src="js/type-month.js?v=6"></script>
-<script src="js/arasaac.js?v=6"></script>
-<script src="js/store.js?v=6"></script>
-<script src="js/editor.js?v=6"></script>
-<script src="js/pdfexport.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/layout.js?v=7"></script>
+<script src="js/fonts.js?v=7"></script>
+<script src="js/exemples.js?v=7"></script>
+<script src="js/type-cards.js?v=7"></script>
+<script src="js/type-tla.js?v=7"></script>
+<script src="js/type-week.js?v=7"></script>
+<script src="js/type-month.js?v=7"></script>
+<script src="js/arasaac.js?v=7"></script>
+<script src="js/store.js?v=7"></script>
+<script src="js/editor.js?v=7"></script>
+<script src="js/pdfexport.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

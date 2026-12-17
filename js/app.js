@@ -651,13 +651,15 @@
       var voir = document.createElement('button');
       voir.type = 'button';
       voir.className = 'btn btn-primary';
-      voir.textContent = libelleExemple(t.id);
+      voir.appendChild(icone('voir'));
+      voir.appendChild(document.createTextNode(libelleExemple(t.id)));
       voir.dataset.exemple = t.id;
 
       var vide = document.createElement('button');
       vide.type = 'button';
       vide.className = 'btn';
-      vide.textContent = 'Commencer';
+      vide.appendChild(icone('nouveau'));
+      vide.appendChild(document.createTextNode('Commencer'));
       vide.dataset.vierge = t.id;
 
       actions.appendChild(voir);
@@ -689,6 +691,21 @@
   function libelleExemple(kind) {
     return Exemples.propositions(kind).length > 1
       ? 'Voir un exemple…' : 'Voir un exemple';
+  }
+
+  /* Une image dans chaque bouton, y compris ceux fabriqués ici : on reprend
+     par <use> les symboles définis en tête de la page, donc rien n'est
+     dessiné deux fois et rien n'est téléchargé. */
+  function icone(nom) {
+    var SVG = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('class', 'ico');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var u = document.createElementNS(SVG, 'use');
+    u.setAttribute('href', '#i-' + nom);
+    svg.appendChild(u);
+    return svg;
   }
 
   function chargerExemple(kind, bouton) {

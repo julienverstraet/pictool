@@ -1901,3 +1901,45 @@ body {
 
   .picto-tile { cursor: pointer; }
 }
+
+/* ───────── Les icônes des boutons ─────────
+   Chaque bouton porte une image autant qu'un mot : un libellé seul se lit,
+   une image se reconnaît — y compris par quelqu'un qui ne lit pas. Les
+   symboles sont définis en tête de index.html et repris ici par <use>.
+
+   Les choix dont l'étiquette est déjà un symbole — 3, 4, 5 colonnes, A4,
+   S/M/L/XL — n'en reçoivent pas : il n'y aurait rien de plus à reconnaître.
+
+   Le porteur des symboles ne doit pas occuper de place ni disparaître : un
+   display:none casserait les <use> qui s'y réfèrent. */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.btn, .tb, .viewtab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.btn-block { display: flex; width: 100%; }
+
+.ico {
+  flex: none;
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+.tb .ico, .viewtab .ico { width: 19px; height: 19px; }
+
+/* Les segments de choix mettent l'image au-dessus du mot : la colonne est
+   étroite, et la mise en page que l'image montre se lit mieux en grand. */
+.seg-ico {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding-top: 6px;
+  padding-bottom: 5px;
+  line-height: 1.15;
+}
+.seg-ico .ico { width: 22px; height: 22px; }
