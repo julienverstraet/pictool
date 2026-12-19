@@ -144,6 +144,7 @@ input,
 select,
 textarea,
 label,
+a,
 .cell {
   touch-action: manipulation;
 }
@@ -161,7 +162,15 @@ body {
   background: var(--bg);
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
+
+  /* Le double-tape était désamorcé sur les commandes, pas ENTRE elles :
+     une tape qui rate la cible de trois pixels tombe sur le fond de la
+     barre, et elle compte quand même pour un double-tape. La valeur est
+     donc aussi ici, où elle couvre tout ce que les sélecteurs
+     ci-dessus laissent passer. */
+  touch-action: manipulation;
 }
+
 
 /* ───────────────────────── Barre supérieure ───────────────────────── */
 
@@ -1943,3 +1952,30 @@ body {
   line-height: 1.15;
 }
 .seg-ico .ico { width: 22px; height: 22px; }
+
+/* ───────────────── Le zoom des champs, au doigt ─────────────────
+   L'autre zoom intempestif d'iOS, cousin du double-tape : un champ de
+   saisie écrit en moins de seize pixels fait zoomer la page dès qu'on y
+   pose le doigt — et elle ne redézoome jamais seule. Le corps de texte
+   de Pictool est à quatorze, ce qui convient à une fenêtre d'ordinateur
+   et condamne tous ses champs sur un téléphone.
+
+   La règle ne vaut donc qu'au doigt : « pointer: coarse » désigne les
+   écrans tactiles, et la mise en page de bureau n'y perd rien. En fin de
+   feuille à dessein : plusieurs champs posent leur taille eux-mêmes
+   (.stepper-input) ou la reprennent du corps par « font: inherit »
+   (.search-input), et à spécificité égale c'est la dernière règle qui
+   l'emporte. Placée plus haut, celle-ci ne servait à rien. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea,
+  .search-input,
+  .stepper-input,
+  .doc-title,
+  .doc-subtitle,
+  .tb-text,
+  .tb-time {
+    font-size: 16px;
+  }
+}

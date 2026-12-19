@@ -440,8 +440,16 @@ chaque écran et venaient recouvrir les champs dès que le clavier s'ouvrait.
 comme un double-tap et zoome la page. Sur des commandes qu'on actionne en
 rafale — ajouter des étapes, régler une grille, enchaîner les cases — l'écran
 partait au zoom à la moindre hésitation. Ce geste est désormais neutralisé sur
-les boutons, les champs et les cartes. **Le zoom à deux doigts reste
-disponible** : seul le double-tap est supprimé.
+les boutons, les champs et les cartes — **et sur le fond de la page**, ce qui
+restait à faire : une tape qui rate la cible de trois pixels tombe entre deux
+boutons, et elle comptait quand même pour un double-tape. **Le zoom à deux
+doigts reste disponible** : seul le double-tap est supprimé.
+
+**Et les champs des panneaux sont à seize pixels au doigt.** Même cause que
+l'étiquette d'une case : sous seize pixels, iOS zoome d'office sur le champ
+touché. Le corps de texte de Pictool est à quatorze, ce qui convient à une
+fenêtre d'ordinateur et condamnait tous ses champs sur un téléphone. La règle
+ne vaut que sur écran tactile ; la mise en page de bureau n'y perd rien.
 
 **Le texte s'écrit dans la barre, pas dans la case.** À l'échelle du papier,
 l'étiquette d'une case fait 6 px sur un téléphone. La toucher déclenchait le
