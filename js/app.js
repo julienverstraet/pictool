@@ -55,7 +55,8 @@
 
       var img = document.createElement('img');
       img.src = Arasaac.thumbUrl(picto.id, doc.nocolor);
-      img.alt = picto.keyword || '';
+      img.alt = '';
+      tile.setAttribute('aria-label', 'Ajouter ' + (picto.keyword || picto.id));
       img.loading = 'lazy';
       img.draggable = false;
 
@@ -253,13 +254,60 @@
     });
   }
 
+  function remplie(s) { return s.label || s.pictoId || s.photo || s.time; }
+
+  // On demande avant de supprimer du contenu, jamais pour une case vide.
+  function proteger(perte, suite) {
+    if (!perte) { suite(); return; }
+    var dlg = $('proteger');
+    if (dlg.open) return;
+    dlg.returnValue = '';
+    dlg.addEventListener('close', function () {
+      if (dlg.returnValue === 'continuer') suite();
+      else {
+        syncControls(Store.get());
+        el.stepsCount.value = Store.get().steps.length;
+        if (Store.get().kind === 'month') el.year.value = Store.get().year;
+      }
+    }, { once: true });
+    dlg.showModal();
+  }
+
+  function changerType(type, apres) {
+    var doc = Store.get();
+    proteger(type !== doc.kind && !supportVierge(doc), function () {
+      Store.setKind(type);
+      if (apres) apres();
+    });
+  }
+
+  function reduire(n, suite) {
+    proteger(Store.get().steps.slice(n).some(remplie), suite);
+  }
+
+  function changerNombre(valeur) {
+    var n = Math.max(1, parseInt(valeur, 10) || 1);
+    reduire(n, function () { Store.setCount(n); el.stepsCount.value = Store.get().steps.length; });
+  }
+
+  function changerMois(an, mois) {
+    var d = Store.get();
+    an = Math.max(2000, Math.min(2100, parseInt(an,10) || d.year));
+    reduire(Layout.daysInMonth(an, mois), function () { Store.setMonth(an, mois); });
+  }
+
   function bindOptions() {
+    $('copie-support').addEventListener('click', function () {
+      $('btn-save').click();
+      $('copie-info').hidden = false;
+    });
+    $('proteger').addEventListener('close', function () { $('copie-info').hidden = true; });
     construirePastilles();
     document.querySelectorAll('.seg[data-opt]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var opt = btn.dataset.opt;
         var value = btn.dataset.value;
-        if (opt === 'kind') Store.setKind(value);
+        if (opt === 'kind') changerType(value);
         else if (opt === 'orientation') Store.setOrientation(value);
         else if (opt === 'repeat') Store.patch({ repeat: value === 'true' });
         else if (opt === 'font') choisirPolice(value);
@@ -275,10 +323,8 @@
     document.querySelectorAll('.seg[data-grid]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var parts = btn.dataset.grid.split('x');
-        Store.setCards({
-          cardCols: parseInt(parts[0], 10),
-          cardRows: parseInt(parts[1], 10)
-        });
+        var cols = Number(parts[0]), rows = Number(parts[1]);
+        reduire(cols * rows, function () { Store.setCards({ cardCols: cols, cardRows: rows }); });
       });
     });
 
@@ -287,7 +333,8 @@
       btn.addEventListener('click', function () {
         var patch = {};
         patch[btn.dataset.tla] = parseInt(btn.dataset.value, 10);
-        Store.setTla(patch);
+        var grid = Object.assign({}, Store.get(), patch);
+        reduire(grid.tlaRows * grid.tlaCols, function () { Store.setTla(patch); });
       });
     });
 
@@ -347,7 +394,13 @@
       btn.addEventListener('click', function () {
         var patch = {};
         patch[btn.dataset.week] = parseInt(btn.dataset.value, 10);
-        Store.setWeek(patch);
+        var doc = Store.get(), grid = Object.assign({}, doc, patch);
+        var slots = doc.rowsMorning + doc.rowsAfternoon;
+        var perte = doc.steps.some(function (s, i) {
+          return remplie(s) && (Math.floor(i / slots) >= grid.dayCount ||
+            i % slots >= grid.rowsMorning + grid.rowsAfternoon);
+        });
+        proteger(perte, function () { Store.setWeek(patch); });
       });
     });
 
@@ -370,16 +423,16 @@
       el.month.appendChild(opt);
     });
     el.month.addEventListener('change', function () {
-      Store.setMonth(Store.get().year, parseInt(el.month.value, 10));
+      changerMois(Store.get().year, parseInt(el.month.value, 10));
     });
     el.year.addEventListener('change', function () {
-      Store.setMonth(parseInt(el.year.value, 10), Store.get().month);
+      changerMois(parseInt(el.year.value, 10), Store.get().month);
     });
     $('year-minus').addEventListener('click', function () {
-      Store.setMonth(Store.get().year - 1, Store.get().month);
+      changerMois(Store.get().year - 1, Store.get().month);
     });
     $('year-plus').addEventListener('click', function () {
-      Store.setMonth(Store.get().year + 1, Store.get().month);
+      changerMois(Store.get().year + 1, Store.get().month);
     });
 
     Object.keys(CHECKS).forEach(function (id) {
@@ -392,13 +445,13 @@
     });
 
     el.stepsCount.addEventListener('change', function () {
-      Store.setCount(el.stepsCount.value);
+      changerNombre(el.stepsCount.value);
     });
     $('steps-minus').addEventListener('click', function () {
-      Store.setCount(Store.get().steps.length - 1);
+      changerNombre(Store.get().steps.length - 1);
     });
     $('steps-plus').addEventListener('click', function () {
-      Store.setCount(Store.get().steps.length + 1);
+      changerNombre(Store.get().steps.length + 1);
     });
 
     el.cols.addEventListener('change', function () {
@@ -529,7 +582,15 @@
 
   /* `termes` : un mot à chercher par case, aligné sur les index du support.
      Une case sans mot est simplement sautée. */
+  var chargement = 0;
   async function remplirPictogrammes(termes, nocolor, onProgress) {
+    var cible = Store.get();
+    var generation = ++chargement;
+    var cases = cible.steps.slice();
+    function intacte(i) {
+      return generation === chargement && Store.get() === cible && cible.steps[i] === cases[i]
+        && cases[i] && !cases[i].photo && !cases[i].pictoId;
+    }
     var manques = [];
     var aVerifier = [];
 
@@ -538,6 +599,7 @@
          l'exemple désigne un pictogramme précis. ARASAAC donne le même
          mot-clé à toute une série — les sept gestes du lavage des mains, par
          exemple — et une recherche ne saurait pas lequel prendre. */
+      if (generation !== chargement || cible !== Store.get()) return { annule: true };
       var entree = termes[i];
       var objet = entree && typeof entree === 'object';
       var mot = objet ? (entree.mot || '') : (entree || '');
@@ -553,7 +615,7 @@
              n'est pas une coupure de réseau, d'où le filet local. */
           try {
             await Arasaac.loadImage(Arasaac.imageUrl(impose, 500, nocolor), false);
-            Store.patchStep(i, { pictoId: impose, pictoKeyword: mot });
+            if (intacte(i)) Store.patchStep(i, { pictoId: impose, pictoKeyword: mot });
           } catch (echec) { manques.push(mot); }
           continue;
         }
@@ -561,7 +623,7 @@
         var trouve = await Arasaac.resoudre(mot, nocolor);
         if (!trouve) { manques.push(mot); continue; }
         if (!trouve.exact) aVerifier.push(mot);
-        Store.patchStep(i, {
+        if (intacte(i)) Store.patchStep(i, {
           pictoId: trouve.picto.id,
           pictoKeyword: trouve.picto.keyword || mot
         });
@@ -577,6 +639,7 @@
      vaut nommer les cases douteuses que laisser un contresens sur la planche
      imprimée. */
   function annoncerBilan(bilan, messageSucces) {
+    if (bilan.annule) return;
     if (bilan.coupure) {
       toast('Pictogrammes introuvables : ' + bilan.coupure, 'error');
       return;
@@ -611,7 +674,7 @@
     if (!doc) return false;
     if (doc.title || doc.subtitle || doc.photo) return false;
     return doc.steps.every(function (s) {
-      return !s.label && !s.pictoId && !s.photo;
+      return !remplie(s);
     });
   }
 
@@ -674,8 +737,7 @@
       var btn = ev.target.closest('button');
       if (!btn) return;
       if (btn.dataset.vierge) {
-        Store.setKind(btn.dataset.vierge);
-        montrerAccueil(false);
+        changerType(btn.dataset.vierge, function () { montrerAccueil(false); });
       } else if (btn.dataset.exemple) {
         chargerExemple(btn.dataset.exemple, btn);
       }
@@ -929,8 +991,13 @@
       var reader = new FileReader();
       reader.onload = function () {
         try {
-          Store.loadFrom(JSON.parse(reader.result));
-          toast('Support ouvert.');
+          var donnees = JSON.parse(reader.result);
+          Store.verifierFichier(donnees);
+          proteger(!supportVierge(Store.get()), function () {
+            Store.loadFrom(donnees);
+            montrerAccueil(false);
+            toast('Support ouvert.');
+          });
         } catch (err) {
           toast('Ce fichier n\'est pas un support Pictool valide.', 'error');
         }
@@ -963,9 +1030,10 @@
       btn.disabled = true;
       btn.textContent = 'Préparation…';
       try {
-        var result = await PdfExport.exportPdf(Store.get(), function (done, total) {
+        var result = await PdfExport.exportPdf(JSON.parse(Store.toJSONString()), function (done, total) {
           btn.textContent = 'Images ' + done + '/' + total;
         });
+        if (result.annule) return;
         if (result.warnings.length) toast(result.warnings.join(' '), 'error');
         else toast('PDF créé : ' + result.name);
       } catch (err) {

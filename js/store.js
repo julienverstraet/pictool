@@ -338,7 +338,12 @@
 
   function autosave() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () {
+    saveTimer = setTimeout(flush, 400);
+  }
+  function flush() {
+    if (!saveTimer) return;
+    clearTimeout(saveTimer);
+    saveTimer = null;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
@@ -349,8 +354,8 @@
             + 'Pensez à enregistrer votre support dans un fichier.');
         }
       }
-    }, 400);
   }
+  if (global.addEventListener) global.addEventListener("pagehide", flush);
 
   var errorHandler = null;
   function notifyError(msg) { if (errorHandler) errorHandler(msg); }
@@ -519,8 +524,25 @@
     commit();
   }
 
+  function verifierFichier(raw) {
+    if (!raw || !Array.isArray(raw.steps) || !raw.steps.length ||
+        raw.steps.length > MAX_CELLS ||
+        (raw.kind !== undefined && !['sequence','week','month','tla','cards'].includes(raw.kind)) ||
+        raw.steps.some(function (s) {
+          return !s || typeof s !== 'object' ||
+            !('label' in s || 'pictoId' in s || 'photo' in s) ||
+            (s.label != null && typeof s.label !== 'string') ||
+            (s.photo && (typeof s.photo !== 'string' || !s.photo.startsWith('data:image/')));
+        }) || (raw.photo && (typeof raw.photo !== 'string' || !raw.photo.startsWith('data:image/')))) {
+      throw new Error('Support non reconnu');
+    }
+    var doc = normalize(raw);
+    if (doc.steps.length < raw.steps.length) throw new Error('Des cases seraient perdues');
+    return doc;
+  }
+
   function loadFrom(raw) {
-    state = normalize(raw);
+    state = verifierFichier(raw);
     commit();
   }
 
@@ -587,6 +609,7 @@
     moveStep: moveStep,
     clearStep: clearStep,
     reset: reset,
+    verifierFichier: verifierFichier,
     loadFrom: loadFrom,
     toJSONString: toJSONString,
     readPhoto: readPhoto

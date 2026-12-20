@@ -16,7 +16,7 @@
      Il porte le même numéro sur la feuille de style et sur tous les scripts,
      en bas de page : à incrémenter partout d'un coup à chaque mise en ligne,
      comme dans Com'On. -->
-<link rel="stylesheet" href="css/app.css?v=8">
+<link rel="stylesheet" href="css/app.css?v=9">
 </head>
 <body data-view="stage">
 
@@ -244,7 +244,7 @@
     </form>
 
     <p class="search-hint">
-      Sélectionnez une étape dans la grille, puis cliquez un pictogramme.
+      Le mot recherché est envoyé à ARASAAC. Évitez les noms et adresses. Sélectionnez une case puis un pictogramme.
       Vous pouvez aussi le glisser directement sur une étape.
     </p>
 
@@ -727,6 +727,16 @@
 
 <!-- entrées de fichier masquées -->
 <input id="file-photo" type="file" accept="image/*" hidden>
+<dialog id="proteger" aria-labelledby="titre-proteger">
+  <h2 id="titre-proteger">Garder une copie ?</h2>
+  <p>Cette action remplacera du contenu. Pour le retrouver plus tard, enregistrez une copie modifiable.</p>
+  <p hidden id="copie-info" role="status">Vérifiez que le fichier .pictool.json a bien été téléchargé avant de continuer.</p>
+  <form method="dialog">
+    <button class="btn" autofocus value="annuler">Annuler</button>
+    <button class="btn btn-primary" type="button" id="copie-support">Enregistrer une copie</button>
+    <button class="btn" value="continuer">Continuer et remplacer</button>
+  </form>
+</dialog>
 <input id="file-open" type="file" accept="application/json,.json" hidden>
 
 <!-- Choix d'un exemple : certains supports en proposent plusieurs.
@@ -746,17 +756,17 @@
 <!-- Même numéro de version que la feuille de style, en haut de page : il est
      à incrémenter partout d'un coup à chaque mise en ligne. -->
 <script src="lib/jspdf.umd.min.js"></script>
-<script src="js/layout.js?v=8"></script>
-<script src="js/fonts.js?v=8"></script>
-<script src="js/exemples.js?v=8"></script>
-<script src="js/type-cards.js?v=8"></script>
-<script src="js/type-tla.js?v=8"></script>
-<script src="js/type-week.js?v=8"></script>
-<script src="js/type-month.js?v=8"></script>
-<script src="js/arasaac.js?v=8"></script>
-<script src="js/store.js?v=8"></script>
-<script src="js/editor.js?v=8"></script>
-<script src="js/pdfexport.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/layout.js?v=9"></script>
+<script src="js/fonts.js?v=9"></script>
+<script src="js/exemples.js?v=9"></script>
+<script src="js/type-cards.js?v=9"></script>
+<script src="js/type-tla.js?v=9"></script>
+<script src="js/type-week.js?v=9"></script>
+<script src="js/type-month.js?v=9"></script>
+<script src="js/arasaac.js?v=9"></script>
+<script src="js/store.js?v=9"></script>
+<script src="js/editor.js?v=9"></script>
+<script src="js/pdfexport.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>

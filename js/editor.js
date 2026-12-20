@@ -114,6 +114,7 @@
     var p = cell._parts;
 
     cell.dataset.index = index;
+    p.label.setAttribute('aria-label', 'Texte de la case ' + (index + 1));
     cell.dataset.label = opts.labelPosition;
     cell.classList.toggle('is-selected', index === selected);
     cell.classList.remove('arrow-right', 'arrow-down');
@@ -329,6 +330,8 @@
     var maxPt = (Layout.TEXT_PT[doc.textSize] || Layout.TEXT_PT.m).label;
     var labelled = doc.steps.map(function (s) { return { label: labelText(doc, s) }; });
     var band = Layout.labelBand(doc, labelled, cellW, cellH, maxPt);
+    // Une ligne de saisie même avant la première image. Le PDF garde ses dimensions.
+    if (!band && doc.labelPosition !== 'none') band = Math.min(cellH * 0.4, maxPt * 0.46);
     var geom = Layout.cellGeometry(doc, cellW, cellH, band);
 
     for (var i = 0; i < n && i < cells.length; i++) {

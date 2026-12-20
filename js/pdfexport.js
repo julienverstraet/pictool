@@ -393,6 +393,10 @@
   async function exportPdf(doc, onProgress) {
     var built = await build(doc, onProgress);
     var name = Layout.slugify(doc.title) + '-' + doc.format.toLowerCase() + '.pdf';
+    if (built.loadErrors && !confirm(built.loadErrors +
+        ' image(s) manquante(s). Annulez pour vérifier le support. Télécharger quand même ?')) {
+      return { annule: true };
+    }
     built.pdf.save(name);
 
     var warnings = [];
