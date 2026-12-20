@@ -390,11 +390,10 @@
     return { pdf: pdf, cellW: cellW, cellH: cellH, loadErrors: loadErrors };
   }
 
-  async function exportPdf(doc, onProgress) {
+  async function exportPdf(doc, onProgress, confirmerImages) {
     var built = await build(doc, onProgress);
     var name = Layout.slugify(doc.title) + '-' + doc.format.toLowerCase() + '.pdf';
-    if (built.loadErrors && !confirm(built.loadErrors +
-        ' image(s) manquante(s). Annulez pour vérifier le support. Télécharger quand même ?')) {
+    if (built.loadErrors && (!confirmerImages || !await confirmerImages(built.loadErrors))) {
       return { annule: true };
     }
     built.pdf.save(name);

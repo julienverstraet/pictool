@@ -4,6 +4,15 @@
 
   var el = {};
   var lastResults = [];
+  var recherche = 0;
+  var noms = {};
+  var usages = {
+    sequence: 'Décomposer une activité en étapes',
+    cards: 'Créer des pictogrammes individuels',
+    tla: 'Communiquer avec des images',
+    week: 'Organiser la semaine',
+    month: 'Se repérer dans le mois'
+  };
   var photoTarget = -1;
   var toastTimer = null;
 
@@ -72,14 +81,17 @@
   }
 
   async function runSearch(word) {
+    var numero = ++recherche;
     var query = (word || '').trim();
     if (!query) return;
+    lastResults = [];
     el.searchStatus.textContent = 'Recherche…';
     delete el.searchStatus.dataset.tone;
     el.searchResults.innerHTML = '';
 
     try {
       var results = await Arasaac.search(query);
+      if (numero !== recherche) return;
       lastResults = results;
       if (!results.length) {
         el.searchStatus.textContent = 'Aucun pictogramme pour « ' + query +' ». Essayez un synonyme ou le singulier.';
@@ -88,15 +100,31 @@
       el.searchStatus.textContent = results.length + ' pictogramme' + (results.length > 1 ? 's' : '');
       renderResults(results);
     } catch (err) {
+      if (numero !== recherche) return;
       lastResults = [];
       el.searchStatus.dataset.tone = 'error';
       el.searchStatus.textContent = err.message;
     }
   }
 
+  function effacerResultats() {
+    recherche++;    // ignorer une réponse arrivée après une nouvelle saisie
+    lastResults = [];
+    el.searchStatus.textContent = '';
+    el.searchResults.replaceChildren();
+    $('vider-recherche').hidden = !el.searchInput.value;
+  }
+
   function bindSearch() {
+    el.searchInput.addEventListener('input', effacerResultats);
+    $('vider-recherche').addEventListener('click', function () {
+      el.searchInput.value = '';
+      effacerResultats();
+      el.searchInput.focus();
+    });
     el.searchForm.addEventListener('submit', function (ev) {
       ev.preventDefault();
+      if (window.matchMedia('(pointer: coarse)').matches) el.searchInput.blur();
       runSearch(el.searchInput.value);
     });
 
@@ -107,10 +135,11 @@
       var index = Editor.getSelected();
       Editor.applyPicto(index, picto);
       Editor.selectNextEmpty();
-      /* Sur téléphone la planche n'est pas visible : on confirme le placement. */
-      if (document.body.dataset.view !== 'stage') {
-        toast('Pictogramme placé dans l\'étape ' + (index + 1) + '.');
-      }
+      // La coche ne désactive pas le dessin. Il peut servir plusieurs fois.
+      var avant = el.searchResults.querySelector('.place');
+      if (avant) avant.classList.remove('place');
+      tile.classList.add('place');
+      el.searchStatus.textContent = '✓ ' + repere(Store.get(), index) + ' · ' + (picto.keyword || 'Pictogramme ajouté');
     });
 
     el.searchResults.addEventListener('dragstart', function (ev) {
@@ -121,6 +150,22 @@
     });
   }
 
+  // Le même repère sert sur la planche, dans la recherche et au lecteur d'écran.
+  function repere(doc, i) {
+    var position = (i + 1) + ' sur ' + doc.steps.length;
+    if (doc.kind === 'week') {
+      var total = Layout.weekSlots(doc);
+      var rang = i % total;
+      var matin = rang < doc.rowsMorning;
+      var numero = matin ? rang + 1 : rang - doc.rowsMorning + 1;
+      return Layout.dayLabel(Math.floor(i / total)) + (matin ? ' matin' : ' après-midi')
+        + ((matin ? doc.rowsMorning : doc.rowsAfternoon) > 1 ? ' · ' + numero : '');
+    }
+    if (doc.kind === 'month') return (i + 1) + ' ' + Layout.MONTHS[doc.month - 1].toLowerCase();
+    if (doc.kind === 'cards') return doc.repeat ? 'Toutes les cartes' : 'Carte ' + position;
+    return (doc.kind === 'tla' ? 'Case ' : 'Étape ') + position;
+  }
+
   /* Sur téléphone, la planche n'est pas à l'écran pendant qu'on enchaîne les
      recherches : ce bandeau dit où ira le prochain pictogramme choisi et
      montre ce que l'étape contient déjà. Il complète le message de
@@ -129,11 +174,16 @@
     var zone = $('mini-planche');
     if (!zone || !doc || !doc.steps) return;
     var selected = Editor.getSelected();
+    var destination = repere(doc, selected);
+    if ($('destination').textContent !== destination) $('destination').textContent = destination;
+    // La mini-planche ne sert que sur l’onglet de recherche.
+    if (document.body.dataset.view !== 'search' || window.matchMedia('(min-width: 901px)').matches) return;
+    var steps = doc.kind === 'cards' && doc.repeat ? doc.steps.slice(0, 1) : doc.steps;
 
     /* Les cases sont réutilisées d'un appel à l'autre : on n'en recrée que
        s'il en manque, sinon le défilement sauterait à chaque pictogramme posé. */
-    while (zone.children.length > doc.steps.length) zone.removeChild(zone.lastChild);
-    while (zone.children.length < doc.steps.length) {
+    while (zone.children.length > steps.length) zone.removeChild(zone.lastChild);
+    while (zone.children.length < steps.length) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'mini-case';
@@ -141,7 +191,7 @@
       zone.appendChild(btn);
     }
 
-    doc.steps.forEach(function (step, i) {
+    steps.forEach(function (step, i) {
       var cse = zone.children[i];
       var img = cse.querySelector('img');
       var src = '';
@@ -154,7 +204,7 @@
       else cse.removeAttribute('aria-current');
       cse.querySelector('.mini-num').textContent = String(i + 1);
       cse.setAttribute('aria-label',
-        'Étape ' + (i + 1) + ', ' + (step.label || step.pictoKeyword || 'vide'));
+        repere(doc, i) + ', ' + (step.label || step.pictoKeyword || 'vide'));
 
       if (src) {
         if (img.getAttribute('src') !== src) img.setAttribute('src', src);
@@ -167,25 +217,27 @@
 
     /* L'étape visée reste à l'écran même quand la bande défile. */
     var active = zone.children[selected];
-    if (active && active.scrollIntoView) {
-      active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (active) {
+      var delta = active.getBoundingClientRect().left - zone.getBoundingClientRect().left;
+      if (delta < 0) zone.scrollLeft += delta;
+      else if (delta + active.offsetWidth > zone.clientWidth) zone.scrollLeft += delta + active.offsetWidth - zone.clientWidth;
     }
   }
 
   /* Onglets de navigation (petit écran) : un panneau à la fois. */
+  function setView(view) {
+    document.body.dataset.view = view;
+    $('plier-titre').setAttribute('aria-expanded', 'false');
+    document.querySelectorAll('.viewtab').forEach(function (tab) {
+      tab.setAttribute('aria-current', tab.dataset.view === view ? 'true' : 'false');
+    });
+    if (!Store.get()) return;
+    if (view === 'stage') Editor.render(Store.get());
+    if (view === 'search') syncEtapeCourante(Store.get());
+  }
+
   function bindViewTabs() {
-    var tabs = Array.prototype.slice.call(document.querySelectorAll('.viewtab'));
-
-    function setView(view) {
-      document.body.dataset.view = view;
-      tabs.forEach(function (tab) {
-        tab.setAttribute('aria-current', tab.dataset.view === view ? 'true' : 'false');
-      });
-      /* Masquée, la planche mesure zéro : on la recalcule en revenant dessus.
-         (Au démarrage, le document n'existe pas encore.) */
-      if (view === 'stage' && Store.get()) Editor.render(Store.get());
-    }
-
+    var tabs = document.querySelectorAll('.viewtab');
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () { setView(tab.dataset.view); });
     });
@@ -273,11 +325,13 @@
     dlg.showModal();
   }
 
-  function changerType(type, apres) {
+  function changerType(type) {
     var doc = Store.get();
     proteger(type !== doc.kind && !supportVierge(doc), function () {
-      Store.setKind(type);
-      if (apres) apres();
+      if (doc.kind !== type) {
+        Store.setKind(type);
+        nouveauContexte();
+      }
     });
   }
 
@@ -366,15 +420,17 @@
 
     /* Le logo ramène à l'accueil, comme sur un site. Le support en cours
        n'est pas touché : on peut y revenir sans rien choisir. */
-    $('btn-logo').addEventListener('click', function () { montrerAccueil(true); });
+    $('btn-logo').addEventListener('click', function () { if (el.accueil.hidden) montrerAccueil(true); });
     el.accueilRetour.addEventListener('click', function () { montrerAccueil(false); });
 
-    $('btn-tla-suggest').addEventListener('click', suggestTlaBoard);
+    $('btn-tla-suggest').addEventListener('click', function () {
+      proteger(Store.get().steps.some(remplie), suggestTlaBoard);
+    });
 
     /* « Voir un exemple » des autres types : même chemin que le tableau de
        base du TLA, qui est l'exemple du sien. */
     document.querySelectorAll('.btn-exemple[data-exemple]').forEach(function (btn) {
-      btn.textContent = libelleExemple(btn.dataset.exemple);
+      btn.replaceChildren(icone('voir'), libelleExemple(btn.dataset.exemple));
       btn.addEventListener('click', function () { chargerExemple(btn.dataset.exemple, btn); });
     });
 
@@ -465,11 +521,13 @@
       Store.patch({ subtitle: el.docSubtitle.value });
     });
 
-    el.zoom.addEventListener('input', function () {
-      el.sheetWrap.style.setProperty('--zoom', el.zoom.value);
-      el.zoomOut.value = el.zoom.value + ' %';
-      Editor.rescale();   // sans requêtes de conteneur, l'échelle est à refaire
-    });
+    el.zoom.addEventListener('input', reglerZoom);
+  }
+
+  function reglerZoom() {
+    el.sheetWrap.style.setProperty('--zoom', el.zoom.value);
+    el.zoomOut.value = el.zoom.value + ' %';
+    Editor.rescale();
   }
 
   /* Remet les contrôles en accord avec le document (sans gêner la saisie). */
@@ -496,8 +554,10 @@
     document.querySelectorAll('[data-kind-panel]').forEach(function (panel) {
       panel.hidden = panel.dataset.kindPanel !== doc.kind;
     });
-    $('btn-week-photo-clear').disabled = !doc.photo;
-    $('btn-month-photo-clear').disabled = !doc.photo;
+    $('btn-week-photo-clear').hidden = !doc.photo;
+    $('btn-month-photo-clear').hidden = !doc.photo;
+    $('nom-reglage').textContent = noms[doc.kind];
+    $('nom-support').textContent = String(doc.title || '').trim() || 'Titre et consigne';
 
     if (doc.kind === 'month') {
       el.month.value = String(doc.month);
@@ -556,13 +616,10 @@
      l'interrupteur, « aussi » donnait « pendant ». */
   async function suggestTlaBoard() {
     var doc = Store.get();
-    var rempli = doc.steps.some(function (s) { return s.pictoId || s.photo || s.label; });
-    if (rempli && !confirm('Remplacer le contenu du tableau par le vocabulaire de base ?')) return;
-
     Store.suggestTla(true);
 
     var btn = $('btn-tla-suggest');
-    var original = btn.textContent;
+    var original = Array.from(btn.childNodes);
     btn.disabled = true;
 
     var mots = Store.get().steps.map(function (s) { return s.label || ''; });
@@ -571,7 +628,7 @@
     });
 
     btn.disabled = false;
-    btn.textContent = original;
+    btn.replaceChildren.apply(btn, original);
     annoncerBilan(bilan, 'Tableau de base prêt. Ajustez les mots qui ne conviennent pas.');
   }
 
@@ -678,18 +735,43 @@
     });
   }
 
-  function montrerAccueil(oui) {
+  function nouveauContexte() {
+    Editor.select(0);
+    el.zoom.value = 100;
+    reglerZoom();
+    el.searchInput.value = '';
+    effacerResultats();
+    document.querySelector('.stage-scroll').scrollTo(0, 0);
+    document.querySelector('.panel-search').scrollTop = 0;
+    document.querySelector('.panel-options').scrollTop = 0;
+    document.querySelectorAll('.panel-options details').forEach(function (bloc) {
+      bloc.open = bloc.id === 'reglage-support';
+    });
+    $('plier-titre').setAttribute('aria-expanded', 'false');
+  }
+
+  // Consulter l'accueil ne remplace jamais le support. Seul un choix confirmé le fait.
+  function montrerAccueil(oui, premier) {
+    fermerFichier();
     el.accueil.hidden = !oui;
-    /* On ne propose de revenir au support que s'il y a quelque chose à
-       retrouver : sur un support vierge, ce bouton n'aurait aucun sens. */
-    if (oui) el.accueilRetour.hidden = supportVierge(Store.get());
+    document.body.classList.toggle('en-accueil', oui);
+    if (oui) {
+      el.accueilRetour.hidden = !!premier;
+      el.accueil.scrollTop = 0;
+      document.querySelector('.accueil-titre').focus({ preventScroll: true });
+    } else {
+      setView('stage');
+      $('btn-logo').focus({ preventScroll: true });
+    }
   }
 
   function construireAccueil() {
     var fragment = document.createDocumentFragment();
 
     Exemples.liste().forEach(function (t) {
+      noms[t.id] = t.nom;
       var carte = document.createElement('article');
+      carte.dataset.support = t.id;
       carte.className = 'accueil-carte';
 
       var schema = document.createElement('div');
@@ -702,32 +784,28 @@
 
       var usage = document.createElement('p');
       usage.className = 'accueil-usage';
-      usage.textContent = t.usage;
-
-      var exemple = document.createElement('p');
-      exemple.className = 'accueil-exemple';
-      exemple.textContent = t.exemple;
+      usage.textContent = usages[t.id];
 
       var actions = document.createElement('div');
       actions.className = 'accueil-actions';
 
       var voir = document.createElement('button');
       voir.type = 'button';
-      voir.className = 'btn btn-primary';
+      voir.className = 'btn';
       voir.appendChild(icone('voir'));
       voir.appendChild(document.createTextNode(libelleExemple(t.id)));
       voir.dataset.exemple = t.id;
 
       var vide = document.createElement('button');
       vide.type = 'button';
-      vide.className = 'btn';
+      vide.className = 'btn btn-primary';
       vide.appendChild(icone('nouveau'));
       vide.appendChild(document.createTextNode('Commencer'));
       vide.dataset.vierge = t.id;
 
-      actions.appendChild(voir);
       actions.appendChild(vide);
-      [schema, nom, usage, exemple, actions].forEach(function (n) { carte.appendChild(n); });
+      actions.appendChild(voir);
+      [schema, nom, usage, actions].forEach(function (n) { carte.appendChild(n); });
       fragment.appendChild(carte);
     });
 
@@ -737,7 +815,11 @@
       var btn = ev.target.closest('button');
       if (!btn) return;
       if (btn.dataset.vierge) {
-        changerType(btn.dataset.vierge, function () { montrerAccueil(false); });
+        proteger(!supportVierge(Store.get()), function () {
+          Store.reset(btn.dataset.vierge);
+          nouveauContexte();
+          montrerAccueil(false);
+        });
       } else if (btn.dataset.exemple) {
         chargerExemple(btn.dataset.exemple, btn);
       }
@@ -771,14 +853,9 @@
   }
 
   function chargerExemple(kind, bouton) {
-    /* On demande avant de faire choisir : inutile de dérouler une liste pour
-       un support qu'on va refuser d'écraser. */
-    if (!supportVierge(Store.get())
-        && !confirm('Remplacer le support en cours par l’exemple ?')) return;
-
     var choix = Exemples.propositions(kind);
     if (choix.length > 1) { demanderExemple(kind, choix, bouton); return; }
-    ouvrirExemple(kind, choix.length ? choix[0].id : null, bouton);
+    proteger(!supportVierge(Store.get()), function () { ouvrirExemple(kind, choix.length ? choix[0].id : null, bouton); });
   }
 
   function demanderExemple(kind, choix, bouton) {
@@ -805,7 +882,8 @@
     el.choix.showModal();
     el.choix.addEventListener('close', function surChoix() {
       el.choix.removeEventListener('close', surChoix);
-      if (el.choix.returnValue) ouvrirExemple(kind, el.choix.returnValue, bouton);
+      var id = el.choix.returnValue;
+      if (id) proteger(!supportVierge(Store.get()), function () { ouvrirExemple(kind, id, bouton); });
     });
   }
 
@@ -813,18 +891,18 @@
     var termes = Exemples.preparer(kind, idProposition);
     if (!termes) return;
 
+    nouveauContexte();
     montrerAccueil(false);
 
-    var original = bouton ? bouton.textContent : '';
+    var original = bouton && Array.from(bouton.childNodes);
     if (bouton) bouton.disabled = true;
 
     var bilan = await remplirPictogrammes(termes, Store.get().nocolor, function (fait, total) {
       if (bouton) bouton.textContent = 'Pictogrammes ' + fait + ' / ' + total;
     });
 
-    if (bouton) { bouton.disabled = false; bouton.textContent = original; }
-    annoncerBilan(bilan, 'Exemple ouvert. Modifiez-le comme vous voulez : '
-      + 'le vôtre ne sera pas écrasé tant que vous ne l’enregistrez pas.');
+    if (bouton) { bouton.disabled = false; bouton.replaceChildren.apply(bouton, original); }
+    annoncerBilan(bilan, 'Exemple ouvert. Vous pouvez le modifier.');
   }
 
   /* ────── Barre d'actions de la carte (écran tactile) ──────
@@ -866,11 +944,7 @@
     var i = Editor.getSelected();
     var n = doc.steps.length;
 
-    var mot = 'Carte';
-    if (doc.kind === 'sequence') mot = 'Étape';
-    else if (doc.kind === 'month') mot = 'Jour';
-    else if (doc.kind === 'tla') mot = 'Case';
-    el.touchbarLabel.textContent = mot + ' ' + (i + 1);
+    el.touchbarLabel.textContent = repere(doc, i);
 
     /* Les jours d'un calendrier ne se réordonnent pas, et en mode
        « même pictogramme » il n'y a qu'une seule carte à remplir. */
@@ -878,14 +952,16 @@
        mémorise. Le déplacement est donc neutralisé, comme pour un calendrier. */
     var fige = doc.kind === 'month' || doc.kind === 'tla'
       || (doc.kind === 'cards' && doc.repeat);
-    $('tb-prev').disabled = fige || i <= 0;
-    $('tb-next').disabled = fige || i >= n - 1;
-    $('tb-remove').disabled = doc.kind !== 'sequence' || n <= 1;
+    // Une flèche en bout de liste reste en place pour ne pas déplacer sa voisine.
+    $('tb-prev').hidden = $('tb-next').hidden = fige || n <= 1;
+    $('tb-prev').disabled = i <= 0;
+    $('tb-next').disabled = i >= n - 1;
+    $('tb-remove').hidden = doc.kind !== 'sequence' || n <= 1;
 
     /* Les champs suivent la carte sélectionnée, sans gêner une saisie en cours. */
     var step = doc.steps[i] || {};
     if (document.activeElement !== el.tbText) el.tbText.value = step.label || '';
-    el.tbText.placeholder = doc.kind === 'sequence' ? 'Je…' : 'Mot de la carte';
+    el.tbText.placeholder = doc.kind === 'sequence' ? 'Texte de l’étape' : 'Texte de la case';
 
     var heureUtile = doc.kind === 'cards' && doc.showTime;
     el.tbTime.hidden = !heureUtile;
@@ -900,7 +976,10 @@
     var minuteur = null;
     window.addEventListener('resize', function () {
       clearTimeout(minuteur);
-      minuteur = setTimeout(function () { Editor.rescale(); }, 150);
+      minuteur = setTimeout(function () {
+        Editor.rescale();
+        if (document.body.dataset.view === 'search') syncEtapeCourante(Store.get());
+      }, 150);
     });
   }
 
@@ -910,20 +989,25 @@
     el.filePhoto.addEventListener('change', async function () {
       var file = el.filePhoto.files && el.filePhoto.files[0];
       el.filePhoto.value = '';
-      if (!file || photoTarget === -1) return;
+      var target = photoTarget;
+      photoTarget = -1;
+      if (!file || target === -1) return;
+      var doc = Store.get();
+      var step = doc.steps[target];
       try {
         var dataUrl = await Store.readPhoto(file);
-        if (photoTarget === 'doc') {
+        // Une autre planche a pu être ouverte pendant le décodage de la photo.
+        if (Store.get() !== doc || doc.steps[target] !== step) return;
+        if (target === 'doc') {
           Store.patch({ photo: dataUrl });
           toast('Photo ajoutée en en-tête.');
         } else {
-          Store.patchStep(photoTarget, { photo: dataUrl, pictoId: null, pictoKeyword: '' });
-          toast('Photo ajoutée à la carte ' + (photoTarget + 1) + '.');
+          Store.patchStep(target, { photo: dataUrl, pictoId: null, pictoKeyword: '' });
+          toast('Photo ajoutée · ' + repere(doc, target));
         }
       } catch (err) {
         toast('Photo illisible : ' + err.message, 'error');
       }
-      photoTarget = -1;
     });
   }
 
@@ -935,10 +1019,12 @@
       toast('Ce fichier n\'est pas une image.', 'error');
       return;
     }
+    var doc = Store.get(), step = doc.steps[index];
     try {
       var dataUrl = await Store.readPhoto(file);
+      if (Store.get() !== doc || doc.steps[index] !== step) return;
       Store.patchStep(index, { photo: dataUrl, pictoId: null, pictoKeyword: '' });
-      toast('Photo ajoutée à la carte ' + (index + 1) + '.');
+      toast('Photo ajoutée · ' + repere(doc, index));
     } catch (err) {
       toast('Photo illisible : ' + err.message, 'error');
     }
@@ -969,7 +1055,38 @@
 
   /* ─────────────── fichiers ─────────────── */
 
+  function fermerFichier() {
+    $('btn-fichier').setAttribute('aria-expanded', 'false');
+  }
+
   function bindFiles() {
+    var fichier = $('btn-fichier');
+    var titre = $('plier-titre');
+    fichier.addEventListener('click', function () {
+      fichier.setAttribute('aria-expanded', fichier.getAttribute('aria-expanded') !== 'true');
+    });
+    titre.addEventListener('click', function () {
+      var ouvrir = titre.getAttribute('aria-expanded') !== 'true';
+      titre.setAttribute('aria-expanded', ouvrir);
+      if (ouvrir) el.docTitle.focus();
+    });
+    document.addEventListener('click', function (e) {
+      if (!fichier.contains(e.target)) fermerFichier();
+    });
+    document.addEventListener('focusin', function (e) {
+      if (!e.target.closest('.topbar-actions')) fermerFichier();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      if (fichier.getAttribute('aria-expanded') === 'true') {
+        fermerFichier();
+        fichier.focus();
+      } else if (titre.getAttribute('aria-expanded') === 'true') {
+        titre.setAttribute('aria-expanded', 'false');
+        titre.focus();
+      }
+    });
+    $('copie-secours').addEventListener('click', function () { $('btn-save').click(); });
     $('btn-save').addEventListener('click', function () {
       var doc = Store.get();
       var blob = new Blob([Store.toJSONString()], { type: 'application/json' });
@@ -979,7 +1096,7 @@
       a.download = Layout.slugify(doc.title) + '.pictool.json';
       a.click();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      toast('Support enregistré. Vous pourrez le rouvrir avec « Ouvrir… ».');
+      toast('Téléchargement de la copie modifiable (.pictool.json). Utilisez « Ouvrir » pour la reprendre.');
     });
 
     $('btn-open').addEventListener('click', function () { el.fileOpen.click(); });
@@ -995,6 +1112,7 @@
           Store.verifierFichier(donnees);
           proteger(!supportVierge(Store.get()), function () {
             Store.loadFrom(donnees);
+            nouveauContexte();
             montrerAccueil(false);
             toast('Support ouvert.');
           });
@@ -1007,32 +1125,43 @@
     });
 
     $('btn-new').addEventListener('click', function () {
-      if (!confirm('Créer un nouveau support ? Le support affiché sera remplacé.')) return;
-      Store.reset();
-      montrerAccueil(true);   /* « Nouveau » revient au choix du type */
+      montrerAccueil(true);
     });
 
     document.addEventListener('keydown', function (ev) {
       if ((ev.ctrlKey || ev.metaKey) && (ev.key || '').toLowerCase() === 's') {
         ev.preventDefault();
-        $('btn-save').click();
+        if (el.accueil.hidden || !el.accueilRetour.hidden) $('btn-save').click();
       }
     });
   }
 
   /* ─────────────── export PDF ─────────────── */
 
+  function confirmerImages(nombre) {
+    var dlg = $('images-absentes');
+    $('detail-absentes').textContent = (nombre === 1 ? 'Une image manque' : nombre + ' images manquent')
+      + ' dans le PDF. Annulez pour vérifier le support avant l’impression.';
+    return new Promise(function (resolve) {
+      dlg.returnValue = '';
+      dlg.addEventListener('close', function () {
+        resolve(dlg.returnValue === 'continuer');
+      }, { once: true });
+      dlg.showModal();
+    });
+  }
+
   function bindPdf() {
     var btn = $('btn-pdf');
-    var original = btn.textContent;
+    var original = Array.from(btn.childNodes);
 
     btn.addEventListener('click', async function () {
       btn.disabled = true;
-      btn.textContent = 'Préparation…';
+      btn.textContent = 'PDF…';
       try {
         var result = await PdfExport.exportPdf(JSON.parse(Store.toJSONString()), function (done, total) {
-          btn.textContent = 'Images ' + done + '/' + total;
-        });
+          btn.textContent = done + '/' + total;
+        }, confirmerImages);
         if (result.annule) return;
         if (result.warnings.length) toast(result.warnings.join(' '), 'error');
         else toast('PDF créé : ' + result.name);
@@ -1040,7 +1169,7 @@
         toast('Export impossible : ' + err.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = original;
+        btn.replaceChildren.apply(btn, original);
       }
     });
   }
@@ -1064,8 +1193,8 @@
   function majBoutonTheme() {
     var clair = themeActuel() === 'clair';
     /* On montre l'icône du thème vers lequel on irait. */
-    $('icone-soleil').hidden = clair;
-    $('icone-lune').hidden = !clair;
+    $('icone-soleil').toggleAttribute('hidden', clair);
+    $('icone-lune').toggleAttribute('hidden', !clair);
     $('btn-theme').setAttribute('aria-label',
       clair ? 'Passer en thème sombre' : 'Passer en thème clair');
     var meta = document.querySelector('meta[name="theme-color"]');
@@ -1138,6 +1267,7 @@
       onSelect: function () { syncTouchbar(Store.get()); syncTlaCategory(); syncEtapeCourante(Store.get()); },
       dropPhoto: dropPhoto
     });
+    Store.onSave(function (ok) { $('alerte-stockage').hidden = ok; });
     Store.onError(function (msg) { toast(msg, 'error'); });
     Store.on(function (doc) {
       Editor.render(doc);
@@ -1162,8 +1292,7 @@
     bindPdf();
     construireAccueil();
 
-    el.sheetWrap.style.setProperty('--zoom', el.zoom.value);
-    el.zoomOut.value = el.zoom.value + ' %';
+    reglerZoom();
 
     /* Un support enregistré en Luciole doit retrouver sa police au démarrage. */
     var depart = Store.init();
@@ -1176,8 +1305,8 @@
 
     /* Premier lancement, ou support vidé : on montre ce qu'on peut fabriquer
        plutôt qu'une planche vide. */
-    if (supportVierge(depart)) montrerAccueil(true);
-    else el.searchInput.focus();
+    if (supportVierge(depart)) montrerAccueil(true, true);
+    else montrerAccueil(false);
   }
 
   if (document.readyState === 'loading') {

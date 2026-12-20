@@ -400,6 +400,7 @@
   function select(i) {
     var doc = Store.get();
     if (isNaN(i) || i < 0 || i >= doc.steps.length) return;
+    if (doc.kind === 'cards' && doc.repeat) i = 0;
     selected = i;
     for (var k = 0; k < cells.length; k++) {
       cells[k].classList.toggle('is-selected', k === selected);
@@ -455,10 +456,6 @@
       }
 
       select(index);
-      if (ev.target.closest('.cell-empty')) {
-        hooks.toast('Carte ' + (index + 1) + ' sélectionnée : cherchez un mot à gauche, '
-          + 'ou utilisez le bouton photo.');
-      }
     });
 
     grid.addEventListener('focusin', function (ev) {

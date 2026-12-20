@@ -16,9 +16,9 @@
      Il porte le même numéro sur la feuille de style et sur tous les scripts,
      en bas de page : à incrémenter partout d'un coup à chaque mise en ligne,
      comme dans Com'On. -->
-<link rel="stylesheet" href="css/app.css?v=10">
+<link rel="stylesheet" href="css/app.css?v=11">
 </head>
-<body data-view="stage">
+<body data-view="stage" class="en-accueil">
 
 <!-- ===== Les icônes des boutons, une fois pour toutes =====
      Chaque bouton porte une image autant qu'un mot : un libellé seul se lit,
@@ -177,14 +177,17 @@
     <span class="brand-text">Pictool<small>supports visuels</small></span>
   </button>
 
-  <div class="doc-ident">
+  <button type="button" class="btn btn-ghost" id="plier-titre" aria-label="Titre et consigne" title="Modifier le titre et la consigne" aria-controls="identite" aria-expanded="false">
+    <span id="nom-support">Titre et consigne</span>
+  </button>
+  <div class="doc-ident" id="identite">
     <input id="doc-title" class="doc-title" type="text" autocomplete="off"
            placeholder="Titre du support (ex. : Se laver les mains)" aria-label="Titre du support">
     <input id="doc-subtitle" class="doc-subtitle" type="text" autocomplete="off"
            placeholder="Sous-titre ou consigne (facultatif)" aria-label="Sous-titre ou consigne">
   </div>
 
-  <!-- Com'Pass : l'accueil, d'où l'on atteint aussi Com'On. -->
+  <!-- Com'Pass donne accès aux autres applications de la suite. -->
   <a class="lien-compass" href="https://julienverstraet.github.io/"
      aria-label="Com'Pass, l'accueil des applications"
      title="Com'Pass, l'accueil des applications : de là, on rejoint aussi Com'On, pour parler avec des images, et Time'On, pour montrer combien de temps il reste">
@@ -217,12 +220,18 @@
     </button>
 
   <div class="topbar-actions">
-    <button id="btn-new" class="btn btn-ghost" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-nouveau"></use></svg>Nouveau</button>
-    <button id="btn-open" class="btn btn-ghost" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-ouvrir"></use></svg>Ouvrir…</button>
-    <button id="btn-save" class="btn btn-ghost" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-enregistrer"></use></svg>Enregistrer</button>
-    <button id="btn-pdf" class="btn btn-primary" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pdf"></use></svg>Exporter en PDF</button>
+    <button id="btn-fichier" class="btn" type="button" aria-expanded="false" aria-controls="commandes-fichier">Fichier</button>
+    <div id="commandes-fichier">
+      <button id="btn-new" class="btn btn-ghost" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-nouveau"></use></svg>Nouveau</button>
+      <button id="btn-open" class="btn btn-ghost" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-ouvrir"></use></svg>Ouvrir…</button>
+      <button id="btn-save" title="Télécharger un fichier modifiable (.pictool.json)" class="btn btn-ghost" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-enregistrer"></use></svg>Enregistrer<span class="precision"> une copie modifiable</span></button>
+    </div>
+    <button id="btn-pdf" aria-label="Exporter en PDF" title="Exporter le support pour l’impression" class="btn btn-primary" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pdf"></use></svg><span><span class="pdf-long">Exporter en </span>PDF</span></button>
   </div>
 </header>
+<div id="alerte-stockage" role="alert" hidden>
+  Sauvegarde automatique impossible. <button id="copie-secours" type="button">Télécharger une copie modifiable</button>
+</div>
 
 <!-- Navigation par onglets : visible uniquement sur petit écran (téléphone). -->
 <nav class="viewtabs" aria-label="Affichage">
@@ -238,14 +247,16 @@
     <h2 class="panel-title">Pictogrammes ARASAAC</h2>
 
     <form id="search-form" class="search-form" role="search">
-      <input id="search-input" class="search-input" type="search" autocomplete="off"
-             placeholder="Chercher un mot…" aria-label="Chercher un pictogramme par mot">
+      <div class="champ-recherche">
+        <input id="search-input" class="search-input" type="search" autocomplete="off"
+             placeholder="Un mot…" aria-label="Chercher un pictogramme par mot">
+        <button type="button" id="vider-recherche" aria-label="Effacer la recherche" hidden>×</button>
+      </div>
       <button class="btn btn-search" type="submit" aria-label="Rechercher"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-chercher"></use></svg>Chercher</button>
     </form>
 
     <p class="search-hint">
-      Le mot recherché est envoyé à ARASAAC. Évitez les noms et adresses. Sélectionnez une case puis un pictogramme.
-      Vous pouvez aussi le glisser directement sur une étape.
+      ARASAAC reçoit le mot recherché. Évitez les noms et adresses.
     </p>
 
     <div class="search-filters">
@@ -260,8 +271,9 @@
          étapes en vignettes, cerne celle que le prochain pictogramme remplira,
          et permet d'en viser une autre sans changer d'onglet. Elle ne s'affiche
          pas sur grand écran, où la planche est déjà sous les yeux. -->
+    <div id="destination" role="status"></div>
     <div class="etape-courante">
-      <div id="mini-planche" class="mini-planche" role="group" aria-label="Étapes du support"></div>
+      <div id="mini-planche" class="mini-planche" role="group" aria-label="Cases du support"></div>
       <button id="etape-voir" class="btn btn-ghost" type="button" aria-label="Voir la planche"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-voir"></use></svg>Voir</button>
     </div>
 
@@ -289,15 +301,15 @@
     <div class="touchbar">
       <span id="touchbar-label" class="touchbar-label">Carte 1</span>
       <input id="tb-text" class="tb-text" type="text" autocomplete="off"
-             placeholder="Mot de la carte" aria-label="Texte de la carte sélectionnée">
+             placeholder="Texte" aria-label="Texte de la carte sélectionnée">
       <input id="tb-time" class="tb-time" type="text" autocomplete="off"
              placeholder="9h30" aria-label="Heure de la carte sélectionnée">
       <div class="touchbar-actions">
-        <button id="tb-prev" class="tb" type="button" aria-label="Reculer la carte">◀</button>
-        <button id="tb-next" class="tb" type="button" aria-label="Avancer la carte">▶</button>
+        <button id="tb-prev" class="tb" type="button" aria-label="Déplacer avant" title="Déplacer avant">←</button>
+        <button id="tb-next" class="tb" type="button" aria-label="Déplacer après" title="Déplacer après">→</button>
         <button id="tb-photo" class="tb" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-photo"></use></svg>Photo</button>
-        <button id="tb-clear" class="tb" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-vider"></use></svg>Vider</button>
-        <button id="tb-remove" class="tb tb-danger" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-supprimer"></use></svg>Supprimer</button>
+        <button id="tb-clear" title="Vider la case en gardant sa place" class="tb" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-vider"></use></svg>Vider</button>
+        <button id="tb-remove" title="Supprimer cette étape du séquentiel" class="tb tb-danger" type="button"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-supprimer"></use></svg>Supprimer</button>
       </div>
     </div>
 
@@ -308,15 +320,10 @@
           <button id="accueil-retour" class="btn accueil-retour" type="button" hidden>
             <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retour"></use></svg>Revenir à mon support
           </button>
-          <h2 class="accueil-titre">Que voulez-vous fabriquer&nbsp;?</h2>
-          <p class="accueil-intro">
-            Choisissez un type de support. Le plus simple pour commencer :
-            ouvrez un exemple, puis modifiez-le.
-          </p>
+          <h1 class="accueil-titre" tabindex="-1">Quel support voulez-vous créer ?</h1>
+          <p class="accueil-intro">Commencez avec un support vierge ou adaptez un exemple.</p>
           <div id="accueil-cartes" class="accueil-cartes"></div>
-          <p class="accueil-note">
-            Tout reste sur votre appareil : aucun compte, aucun envoi sur Internet.
-          </p>
+          <p class="accueil-note">Les supports et les photos restent sur cet appareil. Les pictogrammes proviennent d’ARASAAC.</p>
         </div>
       </div>
 
@@ -345,20 +352,10 @@
 
   <!-- ───────────────── Colonne droite : réglages ───────────────── -->
   <aside class="panel panel-options" aria-label="Réglages du support">
-    <h2 class="panel-title">Type de support</h2>
-    <div class="segmented segmented-wrap" role="radiogroup" aria-label="Type de support">
-      <button class="seg seg-ico" type="button" data-opt="kind" data-value="sequence" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-sequence"></use></svg><span>Séquentiel</span></button>
-      <button class="seg seg-ico" type="button" data-opt="kind" data-value="cards" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-cartes"></use></svg><span>Cartes</span></button>
-      <button class="seg seg-ico" type="button" data-opt="kind" data-value="tla" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-tla"></use></svg><span>TLA</span></button>
-      <button class="seg seg-ico" type="button" data-opt="kind" data-value="week" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-planning"></use></svg><span>Planning</span></button>
-      <button class="seg seg-ico" type="button" data-opt="kind" data-value="month" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-calendrier"></use></svg><span>Calendrier</span></button>
-    </div>
-
-    <hr class="sep">
-
+    <details class="section" id="reglage-support" open>
+      <summary id="nom-reglage">Séquentiel</summary>
     <!-- ─────────── Réglages du séquentiel ─────────── -->
     <div data-kind-panel="sequence" class="kind-panel">
-    <h2 class="panel-title">Séquentiel</h2>
     <div class="opt">
       <button class="btn btn-exemple" type="button" data-exemple="sequence"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-voir"></use></svg>Voir un exemple</button>
     </div>
@@ -430,7 +427,6 @@
 
     <!-- ─────────── Réglages des cartes à découper ─────────── -->
     <div data-kind-panel="cards" class="kind-panel">
-      <h2 class="panel-title">Cartes à découper</h2>
     <div class="opt">
       <button class="btn btn-exemple" type="button" data-exemple="cards"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-voir"></use></svg>Voir un exemple</button>
     </div>
@@ -495,7 +491,6 @@
 
     <!-- ─────────── Réglages du TLA ─────────── -->
     <div data-kind-panel="tla" class="kind-panel">
-      <h2 class="panel-title">Tableau de langage assisté</h2>
 
       <p class="panel-note panel-note-lead">
         On compose une phrase en pointant les cases de gauche à droite.
@@ -558,7 +553,6 @@
 
     <!-- ─────────── Réglages du planning ─────────── -->
     <div data-kind-panel="week" class="kind-panel">
-      <h2 class="panel-title">Planning de la semaine</h2>
     <div class="opt">
       <button class="btn btn-exemple" type="button" data-exemple="week"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-voir"></use></svg>Voir un exemple</button>
     </div>
@@ -608,7 +602,6 @@
 
     <!-- ─────────── Réglages du calendrier ─────────── -->
     <div data-kind-panel="month" class="kind-panel">
-      <h2 class="panel-title">Calendrier du mois</h2>
     <div class="opt">
       <button class="btn btn-exemple" type="button" data-exemple="month"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-voir"></use></svg>Voir un exemple</button>
     </div>
@@ -639,8 +632,10 @@
         restent grisées.
       </p>
     </div><!-- /calendrier -->
+    </details>
 
-    <hr class="sep">
+    <details class="section">
+      <summary>Mise en page</summary>
 
     <div class="opt">
       <span class="opt-label">Format du papier</span>
@@ -658,6 +653,14 @@
       </div>
     </div>
 
+      <label class="check">
+        <input id="opt-borders" type="checkbox">
+        <span>Cadres autour des cartes</span>
+      </label>
+    </details>
+
+    <details class="section">
+      <summary>Texte et couleurs</summary>
     <div class="opt">
       <span class="opt-label">Police d'écriture</span>
       <div class="segmented" role="radiogroup" aria-label="Police d'écriture">
@@ -696,22 +699,30 @@
         <input id="opt-uppercase" type="checkbox">
         <span>Texte en majuscules</span>
       </label>
-      <label class="check">
-        <input id="opt-borders" type="checkbox">
-        <span>Cadres autour des cartes</span>
-      </label>
     </div>
 
-    <hr class="sep">
+    </details>
+
+    <details class="section">
+      <summary>Changer de support</summary>
+    <div class="segmented segmented-wrap" role="radiogroup" aria-label="Type de support">
+      <button class="seg seg-ico" type="button" data-opt="kind" data-value="sequence" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-sequence"></use></svg><span>Séquentiel</span></button>
+      <button class="seg seg-ico" type="button" data-opt="kind" data-value="cards" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-cartes"></use></svg><span>Cartes</span></button>
+      <button class="seg seg-ico" type="button" data-opt="kind" data-value="tla" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-tla"></use></svg><span>TLA</span></button>
+      <button class="seg seg-ico" type="button" data-opt="kind" data-value="week" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-planning"></use></svg><span>Planning</span></button>
+      <button class="seg seg-ico" type="button" data-opt="kind" data-value="month" role="radio"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-calendrier"></use></svg><span>Calendrier</span></button>
+    </div>
+    </details>
 
     <p class="panel-note">
-      Les pictogrammes sont téléchargés depuis ARASAAC. Les photos que vous ajoutez
-      restent sur cet ordinateur : elles ne sont jamais envoyées sur Internet.
+      Le support en cours est sauvegardé automatiquement dans ce navigateur.
+      « Enregistrer » crée une copie modifiable, le PDF sert à imprimer.
+      Vos photos restent sur cet appareil.
     </p>
     <details class="infos">
       <summary>À propos de Pictool</summary>
       <footer class="appfoot">
-        <p class="appfoot-what"> <strong>Pictool</strong> — application libre d'accès, pour les professionnels comme pour les familles, pour fabriquer les supports visuels du quotidien.</p>
+        <p class="appfoot-what"><strong>Pictool</strong> — application libre d'accès, pour les professionnels comme pour les familles, pour fabriquer les supports visuels du quotidien.</p>
         <p>
           Pictogrammes : Sergio Palao pour <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>,
           gouvernement d'Aragon, licence CC BY-NC-SA.
@@ -739,6 +750,14 @@
     <button class="btn" value="continuer">Continuer et remplacer</button>
   </form>
 </dialog>
+<dialog id="images-absentes" class="choix" aria-labelledby="titre-absentes">
+  <h2 id="titre-absentes" class="choix-titre">Images manquantes</h2>
+  <p id="detail-absentes"></p>
+  <form method="dialog" class="choix-pied">
+    <button class="btn" autofocus value="annuler">Annuler</button>
+    <button class="btn btn-primary" value="continuer">Exporter quand même</button>
+  </form>
+</dialog>
 <input id="file-open" type="file" accept="application/json,.json" hidden>
 
 <!-- Choix d'un exemple : certains supports en proposent plusieurs.
@@ -758,17 +777,17 @@
 <!-- Même numéro de version que la feuille de style, en haut de page : il est
      à incrémenter partout d'un coup à chaque mise en ligne. -->
 <script src="lib/jspdf.umd.min.js"></script>
-<script src="js/layout.js?v=10"></script>
-<script src="js/fonts.js?v=10"></script>
-<script src="js/exemples.js?v=10"></script>
-<script src="js/type-cards.js?v=10"></script>
-<script src="js/type-tla.js?v=10"></script>
-<script src="js/type-week.js?v=10"></script>
-<script src="js/type-month.js?v=10"></script>
-<script src="js/arasaac.js?v=10"></script>
-<script src="js/store.js?v=10"></script>
-<script src="js/editor.js?v=10"></script>
-<script src="js/pdfexport.js?v=10"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/layout.js?v=11"></script>
+<script src="js/fonts.js?v=11"></script>
+<script src="js/exemples.js?v=11"></script>
+<script src="js/type-cards.js?v=11"></script>
+<script src="js/type-tla.js?v=11"></script>
+<script src="js/type-week.js?v=11"></script>
+<script src="js/type-month.js?v=11"></script>
+<script src="js/arasaac.js?v=11"></script>
+<script src="js/store.js?v=11"></script>
+<script src="js/editor.js?v=11"></script>
+<script src="js/pdfexport.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>

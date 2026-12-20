@@ -4,7 +4,7 @@ Application web locale pour fabriquer des supports visuels de communication
 (CAA) : recherche de pictogrammes ARASAAC par mot, grille modifiable, ajout
 de photos et de texte, export PDF en A4 ou A3.
 
-Cinq types de support sont disponibles, au choix en haut du panneau de droite :
+L’accueil propose cinq types de supports.
 
 - **Séquentiel** — une tâche décomposée en étapes numérotées.
 - **Cartes** — une planche de cartes carrées à découper.
@@ -19,45 +19,24 @@ Cinq types de support sont disponibles, au choix en haut du panneau de droite :
 **Double-cliquez sur `index.html`.** C'est tout : aucune installation, aucun
 compte, aucun serveur. L'application s'ouvre dans votre navigateur.
 
-Une connexion Internet est nécessaire uniquement pour **chercher** des
-pictogrammes (ils sont téléchargés depuis ARASAAC). Tout le reste — mise en
-page, photos, export PDF — fonctionne hors ligne.
+Une connexion Internet permet de chercher et de charger les pictogrammes
+ARASAAC. Sans connexion, vous pouvez travailler avec vos textes et vos
+photos. Si une image manque au moment de créer le PDF, Pictool vous propose
+de revenir à la planche ou de poursuivre l’export.
 
 ---
 
-### La liste des pictogrammes
+## Commencer ou reprendre un support
 
-Les résultats s'affichent en colonnes de taille égale, et le nombre de
-colonnes suit la largeur de la fenêtre : trois sur un grand écran, deux quand
-la fenêtre est plus étroite — auquel cas les vignettes sont d'autant plus
-grandes, donc plus faciles à reconnaître. **Le défilement se fait uniquement
-vers le bas**, jamais sur le côté.
+À la première ouverture, choisissez un des cinq supports. **Commencer**
+ouvre une planche vierge. **Voir un exemple** propose un modèle à modifier.
+Vous pouvez aussi utiliser **Ouvrir** pour reprendre un fichier Pictool.
 
-Les mots-clés trop longs sont abrégés par des points de suspension ; le
-pictogramme reste entier. Survolez une vignette pour lire le mot-clé complet.
-
-## Commencer : l'écran d'accueil
-
-Au premier lancement — et chaque fois que vous cliquez sur **Nouveau** —
-Pictool demande « Que voulez-vous fabriquer ? » et présente les cinq types de
-support, avec pour chacun :
-
-- un schéma de ce à quoi il ressemble ;
-- une phrase sur ce qu'il sert à faire ;
-- **« Voir un exemple »**, qui ouvre un support déjà rempli ;
-- **« Commencer »**, qui ouvre le même type, vierge.
-
-**Commencez par un exemple.** On apprend plus vite en modifiant un support qui
-fonctionne qu'en remplissant des cadres vides : changez un mot, remplacez un
-pictogramme, supprimez une étape, puis exportez. Rien n'est enregistré tant
-que vous ne le demandez pas.
-
-Les exemples restent accessibles ensuite : chaque panneau de réglages porte
-son bouton « Voir un exemple ».
-
-Pour revenir à cet écran à tout moment, **cliquez le logo Pictool** en haut à
-gauche. Votre support n'est pas perdu : un bouton « Revenir à mon support »
-apparaît en haut de l'accueil tant que vous n'avez rien choisi d'autre.
+Le **logo Pictool** et **Nouveau** ramènent au choix des supports depuis
+n’importe quel onglet. Votre travail reste disponible dans **Revenir à mon
+support**. Si vous choisissez une nouvelle planche alors que le support en
+cours contient du texte ou des images, Pictool propose d’en garder une
+copie avant le remplacement. Vous pouvez encore annuler.
 
 | Support | Exemple fourni |
 |---|---|
@@ -73,22 +52,48 @@ par ordre alphabétique.
 
 Charger un exemple par-dessus un support en cours demande confirmation.
 
+## Remplir la planche
+
+Sélectionnez une case, puis cherchez un mot dans **Pictogrammes**. La croix
+efface la recherche. ARASAAC reçoit le mot saisi. Évitez les noms et adresses.
+
+Le repère indique la destination du prochain dessin, par exemple **Étape 3
+sur 6** ou **Mardi matin**. Sur téléphone, touchez une vignette de la
+mini-planche pour changer de destination sans quitter la recherche.
+
+Une coche indique le dernier dessin choisi. Vous pouvez le réutiliser.
+Pictool passe à la prochaine case sans image lorsqu’il en reste une après
+la sélection. Pour des cartes identiques, une seule vignette commande
+toutes les copies. Les légendes longues passent sur plusieurs lignes dans
+les résultats.
+
+## Retrouver les réglages
+
+La première rubrique porte le nom du support et s’ouvre automatiquement
+à sa création. Les autres se déplient avec leur flèche, comme dans
+Com’On et Time’On.
+
+- **Mise en page** regroupe le format A4 ou A3, le sens du papier et les cadres.
+- **Texte et couleurs** réunit la police, la taille, les majuscules et la couleur du titre.
+- **Changer de support** permet de passer à un autre type depuis l’éditeur.
+- **À propos de Pictool** affiche les crédits à l’écran uniquement.
+
 ## Fabriquer un séquentiel
 
 1. **Titre** : saisissez-le en haut (ex. « Se laver les mains »), avec si besoin
    une consigne en sous-titre.
-2. **Nombre d'étapes et orientation** : dans le panneau de droite. L'orientation
+2. **Nombre d'étapes et orientation** se trouvent dans **Réglages → Séquentiel**. L'orientation
    *horizontale* bascule le papier en paysage, la *verticale* en portrait ; vous
    pouvez ensuite changer le sens du papier librement.
 3. **Remplir une étape** : cliquez l'étape pour la sélectionner, tapez un mot
-   dans la recherche à gauche, puis cliquez un pictogramme. L'étape suivante est
-   sélectionnée automatiquement. Vous pouvez aussi glisser un pictogramme
+   dans **Pictogrammes**, puis cliquez sur un dessin. La prochaine étape sans
+   image est sélectionnée si elle existe. Vous pouvez aussi glisser un pictogramme
    directement sur une étape.
 4. **Texte** : écrivez directement dans l'étape. Le mot-clé ARASAAC est
    pré-rempli, il reste modifiable.
 5. **Photo** : bouton appareil photo sur l'étape. Utile pour photographier le
    matériel ou les lieux réels de l'établissement.
-6. **Réordonner** : poignée de glissement sur l'étape, flèches ◀ ▶ sur écran
+6. **Réordonner** : poignée de glissement sur l'étape, flèches ← → sur écran
    tactile, ou `Alt` + flèches au clavier.
 7. **Exporter en PDF** : bouton en haut à droite. Le fichier est enregistré dans
    vos téléchargements.
@@ -139,14 +144,14 @@ au lieu de laisser le navigateur ouvrir l'image à la place du support.
 
 ## Fabriquer une planche de cartes à découper
 
-1. Choisissez **Cartes** en haut du panneau de droite.
+1. Choisissez **Cartes à découper** sur l’accueil.
 2. Réglez le nombre de **cartes par page** : « 4 grandes » donne des cartes de
    9,5 cm, le format des cartes déjà en service ; « 12 » couvre une
    demi-journée de planning ; « 16 » sert aux listes de vocabulaire.
 3. Choisissez le **contenu** : « Le même picto » répète une seule carte sur
    toute la page (c'est l'usage le plus courant), « Toutes différentes » permet
    de remplir chaque carte séparément.
-4. Cliquez la carte, cherchez un mot à gauche, puis cliquez le pictogramme.
+4. Cliquez la carte, cherchez un mot dans **Pictogrammes**, puis cliquez le pictogramme.
    En mode « Le même picto », les autres cartes se mettent à jour toutes seules.
 5. **Exporter en PDF**, puis couper le long des cadres noirs.
 
@@ -206,13 +211,13 @@ pointant les cases, de gauche à droite. C'est le support le plus cadré de
 l'application — l'agencement et les couleurs sont proposés d'office, pour
 qu'une personne non formée à la CAA obtienne un tableau juste.
 
-1. Choisissez **TLA** en haut du panneau de droite.
+1. Choisissez **Tableau de langage** sur l’accueil.
 2. Cliquez **« Proposer un tableau de base »**. En une trentaine de secondes,
    toutes les cases sont remplies avec le vocabulaire du quotidien et leurs
    pictogrammes. **Commencez toujours par là**, puis ajustez.
 3. Réglez le nombre de **colonnes** et de **lignes** : 3 × 2 pour débuter,
    6 × 4 pour un usage courant, 8 × 6 pour un vocabulaire large.
-4. Pour changer un mot : touchez la case, cherchez le mot à gauche, cliquez le
+4. Pour changer un mot : touchez la case, cherchez le mot dans **Pictogrammes**, cliquez le
    pictogramme.
 
 ### Le code couleur
@@ -312,7 +317,7 @@ conservé.
 
 ## Fabriquer un planning de la semaine
 
-1. Choisissez **Planning** en haut du panneau de droite.
+1. Choisissez **Planning de la semaine** sur l’accueil.
 2. Mettez un prénom en titre, et ajoutez une **photo** avec
    « Ajouter une photo… » : elle s'affiche à côté du titre.
 3. Réglez les **jours affichés** (lundi–vendredi, +samedi, ou 7 jours) et le
@@ -331,7 +336,7 @@ remplace le contenu : enregistrez avant de basculer si besoin.
 
 ## Fabriquer un calendrier du mois
 
-1. Choisissez **Calendrier** en haut du panneau de droite.
+1. Choisissez **Calendrier du mois** sur l’accueil.
 2. Réglez le **mois** et l'**année** : le titre (« Novembre 2026 ») se met à
    jour tout seul, et la grille s'adapte au nombre de jours.
 3. Ajoutez une **photo** si besoin : elle se place en haut à gauche.
@@ -345,7 +350,7 @@ Un seul pictogramme par jour pour l'instant : les journées à deux repères
 
 ## Changer la police d'écriture
 
-Le réglage **Police d'écriture**, dans le panneau de droite, propose deux
+Le réglage **Police d'écriture**, dans **Texte et couleurs**, propose deux
 choix. Il s'applique au support entier, écran et PDF.
 
 **Arial** (par défaut) — le choix neutre. Il ne coûte rien au fichier :
@@ -374,13 +379,19 @@ comme avant.
 
 ## Enregistrer et rouvrir un support
 
-- La **sauvegarde est automatique** : en rouvrant l'application, vous retrouvez
-  le support en cours.
-- **Enregistrer** crée un fichier `.pictool.json` (raccourci `Ctrl + S`). C'est
-  ce fichier qu'on partage entre collègues ou qu'on archive.
-- **Ouvrir…** recharge un fichier `.pictool.json`.
+| Besoin | Commande |
+|---|---|
+| Retrouver le support en cours sur cet appareil | La sauvegarde automatique conserve le dernier support dans le même navigateur à la même adresse, si le stockage est disponible. |
+| Conserver une version modifiable | **Enregistrer** ou **Ctrl + S** télécharge une copie au format `.pictool.json`. Sur téléphone, ouvrez **Fichier**. |
+| Reprendre une copie | **Ouvrir** recharge le fichier Pictool, y compris les photos. |
+| Imprimer | **Exporter en PDF** crée le document imprimable. Conservez aussi la copie modifiable pour vos prochaines corrections. |
 
-Un support enregistré contient aussi les photos : le fichier est autonome.
+Si la sauvegarde automatique échoue, un avertissement reste visible jusqu’à
+la prochaine sauvegarde réussie. **Téléchargez une copie modifiable avant
+de fermer la page.** Vérifiez sa présence dans vos téléchargements.
+
+Les photos sont incluses dans les copies et dans les PDF qui les affichent.
+Tenez-en compte avant de partager un fichier.
 
 ---
 
@@ -418,18 +429,23 @@ atteint 6,5:1.
 
 ## Sur téléphone et tablette
 
-C'est le mode d'usage le plus probable, et l'interface s'y adapte. L'application
-fonctionne dans Safari (iPhone, iPad) et Chrome (Android), une fois mise en
-ligne (voir plus bas). Sur petit écran, trois onglets remplacent les panneaux :
-**Pictogrammes**, **Planche**, **Réglages**.
+Sur petit écran, **Fichier** donne accès à **Nouveau**, **Ouvrir** et
+**Enregistrer une copie modifiable**. Le bouton **PDF** reste directement
+accessible. Dépliez **Titre et consigne** pour saisir le titre et le sous-titre.
+Une fois le volet refermé, touchez le titre pour le modifier.
 
-**Les boutons de la carte sortent de la carte.** Sur ordinateur, les outils
-(photo, vider, supprimer, déplacer) apparaissent au survol dans un coin de la
-carte. Sur téléphone c'est impossible : une planche A4 tient dans 375 px, la
-barre d'outils serait plus grande que la carte et masquerait le pictogramme.
-Elle est donc remplacée par une **barre d'actions au-dessus de la planche**,
-qui indique la carte sélectionnée (« Étape 2 », « Jour 6 ») et porte les mêmes
-boutons, à taille de doigt.
+Les onglets **Pictogrammes**, **Planche** et **Réglages** remplacent les
+panneaux latéraux de l’ordinateur. Au-dessus de la feuille, la barre tactile
+permet de modifier le texte et d’ajouter une photo. Les commandes dépendent
+du support.
+
+- **Vider** retire le contenu de la case en gardant sa place.
+- **Supprimer** retire une étape du séquentiel et réduit leur nombre.
+- Les flèches déplacent la carte quand le support le permet.
+
+Le zoom concerne uniquement l’écran. Au-delà de 100 %, faites défiler la
+feuille pour atteindre les deux bords. Un nouveau support s’ouvre à 100 %.
+Le zoom ne change ni les dimensions d’impression ni les couleurs de la feuille.
 
 **À propos de Pictool** se trouve en bas des **Réglages**. Comme dans
 Time'On et Com'On, la flèche ouvre et referme le volet. Le texte entre dans
@@ -533,11 +549,11 @@ dépôt.
 
 ### Ce qui reste privé
 
-Les photos que vous ajoutez **ne sont jamais envoyées sur Internet**, y compris
+Les photos que vous ajoutez **restent sur votre appareil**, y compris
 quand l'application est en ligne : elles sont converties et stockées dans votre
 navigateur, et incluses uniquement dans le PDF et le fichier `.pictool.json` que
-vous produisez vous-même. Seules les requêtes de recherche de pictogrammes
-sortent de l'appareil, vers ARASAAC.
+vous produisez vous-même. La recherche et le téléchargement des pictogrammes
+utilisent ARASAAC.
 
 C'est un point important pour des supports concernant des mineurs accompagnés.
 
@@ -660,7 +676,7 @@ d'une mise en ligne, mais inutile au quotidien.
 Le cahier des charges complet est dans `CLAUDE.md`, à la racine du dossier.
 Voici ce qu'il reste à faire, dans l'ordre retenu.
 
-Les quatre types de support couvrent l'essentiel du besoin. Ce qui reste n'est
+Les cinq types de support couvrent l'essentiel du besoin. Ce qui reste n'est
 que du confort, à prendre dans l'ordre qu'on voudra :
 
 **1. Mention sous le libellé** des cartes (salle, plage horaire, « si

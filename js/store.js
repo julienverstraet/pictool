@@ -344,17 +344,16 @@
     if (!saveTimer) return;
     clearTimeout(saveTimer);
     saveTimer = null;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        /* Quota dépassé : en général trop de photos. On prévient une seule fois. */
-        if (!autosave.warned) {
-          autosave.warned = true;
-          notifyError('Sauvegarde automatique impossible (mémoire du navigateur pleine). '
-            + 'Pensez à enregistrer votre support dans un fichier.');
-        }
-      }
+    // Le bandeau reste visible jusqu'à la prochaine écriture réussie.
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      if (etatSauvegarde) etatSauvegarde(false);
+      return;
+    }
+    if (etatSauvegarde) etatSauvegarde(true);
   }
+  var etatSauvegarde = null;
   if (global.addEventListener) global.addEventListener("pagehide", flush);
 
   var errorHandler = null;
@@ -519,8 +518,8 @@
     patchStep(index, { label: '', pictoId: null, pictoKeyword: '', photo: null });
   }
 
-  function reset() {
-    state = defaults();
+  function reset(kind) {
+    state = defaults(kind);
     commit();
   }
 
@@ -592,6 +591,7 @@
     init: init,
     get: get,
     on: function (fn) { listeners.push(fn); },
+    onSave: function (fn) { etatSauvegarde = fn; },
     onError: function (fn) { errorHandler = fn; },
     patch: patch,
     setKind: setKind,

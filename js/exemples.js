@@ -892,7 +892,11 @@
     }
     if (!prop) return null;
 
-    Store.setKind(kind);
+    // Un exemple remplace le support après confirmation. Ne jamais reprendre
+    // sa photo d'en-tête, ses horaires ou ses légendes, même à type égal.
+    var preferences = Store.get();
+    Store.reset(kind);
+    Store.patch({ font: preferences.font, nocolor: preferences.nocolor });
     prop.reglages();
 
     var steps = Store.get().steps;
