@@ -16,7 +16,7 @@
      Il porte le même numéro sur la feuille de style et sur tous les scripts,
      en bas de page : à incrémenter partout d'un coup à chaque mise en ligne,
      comme dans Com'On. -->
-<link rel="stylesheet" href="css/app.css?v=9">
+<link rel="stylesheet" href="css/app.css?v=10">
 </head>
 <body data-view="stage">
 
@@ -708,18 +708,20 @@
       Les pictogrammes sont téléchargés depuis ARASAAC. Les photos que vous ajoutez
       restent sur cet ordinateur : elles ne sont jamais envoyées sur Internet.
     </p>
-    <!-- Crédits, à la fin du panneau qui défile — comme dans Com'On.
-         En barre permanente, ils mangeaient 70 px de hauteur sur téléphone. -->
-    <footer class="appfoot">
-      <p class="appfoot-what">
-        <strong>Pictool</strong> — application libre d'accès, pour les professionnels
-        comme pour les familles, pour fabriquer les supports visuels du quotidien.
-      </p>
-      <p class="appfoot-who">
-        Conçu par Julien, éducateur spécialisé — développé avec l'assistance de
-        Claude (Anthropic).
-      </p>
-    </footer>
+    <details class="infos">
+      <summary>À propos de Pictool</summary>
+      <footer class="appfoot">
+        <p class="appfoot-what"> <strong>Pictool</strong> — application libre d'accès, pour les professionnels comme pour les familles, pour fabriquer les supports visuels du quotidien.</p>
+        <p>
+          Pictogrammes : Sergio Palao pour <a href="https://arasaac.org" target="_blank" rel="noopener">ARASAAC</a>,
+          gouvernement d'Aragon, licence CC BY-NC-SA.
+        </p>
+        <p class="appfoot-who">
+          Conçu par Julien, éducateur spécialisé — développé avec l'assistance de
+          Claude (Anthropic) et de ChatGPT (OpenAI).
+        </p>
+      </footer>
+    </details>
 
   </aside>
 </main>
@@ -756,17 +758,17 @@
 <!-- Même numéro de version que la feuille de style, en haut de page : il est
      à incrémenter partout d'un coup à chaque mise en ligne. -->
 <script src="lib/jspdf.umd.min.js"></script>
-<script src="js/layout.js?v=9"></script>
-<script src="js/fonts.js?v=9"></script>
-<script src="js/exemples.js?v=9"></script>
-<script src="js/type-cards.js?v=9"></script>
-<script src="js/type-tla.js?v=9"></script>
-<script src="js/type-week.js?v=9"></script>
-<script src="js/type-month.js?v=9"></script>
-<script src="js/arasaac.js?v=9"></script>
-<script src="js/store.js?v=9"></script>
-<script src="js/editor.js?v=9"></script>
-<script src="js/pdfexport.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/layout.js?v=10"></script>
+<script src="js/fonts.js?v=10"></script>
+<script src="js/exemples.js?v=10"></script>
+<script src="js/type-cards.js?v=10"></script>
+<script src="js/type-tla.js?v=10"></script>
+<script src="js/type-week.js?v=10"></script>
+<script src="js/type-month.js?v=10"></script>
+<script src="js/arasaac.js?v=10"></script>
+<script src="js/store.js?v=10"></script>
+<script src="js/editor.js?v=10"></script>
+<script src="js/pdfexport.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>

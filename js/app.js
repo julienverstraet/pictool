@@ -1150,6 +1150,10 @@
     bindViewTabs();
     bindSearch();
     bindOptions();
+    // Le volet est en fin de panneau. Rendre le texte visible dès l'ouverture.
+    document.querySelector('.infos').addEventListener('toggle', function () {
+      if (this.open) this.scrollIntoView({ block: 'nearest' });
+    });
     bindTouchbar();
     bindDepotFichiers();
     bindRedimensionnement();

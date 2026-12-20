@@ -431,10 +431,10 @@ Elle est donc remplacée par une **barre d'actions au-dessus de la planche**,
 qui indique la carte sélectionnée (« Étape 2 », « Jour 6 ») et porte les mêmes
 boutons, à taille de doigt.
 
-**Les crédits ne sont plus une barre permanente.** Ils se trouvent à la fin
-de l'onglet **Réglages**, comme dans Com'On : du texte en bas du panneau, qui
-s'efface dès qu'on remonte. En barre fixe, ils occupaient 70 px en bas de
-chaque écran et venaient recouvrir les champs dès que le clavier s'ouvrait.
+**À propos de Pictool** se trouve en bas des **Réglages**. Comme dans
+Time'On et Com'On, la flèche ouvre et referme le volet. Le texte entre dans
+la zone visible à l'ouverture. L'information sur les photos reste visible
+au-dessus du volet, même quand il est fermé.
 
 **Les appuis rapides ne zooment plus.** iOS interprète deux appuis rapprochés
 comme un double-tap et zoome la page. Sur des commandes qu'on actionne en
@@ -565,13 +565,14 @@ code peut donc être partagé sous la licence que vous voulez.
 
 ## Crédits
 
-Le pied de l'interface porte, à l'écran uniquement :
+Le volet **À propos de Pictool** réunit à l'écran la présentation, la mention
+ARASAAC et les crédits.
 
 > **Pictool** — application libre d'accès, pour les professionnels comme pour
 > les familles, pour fabriquer les supports visuels du quotidien.
 >
 > Conçu par Julien, éducateur spécialisé — développé avec l'assistance de
-> Claude (Anthropic).
+> Claude (Anthropic) et de ChatGPT (OpenAI).
 
 Volontairement : un prénom et une fonction, sans adresse de contact et sans
 mention d'établissement. En ligne, l'outil n'engage que son auteur, pas la
