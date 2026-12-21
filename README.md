@@ -529,15 +529,14 @@ dizaine de minutes, et le site paraît ne pas s'être mis à jour.
 
 ### Ce qu'il vaut mieux ne pas publier
 
-Rien n'est sensible dans le dossier, mais trois éléments ne servent qu'ici :
+Le `.gitignore` écarte les outils de test locaux, les réglages des éditeurs,
+les dossiers `.claude/` et `.codex/` ainsi que les notes de travail internes.
+Il exclut aussi le dossier `photos/`, les PDF, les supports `.pictool.json`
+et leurs copies numérotées, qui peuvent contenir des photos et des prénoms.
 
-- `tools/` — le serveur de test local ;
-- `.claude/` — la configuration de l'éditeur ;
-- `CLAUDE.md` — les notes de travail internes, qui décrivent le contexte de
-  l'établissement.
-
-Un fichier `.gitignore` contenant ces trois lignes suffit à les écarter du
-dépôt.
+Gardez les supports personnels en dehors du dépôt. Avant de publier, vérifiez
+la liste des fichiers avec `git status`. Les règles du `.gitignore` ne retirent
+pas les fichiers que Git suit déjà.
 
 ### Deux précautions
 
